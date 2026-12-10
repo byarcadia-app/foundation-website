@@ -15,3 +15,37 @@ describe("the built fixture site", () => {
     expect(read(href?.replace(/^\//, "") ?? "")).toContain(".text-2xl");
   });
 });
+
+// The fixture writes no Guide page of its own: each comes from a Markdown file in src/content/guides/.
+describe("the fixture's Guides", () => {
+  it("builds a page for each Guide file, in its own Locale only", () => {
+    for (const page of [
+      "guides/first-light/",
+      "guides/short-days/",
+      "de/guides/first-light/",
+      "de/guides/winter-light/",
+    ]) {
+      expect(exists(`${page}index.html`), page).toBe(true);
+    }
+    expect(exists("de/guides/short-days/index.html")).toBe(false);
+    expect(exists("pl/guides/first-light/index.html")).toBe(false);
+  });
+
+  it("lists the Guides on the Landing of a Locale that has them, and only there", () => {
+    expect(read("index.html")).toContain(`id="guides-title"`);
+    expect(read("de/index.html")).toContain(`id="guides-title"`);
+    expect(read("pl/index.html")).not.toContain(`id="guides-title"`);
+  });
+
+  it("keeps the apostrophe and the ampersand of a title in the feed, as XML entities", () => {
+    expect(read("guides/rss.xml")).toContain(
+      "<title>What&apos;s first light &amp; when does it start?</title>",
+    );
+  });
+
+  it("links a Guide to its related Guides", () => {
+    expect(read("guides/first-light/index.html")).toMatch(
+      /aria-labelledby="related-guides"[\s\S]*href="\/guides\/short-days\/"/,
+    );
+  });
+});

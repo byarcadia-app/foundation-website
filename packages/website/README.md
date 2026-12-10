@@ -2,9 +2,10 @@
 
 The Astro integration behind the websites of byArcadia's iOS apps. A **Consumer Site** adds it, gives
 it a **Site config**, and gets its Locales, the head of every page, `robots.txt`, the sitemap, the 404
-of every Locale, the Cloudflare Pages files, and what assistants and agents read: `llms.txt`, a
-**Markdown twin** of every page, agent discovery, the JSON-LD and IndexNow. Its test suite checks all
-of it with one call to `registerSiteTests`. Its tarball carries the **Package skills** that take a site from its brief to its
+of every Locale, its **Guides** from one Markdown file per Locale, the Cloudflare Pages files, and what
+assistants and agents read: `llms.txt`, a **Markdown twin** of every page, agent discovery, the JSON-LD
+and IndexNow. Its test suite checks all of it with one call to `registerSiteTests`. Its tarball
+carries the **Package skills** that take a site from its brief to its
 Guides.
 
 Each area is extracted from the
@@ -56,6 +57,19 @@ sees the classes of its components:
 @import "@byarcadia-app/website/styles.css";
 ```
 
+The Guides are a content collection the site declares, with the Package's loader and schema (Astro
+lets no integration add a collection):
+
+```ts
+// src/content.config.ts
+import { guideSchema, guidesLoader } from "@byarcadia-app/website";
+import { defineCollection } from "astro:content";
+
+export const collections = {
+  guides: defineCollection({ loader: guidesLoader(), schema: guideSchema }),
+};
+```
+
 ## The Site config
 
 `defineSiteConfig` types it; the integration parses it with zod when `astro.config.ts` loads.
@@ -91,6 +105,19 @@ the strings the Package shows. A site's own dictionary carries them beside its o
 | `appStore`            | `action`, `getApp`, and optional `purchase` and `price`           |
 | `footer`              | `label`, `about`, `privacy`, `terms`, `contact`: the footer links |
 | `legal`               | `lastUpdated`, and `bindingNotice` in every Locale but `en`       |
+| `guides`              | the Guides' strings, below                                        |
+
+| `guides.` key | what it is                                                                   |
+| ------------- | ---------------------------------------------------------------------------- |
+| `title`       | the index's title, the navigation link, and the feed's title after `appName` |
+| `lead`        | the index's description and the feed's, at most 160 characters               |
+| `published`   | before a Guide's publication day                                             |
+| `updated`     | before its last modified day                                                 |
+| `related`     | the heading of a Guide's related Guides                                      |
+| `all`         | the link back to the index                                                   |
+| `feed`        | the index's link to its feed                                                 |
+| `empty`       | the index of a Locale with no Guide yet                                      |
+| `cta`         | the line above the App Store CTA that closes every Guide page                |
 
 ## What the integration does
 
@@ -116,8 +143,52 @@ the strings the Package shows. A site's own dictionary carries them beside its o
 
 - **Legal pages and About page**, injected at `/privacy`, `/terms` and `/about` of every Locale, from
   the site's Markdown. See [Legal pages and About page](#legal-pages-and-about-page).
+- **Guides**, injected at `/guides/`, `/guides/<slug>/` and `/guides/rss.xml` of every Locale, from
+  the site's Markdown. See [Guides](#guides).
 
 A site's own page at a path the integration injects, such as `src/pages/robots.txt.ts`, wins.
+
+## Guides
+
+A **Guide** is one Markdown file per Locale, `src/content/guides/<locale>/<slug>.md`. A Twin has the
+same slug in another Locale's folder. The site writes no page code for it:
+
+```yaml
+---
+title: "When do the days get longer?"
+description: "The days grow longer after 21 December. Dates by latitude."
+datePublished: 2026-12-10
+dateModified: 2026-12-10
+related: [why-winter-days-are-short]
+---
+```
+
+| field           | rule                                                       |
+| --------------- | ---------------------------------------------------------- |
+| `title`         | at most 60 characters; the page's title, with no site name |
+| `description`   | at most 160 characters                                     |
+| `datePublished` | the publication day                                        |
+| `dateModified`  | the last change, on or after `datePublished`               |
+| `related`       | optional: slugs of other Guides of the same Locale         |
+
+No other field is accepted. From the files the integration injects, in every Locale:
+
+- **the Guide page** at `/guides/<slug>/` (`/<locale>/guides/<slug>/` elsewhere): its title alone,
+  `og:type` `article` with both dates, an Article JSON-LD, the dates in the Locale's own format, its
+  related Guides, a link to its index, and the App Store CTA at its close as the Campaign
+  `site-guides-close-<locale>`. Its hreflang pairs only the Locales that have its slug,
+  and the language switcher leads to that Twin or to the Locale's Landing;
+- **the Guides index** at `/guides/`, newest first, with a link to the feed. A Locale with no Guide
+  gets an index that says so, with `noindex`, outside the sitemap, and no link points at it;
+- **the feed** at `/guides/rss.xml`: RSS 2.0, every text escaped as XML, a valid empty feed in a
+  Locale with no Guide;
+- **the sitemap `lastmod`** of each Guide: its `dateModified`, read from the built page.
+
+A link in a Guide's text to `/guides/<slug>/` or `/<locale>/guides/<slug>/`, and each `related` slug,
+must name a Guide that exists; the build fails on one that does not. The Guide page renders the text
+inside the site's `guide` component when `website({ guide: "./src/components/guide-body.astro" })`
+names one: it takes the Guide's `slug` and `locale`, renders the text in its default slot, and adds
+what the site's Guides share, such as a figure.
 
 ## Components
 
@@ -133,11 +204,14 @@ Each ships as `.astro` source under `@byarcadia-app/website/components/`.
 | `get-app-link.astro`            | the text link to the App Store, such as "Get the app", as a Campaign link with the placement `header`                               |
 | `landing-structured-data.astro` | the Landing's JSON-LD: the WebSite, the app, its maker and, from its `faq` prop, the FAQPage                                        |
 | `json-ld.astro`                 | one JSON-LD script from its `data` prop, escaped so no value ends the script early                                                  |
+| `guides-list.astro`             | a Landing's short list of its Locale's Guides: its default slot (a heading), `limit` of them (5), `sort`, and the link to the index |
+| `guides-link.astro`             | the navigation link to the Locale's Guides index, only in a Locale that has a Guide                                                 |
 
 `layout.astro` and `metadata.astro` take a page's `title`, `description`, `noindex` and, for a Guide,
 `article` with its two ISO dates. A site's layout wraps `layout.astro` with its own header and footer,
 takes the same props and passes its `head` slot on, so the injected pages render in it and a page's
-JSON-LD reaches the head. Its `<main>` holds the page's own content: the Markdown twin is its text.
+JSON-LD, and a Guide's feed link, reach the head. Its `<main>` holds the page's own content: the
+Markdown twin is its text.
 
 ```astro
 ---
@@ -249,19 +323,23 @@ holds `name` (a lowercase slug), `description` (at most 1,024 characters) and tw
 
 Each one fails the build with its message; the site fixes its own config.
 
-| message                                                                                           | the fix                                              |
-| ------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `The Site config is invalid:` and `→ at <field>` per problem                                      | fix each field it names                              |
-| `Remove <setting> from astro.config`, for `i18n`, `site`, `base`, `trailingSlash`, `build.format` | delete the setting: the integration owns it          |
-| `the layout <path> does not exist`                                                                | point `layout` at the site's layout file             |
-| `<file> does not exist`, for `/src/legal/…` or `/src/about/…`                                     | write that Markdown file                             |
-| `<file>:` and `→ at <field>`, for a Markdown file's front matter                                  | fix each field it names                              |
-| `The <kind> page needs one last-updated date in every Locale`                                     | give every Locale the same `updated`                 |
-| `No <black or white> App Store badge for <locale>`                                                | add the Locale's badge to `src/assets/badges/`       |
-| `_routes.json would hold <n> rules`                                                               | move the static files beside the pages into a folder |
-| `<path> has no <main>`                                                                            | wrap the page's content in the layout's `<main>`     |
-| `the build wrote no llms.txt to read`                                                             | let the injected `llms.txt` build, or write one      |
-| `Expected one IndexNow key file at the build's root`, from the IndexNow bin                       | build first, and serve one `/<key>.txt`              |
+| message                                                                                           | the fix                                                |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `The Site config is invalid:` and `→ at <field>` per problem                                      | fix each field it names                                |
+| `Remove <setting> from astro.config`, for `i18n`, `site`, `base`, `trailingSlash`, `build.format` | delete the setting: the integration owns it            |
+| `the layout <path> does not exist`, `the guide component <path> does not exist`                   | point the option at the site's file                    |
+| `<file> does not exist`, for `/src/legal/…` or `/src/about/…`                                     | write that Markdown file                               |
+| `<file>:` and `→ at <field>`, for a Markdown file's front matter                                  | fix each field it names                                |
+| `The <kind> page needs one last-updated date in every Locale`                                     | give every Locale the same `updated`                   |
+| `No <black or white> App Store badge for <locale>`                                                | add the Locale's badge to `src/assets/badges/`         |
+| `_routes.json would hold <n> rules`                                                               | move the static files beside the pages into a folder   |
+| `<path> has no <main>`                                                                            | wrap the page's content in the layout's `<main>`       |
+| `the build wrote no llms.txt to read`                                                             | let the injected `llms.txt` build, or write one        |
+| `Expected one IndexNow key file at the build's root`, from the IndexNow bin                       | build first, and serve one `/<key>.txt`                |
+| `The Guide src/content/guides/<id>.md is not at …`                                                | move it under a Locale folder, with a hyphenated slug  |
+| a content error that names a Guide's field                                                        | fix the front matter by the rules of [Guides](#guides) |
+| `Broken Guide links:` and one line per file                                                       | fix the `related` slug or the link it names            |
+| `The guides collection and the files under src/content/guides/ differ`                            | add the `guides` collection to `src/content.config.ts` |
 
 ## Testing
 
@@ -288,8 +366,12 @@ App Store link as a Campaign link; and the one contact address. For AI-SEO it as
 links of `llms.txt`, `llms-full.txt`, a twin for every page of the sitemap with its `rel=alternate`
 link, the 404 twins and their `X-Robots-Tag: noindex`, what the Pages Function answers a Markdown
 client and a browser from the build, the agent skill, its index and digest and the ARD manifest, the
-Landing's JSON-LD graph, and the IndexNow key file and request. The entry also exports the readers it
-uses (`builtSite`, `meta`, `links`, `sitemapUrls`, `jsonLd` and the rest) for a site's own tests.
+Landing's JSON-LD graph, and the IndexNow key file and request. For every Guide the build wrote it
+asserts its place on its index and in its feed, each feed well-formed RSS 2.0, its article head and
+Article JSON-LD by the maker, its `lastmod`, hreflang to its real Twins only, its switcher links,
+links to Guides that exist, its CTA, its entry in `llms.txt` and its Markdown twin, and the empty
+Locale's index kept out of search and navigation. The entry also exports the readers it uses
+(`builtSite`, `meta`, `links`, `sitemapUrls`, `jsonLd` and the rest) for a site's own tests.
 
 ## Agent skill
 
@@ -311,8 +393,11 @@ Read from the Daylight Arc website at
 `src/components/structured-data.astro`, `src/pages/llms.txt.ts`, `src/utils/llms.ts`,
 `src/utils/markdown-twin.ts`, `src/integrations/markdown-twins.ts`, `src/utils/markdown-negotiation.ts`,
 `functions/_middleware.ts`, `src/utils/agent-discovery.ts`, `src/integrations/agent-discovery.ts`,
-`src/utils/indexnow.ts`, `scripts/indexnow.ts`, `src/pages/[key].txt.ts`, their tests, and
-`tests/site.test.ts`.
+`src/utils/indexnow.ts`, `scripts/indexnow.ts`, `src/pages/[key].txt.ts`, their tests,
+`tests/site.test.ts`, and for the Guides `src/content.config.ts`, `src/utils/guide-schema.ts`,
+`src/utils/guide-paths.ts`, `src/utils/guide-dates.ts`, `src/utils/guide-files.ts`,
+`src/utils/guides.ts`, `src/utils/guides-feed.ts`, `src/components/pages/guide.astro`,
+`src/components/pages/guides-index.astro` and `src/components/landing/guides-section.astro`.
 
 ## Release
 

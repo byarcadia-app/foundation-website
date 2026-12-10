@@ -44,7 +44,7 @@
     ],
     "checks": {
       "agents-map": true,
-      "markdown-refs": true,
+      "markdown-refs": { "exempt": ["fixtures/*/src/content/guides/**"] },
       "markdown-budget": {
         "budgets": [
           { "glob": "docs/agents/*.md", "maxBytes": 6144 },

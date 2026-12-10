@@ -38,6 +38,17 @@ const dictionary = (lang: "en" | "de") => ({
             link: "englische Fassung",
           },
         },
+  guides: {
+    title: "Guides",
+    lead: lang === "en" ? "Short answers with sources." : "Kurze Antworten mit Quellen.",
+    published: lang === "en" ? "Published" : "Veröffentlicht",
+    updated: lang === "en" ? "Updated" : "Aktualisiert",
+    related: lang === "en" ? "Related Guides" : "Verwandte Guides",
+    all: lang === "en" ? "All Guides" : "Alle Guides",
+    feed: lang === "en" ? "RSS feed" : "RSS-Feed",
+    empty: lang === "en" ? "No Guides yet." : "Noch keine Guides.",
+    cta: lang === "en" ? "Get the answer on your iPhone." : "Die Antwort auf deinem iPhone.",
+  },
 });
 
 export const testConfig = {

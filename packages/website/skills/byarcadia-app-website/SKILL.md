@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-website
-description: "The @byarcadia-app/website Package in a byArcadia Consumer Site: its Site config, what the Astro integration owns and writes (Locales, the head, the sitemap, robots.txt, the 404s, the Legal pages and the About page, the Cloudflare Pages files, llms.txt, the Markdown twins, agent discovery, the JSON-LD, IndexNow), the App Store CTA and Campaign links, the components a site imports, and the quality bar registerSiteTests holds. Use when a site sets up or changes site.config.ts or astro.config.ts, adds a Locale, changes a title, description, theme colour or the head, adds a page or a layout, writes the Privacy Policy, Terms or About page, places an App Store link, changes the llms.txt copy, the agent skill, the maker or the IndexNow key, reads a build or registerSiteTests failure, or upgrades the Package."
+description: "The @byarcadia-app/website Package in a byArcadia Consumer Site: its Site config, what the Astro integration owns and writes (Locales, the head, the sitemap, robots.txt, the 404s, the Legal pages and the About page, the Guide pages, indexes and feeds, the Cloudflare Pages files, llms.txt, the Markdown twins, agent discovery, the JSON-LD, IndexNow), the App Store CTA and Campaign links, the components a site imports, and the quality bar registerSiteTests holds. Use when a site sets up or changes site.config.ts, astro.config.ts or content.config.ts, adds a Locale, changes a title, description, theme colour or the head, adds a page, a layout or a Guide file, writes the Privacy Policy, Terms or About page, places an App Store link, changes the llms.txt copy, the agent skill, the maker or the IndexNow key, reads a build or registerSiteTests failure, or upgrades the Package."
 ---
 
 # byarcadia-app-website
@@ -14,9 +14,9 @@ the Package is and where each thing lives.
 
 Every app fact lives in the Site config, `src/site.config.ts`, and nowhere else. A site never sets
 Astro's `site`, `base`, `i18n` or `trailingSlash`, never writes its own `<head>` tags, `robots.txt`,
-sitemap, 404 page, Cloudflare Pages file, `llms.txt`, Markdown twin, `.well-known` file or IndexNow
-key file: the integration owns them and derives each from the Site config. What is the site's own is
-its look, its Landing, its copy and its layout.
+sitemap, 404 page, Guide page, Guides index, feed, Cloudflare Pages file, `llms.txt`, Markdown twin,
+`.well-known` file or IndexNow key file: the integration owns them and derives each from the Site
+config. What is the site's own is its look, its Landing, its copy and its layout.
 
 ## Setup
 
@@ -26,21 +26,25 @@ its look, its Landing, its copy and its layout.
 3. `src/layouts/layout.astro` wraps `@byarcadia-app/website/components/layout.astro`, takes its
    `Props`, passes its head slot on (`<slot name="head" slot="head" />`), and puts the header, the
    footer with the contact address, and `<main><slot /></main>` inside it. The integration renders
-   the 404s in it; the Markdown twin of a page is the text of its `<main>`.
-4. The Tailwind entry imports `@byarcadia-app/website/styles.css` after `tailwindcss`.
-5. `src/legal/<locale>/privacy.md`, `src/legal/<locale>/terms.md` and `src/about/<locale>.md` hold the
+   the 404s, the Legal pages, the About page and the Guides in it; a Guide's JSON-LD and feed link
+   reach the head through that slot, and the Markdown twin of a page is the text of its `<main>`.
+4. `src/content.config.ts` gives the `guides` collection the Package's loader and schema:
+   `guides: defineCollection({ loader: guidesLoader(), schema: guideSchema })`, both imported from
+   `@byarcadia-app/website`. A Guide is then one file, `src/content/guides/<locale>/<slug>.md`.
+5. The Tailwind entry imports `@byarcadia-app/website/styles.css` after `tailwindcss`.
+6. `src/legal/<locale>/privacy.md`, `src/legal/<locale>/terms.md` and `src/about/<locale>.md` hold the
    Legal pages and the About page in every Locale; the integration injects their pages. The layout's
-   footer carries `footer-links.astro`, its header may carry `get-app-link.astro`, and the Landing
-   puts `app-store-cta.astro` in its hero (`placement="hero"`) and at its close. Style the Markdown
-   through `.article-body`.
-6. `public/` holds `favicon.svg`, a 180 × 180 `apple-touch-icon.png`, and a 1200 × 630
+   footer carries `footer-links.astro`, its header may carry `get-app-link.astro` and
+   `guides-link.astro`, and the Landing puts `app-store-cta.astro` in its hero (`placement="hero"`)
+   and at its close. Style the Markdown through `.article-body`.
+7. `public/` holds `favicon.svg`, a 180 × 180 `apple-touch-icon.png`, and a 1200 × 630
    `og/<locale>.png` per Locale.
-7. The Landing puts `<LandingStructuredData slot="head" faq={…} />`
+8. The Landing puts `<LandingStructuredData slot="head" faq={…} />`
    (`@byarcadia-app/website/components/landing-structured-data.astro`) in its layout, with the
    questions the Landing shows, or none.
-8. `functions/_middleware.ts` is one line: `export { onRequest } from "@byarcadia-app/website/middleware";`.
-9. The deploy runs `pnpm exec byarcadia-website-indexnow dist` after the upload.
-10. `tests/site.test.ts` calls `registerSiteTests({ config: siteConfig, siteDir: () => inject("siteDir") })`,
+9. `functions/_middleware.ts` is one line: `export { onRequest } from "@byarcadia-app/website/middleware";`.
+10. The deploy runs `pnpm exec byarcadia-website-indexnow dist` after the upload.
+11. `tests/site.test.ts` calls `registerSiteTests({ config: siteConfig, siteDir: () => inject("siteDir") })`,
     with a global setup that builds the site once and provides `siteDir`.
 
 ## The Site config
@@ -69,9 +73,12 @@ form (`de_DE`). The site's Locales are its app's Locales: read them from the app
 `site.imageAlt`, `languageSwitcher.label`, `notFound.title`, `notFound.text`, `notFound.back`,
 `appStore.action` (the badge's alt text, as Apple words it), `appStore.getApp`, and optional
 `appStore.purchase` and `appStore.price` (as the App Store writes it in that Locale); `footer.label`,
-`footer.about`, `footer.privacy`, `footer.terms`, `footer.contact`; and `legal.lastUpdated` plus, in
+`footer.about`, `footer.privacy`, `footer.terms`, `footer.contact`; `legal.lastUpdated` plus, in
 every Locale but `en`, `legal.bindingNotice` (`text` with `{{link}}` where the link to the English
-version goes, and `link`). The
+version goes, and `link`); and the Guides' `guides.title` (at most 60), `guides.lead` (the index's
+description, at most 160), `guides.published`, `guides.updated`, `guides.related`, `guides.all`,
+`guides.feed`, `guides.empty` (the index of a Locale with no Guide) and `guides.cta` (the line above
+the App Store CTA that closes every Guide). The
 site's own dictionary per Locale is typed `Dictionary & { … }` and passed whole: the Package reads its
 part and ignores the rest.
 
@@ -100,14 +107,17 @@ wish:
 | 404                | injected per Locale, in the site's layout, `noindex`                   | the `notFound` strings                                              |
 | Legal and About    | injected pages: date, binding notice, `.article-body`                  | the Markdown per Locale, with `title`, `description`, `updated`     |
 | App Store          | `app-store-cta.astro`, `get-app-link.astro`, Campaign links            | where each sits; a badge pair for a Locale beyond `en`, `de`, `pl`  |
+| Guide page         | injected at `/<locale>/guides/<slug>/`: head, JSON-LD, related, CTA    | the Markdown file; `website({ guide })` wraps the text with its own |
+| Guides index, feed | injected per Locale; `noindex`, no feed link with no Guide; `rss.xml`  | the `guides` strings                                                |
+| Guides on a page   | `guides-list.astro` (a Landing's short list), `guides-link.astro`      | where each sits, the list's heading, `limit`, `sort` and classes    |
 | `_headers`         | `/_astro/*` cached for a year                                          | `public/_headers`, appended; never a `Cache-Control` on `/_astro/*` |
 | `_redirects`       | `/get` → the App Store as Campaign link `site-get`, 302                | `public/_redirects`, placed first                                   |
 | `_routes.json`     | written from the build: every static file excluded                     | `public/_routes.json` replaces it                                   |
-| `llms.txt`         | injected from `llms`, the Locales, the App Store as `llms-txt`, About  | its own `src/pages/llms.txt.ts` wins                                |
+| `llms.txt`         | injected from `llms`, the Locales, the App Store, About, the Guides    | its own `src/pages/llms.txt.ts` wins                                |
 | Markdown twins     | `index.md` beside each page, `404.md` beside each 404; `llms-full.txt` | its `<main>`; nothing to edit                                       |
 | Pages Function     | `@byarcadia-app/website/middleware`: the twin for `text/markdown`      | `functions/_middleware.ts`, one re-export                           |
 | agent discovery    | the skill, its index and the ARD manifest under `/.well-known/`        | `agentSkill`                                                        |
-| JSON-LD            | `landing-structured-data.astro`: WebSite, app, maker, FAQPage          | the Landing's FAQ questions                                         |
+| JSON-LD            | `landing-structured-data.astro`; each Guide's Article, by the maker    | the Landing's FAQ questions                                         |
 | IndexNow           | `/<indexNowKey>.txt`; the bin `byarcadia-website-indexnow`             | the deploy step that runs the bin                                   |
 
 A Legal page's `updated` is an ISO date, the same in every Locale: a build with two dates fails. Every
@@ -151,7 +161,13 @@ alone. A page that is no search result passes `noindex`.
 - an agent skill, index digest or ARD manifest that does not match `llms.txt` and `agentSkill`;
 - a Landing whose JSON-LD lacks the WebSite, the app or its maker from the Site config, or asks a
   question the page does not show;
-- an IndexNow key file or request that does not match `indexNowKey` and the sitemap.
+- an IndexNow key file or request that does not match `indexNowKey` and the sitemap;
+- a Guide missing from its Locale's index or feed, or a default-Locale Guide missing from `llms.txt`;
+  a feed that is not well-formed RSS 2.0; a Guide without `og:type` `article`, its two dates or one
+  Article JSON-LD by the maker; a `lastmod` that differs from its modified day or sits on any other
+  page; hreflang to anything but its real Twins, a switcher link that misses its Twin, or a link to a
+  Guide that does not exist;
+- the index of a Locale with no Guide that is indexable, in the sitemap or linked from its pages.
 
 A failure names the file and the value. Fix the page, the dictionary or the Site config; never loosen
 the suite. A check a site needs beyond it goes in the site's own test file, with the readers the
@@ -162,11 +178,19 @@ the suite. A check a site needs beyond it goes in the site's own test file, with
 - `The Site config is invalid:` then `→ at <field>` for each problem: fix those fields.
 - `Remove <setting> from astro.config`, for `i18n`, `site`, `base`, `trailingSlash` or `build.format`:
   delete the setting.
-- `the layout <path> does not exist`: point `layout` at the file.
+- `the layout <path> does not exist`, or `the guide component <path>`: point the option at the file.
 - `<file> does not exist` for `/src/legal/…` or `/src/about/…`: write that Markdown file; `<file>:` then
   `→ at <field>` is its front matter.
 - `The <kind> page needs one last-updated date in every Locale`: give every Locale the same `updated`.
 - `No <black or white> App Store badge for <locale>`: add the Locale's badge to `src/assets/badges/`.
+- `The Guide src/content/guides/<id>.md is not at …`: move the file under a Locale folder of the
+  Site config, with a slug of lowercase words joined by hyphens.
+- A content error naming a Guide's field: fix its front matter (`title` ≤ 60, `description` ≤ 160,
+  `dateModified` on or after `datePublished`, no other field).
+- `Broken Guide links:` then one line per file: fix the `related` slug or the link it names.
+- `The guides collection and the files under src/content/guides/ differ`: give
+  `src/content.config.ts` the Package's loader and schema; in dev, fix the Guide whose front matter
+  Astro reports.
 - `_routes.json would hold <n> rules`: move the static files that sit beside pages into one folder.
 - `<path> has no <main>`: the layout puts the page's content in `<main>`.
 - `Expected one IndexNow key file at the build's root`, from the IndexNow bin: build first.

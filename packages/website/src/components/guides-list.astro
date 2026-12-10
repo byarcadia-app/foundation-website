@@ -1,0 +1,50 @@
+---
+import { getGuides } from "../guides/collection.js";
+import type { Guide } from "../guides/collection.js";
+import { guidesPath } from "../guides/paths.js";
+import { localeUrl } from "../locales.js";
+import { currentLocale, localeEntry } from "../site.js";
+
+export type Props = {
+  /** How many Guides to show; the link to the index shows when it holds more. Five by default. */
+  limit?: number | undefined;
+  /** The order of the Guides, newest first by default. */
+  sort?: ((a: Guide, b: Guide) => number) | undefined;
+  /** The classes of the wrapper. */
+  class?: string | undefined;
+  /** The classes of the list. */
+  listClass?: string | undefined;
+  /** The classes of each Guide's link. */
+  linkClass?: string | undefined;
+  /** The classes of the link to the index. */
+  allClass?: string | undefined;
+};
+
+// A short list of the page's Locale's Guides, for a Landing. A Locale with no Guide renders nothing, its
+// default slot included, so a heading the site puts there goes with the list.
+const { limit = 5, sort, class: wrapperClass, listClass, linkClass, allClass } = Astro.props;
+const locale = currentLocale(Astro.currentLocale);
+const { guides: text } = localeEntry(locale).dictionary;
+const all = await getGuides(locale);
+const guides = (sort === undefined ? all : all.toSorted(sort)).slice(0, limit);
+---
+
+{guides.length > 0 && (
+  <div class={wrapperClass}>
+    <slot />
+    <ul class={listClass}>
+      {guides.map((guide) => (
+        <li>
+          <a href={guide.url} class={linkClass}>
+            {guide.title}
+          </a>
+        </li>
+      ))}
+    </ul>
+    {all.length > guides.length && (
+      <a href={localeUrl(locale, guidesPath)} class={allClass}>
+        {text.all}
+      </a>
+    )}
+  </div>
+)}

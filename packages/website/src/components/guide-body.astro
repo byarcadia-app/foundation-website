@@ -1,0 +1,18 @@
+---
+import type { Locale } from "../locales.js";
+
+export type Props = {
+  /** The Guide's slug, such as `golden-hour-length`. */
+  slug: string;
+  /** The Guide's Locale. */
+  locale: Locale;
+};
+
+// What a Guide page renders around the Guide's text when the site gives no `guide` component of its
+// own. A site's component takes the same props and renders the text in its default slot, beside what
+// it adds, such as a figure.
+---
+
+<div class="flex max-w-prose flex-col gap-4 text-lg leading-relaxed">
+  <slot />
+</div>

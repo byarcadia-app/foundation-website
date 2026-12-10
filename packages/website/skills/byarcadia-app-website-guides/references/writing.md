@@ -5,6 +5,25 @@ branch, in its own pull request. Pages, the feed, Article JSON-LD, the sitemap `
 `llms.txt` and the Markdown twin follow from the file. The site's `## Guides` section says
 where the site differs.
 
+## How a site adds a Guide
+
+`@byarcadia-app/website` builds everything from the file; the site writes no page code for it.
+
+- Once per site, `src/content.config.ts` holds
+  `guides: defineCollection({ loader: guidesLoader(), schema: guideSchema })`, the loader and schema
+  imported from `@byarcadia-app/website` (the `byarcadia-app-website` skill has the setup).
+- `<locale>` is a Locale of the Site config. `<slug>` is lowercase words joined by hyphens, and a
+  Twin uses the same slug in its own Locale's folder: the same slug is what pairs Twins.
+- The Package injects the page at `/guides/<slug>/` (`/<locale>/guides/<slug>/` outside `en`), lists
+  it on the Locale's index `/guides/` and in its feed `/guides/rss.xml`, and gives it its hreflang,
+  its language switcher links and its sitemap `lastmod`.
+- A figure or typesetting the site's Guides share is the site's component, passed as
+  `website({ guide: "./src/components/<name>.astro" })`: it gets the Guide's `slug` and `locale` and
+  renders the text in its default slot.
+- The build fails on a missing, empty or unknown front matter field, a title past 60 characters, a
+  description past 160, a `dateModified` before `datePublished`, an unknown or self `related` slug,
+  and an in-text link to a Guide that does not exist.
+
 ## The order of work
 
 1. Read the ticket. Name the question, its variants and the date.
@@ -35,6 +54,7 @@ related: [why-winter-days-are-short, golden-hour-through-the-year]
   a new Guide. A change to `related` alone leaves it as it is.
 - `related`: slugs of Guides in the same Locale, two or more. An unknown slug, or the Guide's own,
   fails the build.
+- No other field: the build fails on one, a misspelt `dateModified` included.
 - The slug never changes after publication. A new title keeps the URL and its Twins.
 
 ## The text
@@ -116,8 +136,8 @@ sentences.
 
 - The new Guide lists two or more related Guides.
 - Each of those Guides gains the new slug in its `related`, and an in-text link
-  `[title](/guides/<slug>/)` where the text mentions it. A list that wraps over several lines is
-  fine when the site's Guide suite reads it; run `pnpm check` to see.
+  `[title](/guides/<slug>/)` where the text mentions it (`/<locale>/guides/<slug>/` outside `en`).
+  `related` is any YAML list: on one line, across lines, or one `- slug` per line.
 - Edit an older Guide's `related` and links only; its facts and `dateModified` stay.
 
 ## Before the review
