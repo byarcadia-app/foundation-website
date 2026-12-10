@@ -12,7 +12,7 @@ built HTML.
 | ------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | title               | 60     | The page's own words first. A Guide's `<title>` and `og:title` carry no site name: the title is the search question it answers (#57).                                |
 | description         | 160    | One or two sentences that say what the page gives and, for the Landing, what the app does. Aim for 150 to 155: a result cuts at about 155, and a late edit has room. |
-| Landing title       | 60     | The page's `<title>` takes the site's default title or its template. Count the template's output, not the dictionary string.                                         |
+| Landing title       | 60     | The Landing's `<title>` is the dictionary's `site.title.default` as written. Every other page's title fills `site.title.template`: count the template's output.      |
 | every Locale        | 60/160 | A Twin is written natively and counted on its own. German and Polish run longer than English: a fitting English line says nothing about them.                        |
 | Open Graph, Twitter | 60     | `og:title` and `twitter:title` equal the `<title>`.                                                                                                                  |
 
@@ -29,8 +29,9 @@ built HTML.
      English description in #41) before any other Locale is written.
    - Write each Twin natively from the page's meaning, then count it. A Twin translated sentence by
      sentence overruns.
-4. **Write the change where the string lives**: a Guide's front matter, the Locale's dictionary, a
-   Legal or About page's front matter. A string the site's `AGENTS.md` names belongs to that file,
+4. **Write the change where the string lives**: a Guide's front matter, the Locale's dictionary
+   (`site.title.default` and `site.description` for the Landing), a Legal or About page's front
+   matter. A string the site's `AGENTS.md` names belongs to that file,
    not to the template.
 5. **Run `pnpm check` and `pnpm build`.** The site's tests hold both limits for every page of every
    Locale. A test that does not is a gap in the site: report it to the developer and file the issue.

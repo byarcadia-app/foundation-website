@@ -21,19 +21,18 @@ the site's own.
 | 8   | Guide figures and drawings            | a Guide's figure component, the Landing's drawings of the app                                                                        | numbers and shapes taken from the app                                                             |
 | 9   | Legal                                 | `src/legal/<locale>/{privacy,terms}.md`                                                                                              | every statement about data, permissions, services, the purchase ([Legal sync](legal-sync.md))     |
 | 10  | About                                 | the About page's Markdown per Locale                                                                                                 | where the app's numbers come from, who makes it, how Guides are sourced                           |
-| 11  | `llms.txt` and `llms-full.txt`        | the Site config's `llms.txt` copy, the page lists the build writes                                                                   | what the app is, when it fits, when it does not, its platform and price model                     |
+| 11  | `llms.txt` and `llms-full.txt`        | the site's `llms.txt` copy, the page lists the build writes                                                                          | what the app is, when it fits, when it does not, its platform and price model                     |
 | 12  | Markdown twins                        | built from each page; nothing to edit                                                                                                | whatever the page says: check the built `index.md` of each changed page                           |
 | 13  | Agent discovery                       | the site's agent skill description and example queries, the ARD manifest (`.well-known/`)                                            | the app's name, what it answers, the queries it suits                                             |
 | 14  | Images with words or UI               | screenshots per Locale (`src/assets/screenshots/<locale>/`), Open Graph images per Locale (`public/og/<locale>.png`), the badge      | a screen the app has changed, a headline an image carries                                         |
-| 15  | Site config                           | app name, App Store ID, category, price, theme colours, store keys                                                                   | facts every area reads                                                                            |
+| 15  | Site config                           | `appName`, `url`, `appStoreId`, `providerToken`, `contact`, `themeColors`, `searchConsoleVerification`, each Locale's `dictionary`   | facts every area reads                                                                            |
 | 16  | `PRODUCT.md` and `DESIGN.md`          | the site's root                                                                                                                      | the app's capabilities, constraints and evidence on hand; the screens and tokens the site follows |
 | 17  | The site's `AGENTS.md` and the README | the Guides rules, definitions the app owns (golden hour and blue hour in the Source Site), setup steps                               | rules that state an app fact                                                                      |
 | 18  | App Store Connect                     | the listing, the marketing URL, the privacy answers, the price                                                                       | the developer's, outside the repository: list it for the developer and never edit it              |
 
 Rows 3 and 12 derive from other rows, and the page lists of row 11 from the pages: a fix to the
 source is not done until the built output shows it. The `llms.txt` copy of row 11 and the agent
-discovery copy of row 13 are written by hand, in the Site config or the site's files: edit them
-directly.
+discovery copy of row 13 are written by hand in the site's files: edit them directly.
 
 ## How to search
 

@@ -19,8 +19,8 @@ only App Store Connect shows. The skill stops at each and goes on only on the de
 
 Read, and name in one line each:
 
-- the site's Locales (the Site config) and its app, a Reference of the site (`references/<app>/`,
-  routed by `references/AGENTS.md`);
+- the site's Locales (`locales` in the Site config) and its app, a Reference of the site
+  (`references/<app>/`, routed by `references/AGENTS.md`);
 - the site's `AGENTS.md`: its rules win over this skill;
 - the **sync base**: the app commit the site last matched, found in this order: the app commit named
   in the latest merged sync or Legal pull request body (a line `App at <sha>`, the sha bare), then the app commit at the
