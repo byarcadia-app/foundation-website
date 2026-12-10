@@ -1,0 +1,18 @@
+{
+  "$schema": "../node_modules/dw-sdlc/config/agentic.config.schema.json",
+  "version": 1,
+  "packageManagers": {
+    "node": "pnpm"
+  },
+  "guardrails": {
+    "protectedBranches": ["main"],
+    "forcePush": "lease",
+    "envFiles": { "policy": "git" }
+  },
+  "commit": {
+    "convention": "conventional"
+  },
+  "pr": {
+    "merge": "auto"
+  }
+}
