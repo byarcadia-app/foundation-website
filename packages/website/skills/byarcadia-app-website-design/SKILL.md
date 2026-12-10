@@ -12,7 +12,9 @@ Arc website, learned: there, the first Landing was thrown away within twelve hou
 
 It builds on three skills the site pins and never restates them: `impeccable` (`init`, `document`,
 `critique`, `detect`), `apple-design` (press, drag, motion) and `learn-taste` (corrections into rules).
-Read each one where a step names it.
+Read each one where a step names it. `impeccable` comes from `pbakaus/impeccable`, the other two from
+`emilkowalski/skills`, each pinned in the site's `skills-lock.json`. When one is missing, stop before
+the step that names it and ask the developer to add it through the skills CLI.
 
 A `#n` in this skill and its references is an issue or pull request of the Source Site:
 `gh pr view <n> -R byarcadia-app/daylight-arc-website` (or `gh issue view`) reads it.

@@ -13,10 +13,13 @@ Each rule carries its **Why** and its **Source**: a section of the Source Site's
 `PRODUCT.md` or `AGENTS.md`, the app's `docs/design/rules.md` (the Daylight Arc app), and `#n` for the
 Source Site's issue or pull request where the rule was found.
 
+Contents: [Type](#type) · [Colour](#colour) · [Controls](#controls) ·
+[Motion and depth](#motion-and-depth) · [Where a `learn-taste` rule goes](#where-a-learn-taste-rule-goes)
+
 ## Type
 
 - **Running text keeps a measure: 60 to 65 characters on a page, 34 to 52 for a lead, and 34rem in a
-  Guide or a Legal page,** at 1.125rem with a line height of 1.7.
+  Guide or a Legal page,** where the text sets at 1.125rem with a line height of 1.7.
   Why: the Source Site's Guides and Legal pages ran 88 to 95 characters a line, and the detector flagged
   every one (`line-length`); at 34rem they stay under about 80.
   Source: `DESIGN.md` › Typography › Hierarchy and › Layout; `AGENTS.md` › Guides; #20, #29.
@@ -30,8 +33,8 @@ Source Site's issue or pull request where the rule was found.
   Why: the face marks what is a measurement; digits of one width keep a changing number from jumping;
   the subset carries nothing a word would need.
   Source: `DESIGN.md` › Typography › The Numbers-Only Rule and The Tabular Rule; app `rules.md` › Type.
-- **Headings balance their lines (`text-wrap: balance`), paragraphs avoid an orphan (`text-wrap:
-pretty`), and a short word that must not end a line takes a no-break space after it** (a Polish
+- **Headings balance their lines (`text-wrap: balance`), paragraphs avoid an orphan
+  (`text-wrap: pretty`), and a short word that must not end a line takes a no-break space after it** (a Polish
   one-letter word, the "no" of "no subscription").
   Why: a lone last word reads as a typesetting error, and Polish typesetting forbids a one-letter word
   at a line's end; the critiques found both.

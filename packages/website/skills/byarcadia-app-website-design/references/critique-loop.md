@@ -1,15 +1,16 @@
 # The critique loop
 
 Design work on a page ends on evidence: an `impeccable` critique whose score rises over the last one.
-The Source Site ran it four times on its Landing, and each ticket's gate was the score to beat:
+The Source Site critiqued its first Landing, then re-ran the critique four times, and each ticket's gate
+was the score to beat:
 
-| run                      | score                                     | against the run before         |
-| ------------------------ | ----------------------------------------- | ------------------------------ |
-| the first Landing, in #18 | 22/32                                    | the score to beat              |
-| #32                      | 23/32                                     | rose                           |
-| #41                      | 27/36; 24/32 on the eight #32 scored      | rose                           |
-| #44                      | 26/36                                     | fell by one; the developer accepted it |
-| #45                      | 30/40; 27/36 on the nine #44 scored       | rose, and no heuristic fell    |
+| run                       | score                                | against the run before                 |
+| ------------------------- | ------------------------------------ | -------------------------------------- |
+| the first Landing, in #18 | 22/32                                | the score to beat                      |
+| #32                       | 23/32                                | rose                                   |
+| #41                       | 27/36; 24/32 on the eight #32 scored | rose                                   |
+| #44                       | 26/36                                | fell by one; the developer accepted it |
+| #45                       | 30/40; 27/36 on the nine #44 scored  | rose, and no heuristic fell            |
 
 `impeccable`'s `critique` owns how a run works: the two assessments, the heuristics, the P0 to P3
 severities, the report. This file holds what a byArcadia site adds: the target, the matrix, the gate and
@@ -32,12 +33,12 @@ where each finding goes.
 
 ## The matrix
 
-| axis      | values                                                                                    |
-| --------- | ----------------------------------------------------------------------------------------- |
-| width     | 390 (phone), 1024 (tablet), 1440 (desktop); 320 for overflow and long Locales              |
-| theme     | light and dark                                                                            |
-| Locale    | every Locale of the site                                                                  |
-| input     | pointer, touch and keyboard; the page with JavaScript off, for its first paint            |
+| axis      | values                                                                                                                                         |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| width     | 390 (phone), 1024 (tablet), 1440 (desktop); 320 for overflow and long Locales                                                                  |
+| theme     | light and dark                                                                                                                                 |
+| Locale    | every Locale of the site                                                                                                                       |
+| input     | pointer, touch and keyboard; the page with JavaScript off, for its first paint                                                                 |
 | own state | each interactive piece in each state it has (the Source Site's Live Arc: seven timezones, the fallback city, by drag, tap, keyboard and "Now") |
 
 Assessment A covers every cell. Assessment B scans the sources, then each Locale's URL at 390 and 1440,
@@ -58,13 +59,13 @@ run can be held to the same one.
 
 ## Where each finding goes
 
-| finding                                    | goes                                                                                                   |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| any P0                                     | fixed in this pull request                                                                             |
-| P1 to P3 inside this ticket's scope        | fixed in this pull request                                                                             |
-| P1 and P2 outside this ticket's scope      | one child ticket of the same parent: each finding by its ID, the report's link, and "the re-run scores above <this score>" among its criteria |
-| P3 outside this ticket's scope             | stays in the report; the developer may pull one into the child ticket                                  |
-| a fix that changes copy                    | the English goes to the developer first; the other Locales are written natively after it, never translated sentence by sentence |
+| finding                               | goes                                                                                                                                          |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| any P0                                | fixed in this pull request                                                                                                                    |
+| P1 to P3 inside this ticket's scope   | fixed in this pull request                                                                                                                    |
+| P1 and P2 outside this ticket's scope | one child ticket of the same parent: each finding by its ID, the report's link, and "the re-run scores above <this score>" among its criteria |
+| P3 outside this ticket's scope        | stays in the report; the developer may pull one into the child ticket                                                                         |
+| a fix that changes copy               | the English goes to the developer first; the other Locales are written natively after it, never translated sentence by sentence               |
 
 The child ticket may wait on purpose, as #46 waited for the official screenshots, the deploy and the
 first Search Console data. The developer decides that.
