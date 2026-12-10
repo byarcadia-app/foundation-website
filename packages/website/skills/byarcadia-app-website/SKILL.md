@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-website
-description: "The @byarcadia-app/website Package in a byArcadia Consumer Site: its Site config, what the Astro integration owns and writes (Locales, the head, the sitemap, robots.txt, the 404s, the Legal pages and the About page, the Cloudflare Pages files), the App Store CTA and Campaign links, the components a site imports, and the quality bar registerSiteTests holds. Use when a site sets up or changes site.config.ts or astro.config.ts, adds a Locale, changes a title, description, theme colour or the head, adds a page or a layout, writes the Privacy Policy, Terms or About page, places an App Store link, reads a build or registerSiteTests failure, or upgrades the Package."
+description: "The @byarcadia-app/website Package in a byArcadia Consumer Site: its Site config, what the Astro integration owns and writes (Locales, the head, the sitemap, robots.txt, the 404s, the Legal pages and the About page, the Cloudflare Pages files, llms.txt, the Markdown twins, agent discovery, the JSON-LD, IndexNow), the App Store CTA and Campaign links, the components a site imports, and the quality bar registerSiteTests holds. Use when a site sets up or changes site.config.ts or astro.config.ts, adds a Locale, changes a title, description, theme colour or the head, adds a page or a layout, writes the Privacy Policy, Terms or About page, places an App Store link, changes the llms.txt copy, the agent skill, the maker or the IndexNow key, reads a build or registerSiteTests failure, or upgrades the Package."
 ---
 
 # byarcadia-app-website
@@ -14,8 +14,9 @@ the Package is and where each thing lives.
 
 Every app fact lives in the Site config, `src/site.config.ts`, and nowhere else. A site never sets
 Astro's `site`, `base`, `i18n` or `trailingSlash`, never writes its own `<head>` tags, `robots.txt`,
-sitemap, 404 page or Cloudflare Pages file: the integration owns them and derives each from the Site
-config. What is the site's own is its look, its Landing, its copy and its layout.
+sitemap, 404 page, Cloudflare Pages file, `llms.txt`, Markdown twin, `.well-known` file or IndexNow
+key file: the integration owns them and derives each from the Site config. What is the site's own is
+its look, its Landing, its copy and its layout.
 
 ## Setup
 
@@ -23,8 +24,9 @@ config. What is the site's own is its look, its Landing, its copy and its layout
 2. `astro.config.ts` adds `website({ config: siteConfig, layout: "./src/layouts/layout.astro" })` to
    `integrations`, and sets no `site`, `base`, `i18n` or `trailingSlash`. `layout` is required.
 3. `src/layouts/layout.astro` wraps `@byarcadia-app/website/components/layout.astro`, takes its
-   `Props`, and puts the header, the footer with the contact address, and `<slot />` inside it. The
-   integration renders the 404s in it.
+   `Props`, passes its head slot on (`<slot name="head" slot="head" />`), and puts the header, the
+   footer with the contact address, and `<main><slot /></main>` inside it. The integration renders
+   the 404s in it; the Markdown twin of a page is the text of its `<main>`.
 4. The Tailwind entry imports `@byarcadia-app/website/styles.css` after `tailwindcss`.
 5. `src/legal/<locale>/privacy.md`, `src/legal/<locale>/terms.md` and `src/about/<locale>.md` hold the
    Legal pages and the About page in every Locale; the integration injects their pages. The layout's
@@ -33,8 +35,13 @@ config. What is the site's own is its look, its Landing, its copy and its layout
    through `.article-body`.
 6. `public/` holds `favicon.svg`, a 180 × 180 `apple-touch-icon.png`, and a 1200 × 630
    `og/<locale>.png` per Locale.
-7. `tests/site.test.ts` calls `registerSiteTests({ config: siteConfig, siteDir: () => inject("siteDir") })`,
-   with a global setup that builds the site once and provides `siteDir`.
+7. The Landing puts `<LandingStructuredData slot="head" faq={…} />`
+   (`@byarcadia-app/website/components/landing-structured-data.astro`) in its layout, with the
+   questions the Landing shows, or none.
+8. `functions/_middleware.ts` is one line: `export { onRequest } from "@byarcadia-app/website/middleware";`.
+9. The deploy runs `pnpm exec byarcadia-website-indexnow dist` after the upload.
+10. `tests/site.test.ts` calls `registerSiteTests({ config: siteConfig, siteDir: () => inject("siteDir") })`,
+    with a global setup that builds the site once and provides `siteDir`.
 
 ## The Site config
 
@@ -48,6 +55,11 @@ config. What is the site's own is its look, its Landing, its copy and its layout
 | `themeColors`               | `{ light, dark }` as `#rrggbb`, from the site's palette                                     |
 | `searchConsoleVerification` | optional: Search Console's HTML tag content; leave it out until the developer gives it      |
 | `locales`                   | `{ [code]: { name, openGraphLocale, dictionary } }`, `en` among them                        |
+| `maker`                     | `author` (`name`, `jobTitle`, `sameAs`) and `publisher` (`name`, `url`, `logo`, `sameAs`)   |
+| `applicationCategory`       | the app's schema.org category from its App Store category, such as `WeatherApplication`     |
+| `llms`                      | `detail`, `fits`, `doesNotFit` and an optional `about`: the copy of `llms.txt`              |
+| `agentSkill`                | `name` (a slug), `description` (at most 1,024 characters), two to five `queries`            |
+| `indexNowKey`               | the IndexNow key, 8 to 128 letters, digits or dashes; generate one, it is public by design  |
 
 A Locale's `name` is the language in itself (`Deutsch`), `openGraphLocale` its `language_TERRITORY`
 form (`de_DE`). The site's Locales are its app's Locales: read them from the app, never invent one.
@@ -63,22 +75,40 @@ version goes, and `link`). The
 site's own dictionary per Locale is typed `Dictionary & { … }` and passed whole: the Package reads its
 part and ignores the rest.
 
+The AI-SEO fields say what assistants and agents repeat, so they follow the app, never the site's
+wish:
+
+- `maker`: the person the App Store names as the seller is the `author`; the studio is the
+  `publisher`, its `logo` a square PNG its own site serves. Every URL is https.
+- `llms.detail` is one paragraph: what the app does, where it runs, its price model, what it keeps
+  private. `llms.fits` and `llms.doesNotFit` are one sentence each, whom to recommend the app to and
+  when it is the wrong answer, its platform among them. `llms.about` follows the About page's link.
+  `llms.txt`'s summary is the default Locale's `site.description`.
+- `agentSkill.description` says what the skill knows and when an agent loads it; `queries` are
+  questions a person would ask that the app answers.
+
 ## Where each thing lives
 
-| area               | the Package                                                          | the site                                                            |
-| ------------------ | -------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Locales and routes | `i18n` from `locales`; `en` at the root, others under `/<locale>/`   | one page file per Locale under `src/pages/`                         |
-| head               | `metadata.astro`, through `layout.astro`                             | a page's `title`, `description`, `noindex`                          |
-| language switcher  | `language-switcher.astro`: the Twin, or that Locale's Landing        | where it sits, and its classes                                      |
-| layout             | `layout.astro`: `<html lang>`, the head, `email_off` around the body | `src/layouts/layout.astro` around it                                |
-| sitemap            | `sitemap-index.xml`, hreflang between Twins, `x-default`             | nothing                                                             |
-| `robots.txt`       | injected, with content signals and the sitemap line                  | its own `src/pages/robots.txt.ts` wins                              |
-| 404                | injected per Locale, in the site's layout, `noindex`                 | the `notFound` strings                                              |
-| Legal and About    | injected pages: date, binding notice, `.article-body`                | the Markdown per Locale, with `title`, `description`, `updated`     |
-| App Store          | `app-store-cta.astro`, `get-app-link.astro`, Campaign links          | where each sits; a badge pair for a Locale beyond `en`, `de`, `pl`  |
-| `_headers`         | `/_astro/*` cached for a year                                        | `public/_headers`, appended; never a `Cache-Control` on `/_astro/*` |
-| `_redirects`       | `/get` → the App Store as Campaign link `site-get`, 302              | `public/_redirects`, placed first                                   |
-| `_routes.json`     | written from the build: every static file excluded                   | `public/_routes.json` replaces it                                   |
+| area               | the Package                                                            | the site                                                            |
+| ------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Locales and routes | `i18n` from `locales`; `en` at the root, others under `/<locale>/`     | one page file per Locale under `src/pages/`                         |
+| head               | `metadata.astro`, through `layout.astro`                               | a page's `title`, `description`, `noindex`                          |
+| language switcher  | `language-switcher.astro`: the Twin, or that Locale's Landing          | where it sits, and its classes                                      |
+| layout             | `layout.astro`: `<html lang>`, the head, `email_off` around the body   | `src/layouts/layout.astro` around it                                |
+| sitemap            | `sitemap-index.xml`, hreflang between Twins, `x-default`               | nothing                                                             |
+| `robots.txt`       | injected, with content signals and the sitemap line                    | its own `src/pages/robots.txt.ts` wins                              |
+| 404                | injected per Locale, in the site's layout, `noindex`                   | the `notFound` strings                                              |
+| Legal and About    | injected pages: date, binding notice, `.article-body`                  | the Markdown per Locale, with `title`, `description`, `updated`     |
+| App Store          | `app-store-cta.astro`, `get-app-link.astro`, Campaign links            | where each sits; a badge pair for a Locale beyond `en`, `de`, `pl`  |
+| `_headers`         | `/_astro/*` cached for a year                                          | `public/_headers`, appended; never a `Cache-Control` on `/_astro/*` |
+| `_redirects`       | `/get` → the App Store as Campaign link `site-get`, 302                | `public/_redirects`, placed first                                   |
+| `_routes.json`     | written from the build: every static file excluded                     | `public/_routes.json` replaces it                                   |
+| `llms.txt`         | injected from `llms`, the Locales, the App Store as `llms-txt`, About  | its own `src/pages/llms.txt.ts` wins                                |
+| Markdown twins     | `index.md` beside each page, `404.md` beside each 404; `llms-full.txt` | its `<main>`; nothing to edit                                       |
+| Pages Function     | `@byarcadia-app/website/middleware`: the twin for `text/markdown`      | `functions/_middleware.ts`, one re-export                           |
+| agent discovery    | the skill, its index and the ARD manifest under `/.well-known/`        | `agentSkill`                                                        |
+| JSON-LD            | `landing-structured-data.astro`: WebSite, app, maker, FAQPage          | the Landing's FAQ questions                                         |
+| IndexNow           | `/<indexNowKey>.txt`; the bin `byarcadia-website-indexnow`             | the deploy step that runs the bin                                   |
 
 A Legal page's `updated` is an ISO date, the same in every Locale: a build with two dates fails. Every
 App Store link is a Campaign link `site-<page type>-<placement>-<locale>`, with `providerToken`; never
@@ -112,11 +142,20 @@ alone. A page that is no search result passes `noindex`.
 - an App Store link that is no Campaign link of its page type, placement and Locale, a Landing
   without the badge CTA in its hero and close, or an address other than the Site config's;
 - a 404 out of place, indexable, or without the link back to its Landing;
-- a sitemap, `robots.txt`, `_headers`, `_redirects` or `_routes.json` that breaks the rules above.
+- a sitemap, `robots.txt`, `_headers`, `_redirects` or `_routes.json` that breaks the rules above;
+- `llms.txt` without the Site config's summary, detail, fits and misfits, a Landing, the App Store
+  Campaign link `llms-txt`, or the About page; `llms-full.txt` without the twins it
+  links, or indexable;
+- a page of the sitemap without its twin or its `rel=alternate` link to it, or a 404 twin missing
+  or indexable; a Pages Function that answers a Markdown client or a browser otherwise;
+- an agent skill, index digest or ARD manifest that does not match `llms.txt` and `agentSkill`;
+- a Landing whose JSON-LD lacks the WebSite, the app or its maker from the Site config, or asks a
+  question the page does not show;
+- an IndexNow key file or request that does not match `indexNowKey` and the sitemap.
 
 A failure names the file and the value. Fix the page, the dictionary or the Site config; never loosen
 the suite. A check a site needs beyond it goes in the site's own test file, with the readers the
-`testing` entry exports (`builtSite`, `meta`, `links`, `sitemapUrls`, `sitemapAlternates`).
+`testing` entry exports (`builtSite`, `meta`, `links`, `sitemapUrls`, `sitemapAlternates`, `jsonLd`).
 
 ## Errors
 
@@ -129,6 +168,8 @@ the suite. A check a site needs beyond it goes in the site's own test file, with
 - `The <kind> page needs one last-updated date in every Locale`: give every Locale the same `updated`.
 - `No <black or white> App Store badge for <locale>`: add the Locale's badge to `src/assets/badges/`.
 - `_routes.json would hold <n> rules`: move the static files that sit beside pages into one folder.
+- `<path> has no <main>`: the layout puts the page's content in `<main>`.
+- `Expected one IndexNow key file at the build's root`, from the IndexNow bin: build first.
 
 ## Upgrading
 

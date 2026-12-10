@@ -11,3 +11,4 @@ export {
   title,
 } from "./built-site.ts";
 export type { BuiltSite, Link } from "./built-site.ts";
+export { jsonLd } from "./ai-seo-tests.ts";

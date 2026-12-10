@@ -1,0 +1,93 @@
+import { describe, expect, it } from "vitest";
+
+import { graphIds, landingGraph, serializeJsonLd } from "../../src/ai-seo/structured-data.ts";
+import type { JsonLdNode } from "../../src/ai-seo/structured-data.ts";
+import { parseSiteConfig } from "../../src/site-config.ts";
+import { testConfig } from "../config.ts";
+
+const config = parseSiteConfig(testConfig);
+
+const graphOf = (options: Partial<Parameters<typeof landingGraph>[0]> = {}): JsonLdNode[] =>
+  landingGraph({ config, locale: "de", description: "Beschreibung", ...options })["@graph"];
+
+const nodeOf = (nodes: JsonLdNode[], type: string): JsonLdNode | undefined =>
+  nodes.find((node) => node["@type"] === type);
+
+describe("serializeJsonLd", () => {
+  it("escapes what could end the script element and keeps the value", () => {
+    const data = {
+      name: "</script><script>alert(1)</script>",
+      note: "a & b <!-- c",
+      line: `x${String.fromCodePoint(0x2028)}y`,
+    };
+    const json = serializeJsonLd(data);
+
+    expect(json).not.toMatch(/[<>&\u2028\u2029]/);
+    expect(JSON.parse(json)).toEqual(data);
+  });
+});
+
+describe("landingGraph", () => {
+  it("holds the four types with the stable ids of the Locale, the maker's at the root", () => {
+    expect(graphOf().map((node) => [node["@type"], node["@id"]])).toEqual([
+      ["WebSite", "https://test.example/de/#website"],
+      ["MobileApplication", graphIds(config.url, "de").app],
+      ["Person", "https://test.example/#author"],
+      ["Organization", "https://test.example/#publisher"],
+    ]);
+  });
+
+  it("describes the app from the Site config, with the App Store page as installUrl", () => {
+    expect(nodeOf(graphOf(), "MobileApplication")).toMatchObject({
+      name: "Test App",
+      description: "Beschreibung",
+      applicationCategory: "UtilitiesApplication",
+      operatingSystem: "iOS",
+      installUrl: "https://apps.apple.com/app/id1234567890",
+    });
+  });
+
+  it("gives the publisher its logo and profiles, and makes the author its founder", () => {
+    expect(nodeOf(graphOf(), "Organization")).toEqual({
+      "@type": "Organization",
+      "@id": "https://test.example/#publisher",
+      name: "Test Studio",
+      url: "https://studio.example",
+      logo: "https://studio.example/logo.png",
+      sameAs: ["https://github.com/test-studio"],
+      founder: { "@id": "https://test.example/#author" },
+    });
+  });
+
+  it("points the author at the default Locale's About page in every Locale", () => {
+    expect(nodeOf(graphOf({ locale: "de" }), "Person")).toMatchObject({
+      name: "Test Maker",
+      url: "https://test.example/about/",
+      sameAs: ["https://github.com/test-maker"],
+    });
+  });
+
+  it("adds the FAQ as a FAQPage of questions with accepted answers, in the Locale", () => {
+    const faq = [{ question: "Kann ich?", answer: "Ja." }];
+    expect(nodeOf(graphOf({ faq }), "FAQPage")).toEqual({
+      "@type": "FAQPage",
+      "@id": "https://test.example/de/#faq",
+      url: "https://test.example/de/",
+      inLanguage: "de",
+      isPartOf: { "@id": "https://test.example/de/#website" },
+      about: { "@id": "https://test.example/de/#app" },
+      mainEntity: [
+        {
+          "@type": "Question",
+          name: "Kann ich?",
+          acceptedAnswer: { "@type": "Answer", text: "Ja." },
+        },
+      ],
+    });
+  });
+
+  it("writes no FAQPage without questions", () => {
+    expect(nodeOf(graphOf(), "FAQPage")).toBeUndefined();
+    expect(nodeOf(graphOf({ faq: [] }), "FAQPage")).toBeUndefined();
+  });
+});

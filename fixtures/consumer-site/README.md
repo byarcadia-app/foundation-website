@@ -7,9 +7,16 @@ would see.
 It builds with Astro and Tailwind 4. A Package under test is a workspace dependency of this site,
 which sets only its Site config: `src/site.config.ts`, for a made-up app in `en`, `de` and `pl`.
 `astro.config.ts` passes it to `@byarcadia-app/website` with `src/layouts/layout.astro`, and never sets
-`site` or `i18n`. The site's own part is its Landing per Locale, its layout, its dictionaries in
-`src/i18n.ts`, the icons and Open Graph images in `public/`, and the Markdown of its Legal pages
-(`src/legal/<locale>/`) and About page (`src/about/`), from which the integration builds their pages.
+`site` or `i18n`. The site's own part is its Landing per Locale with its FAQ and the Package's
+`landing-structured-data.astro` in the head, its layout, its dictionaries in `src/i18n.ts`, the icons
+and Open Graph images in `public/`, the Markdown of its Legal pages (`src/legal/<locale>/`) and About
+page (`src/about/`), from which the integration builds their pages, and `functions/_middleware.ts`,
+which re-exports the Package's Pages Function.
+
+`pnpm --filter @byarcadia-app/fixture-consumer-site build`, then
+`pnpm dlx wrangler pages dev dist` from this folder, serves the build with the Pages Function, so
+`curl -H "Accept: text/markdown" http://localhost:8788/de/` answers with the German Landing's
+Markdown twin.
 
 ## The suite
 

@@ -5,8 +5,9 @@ import { currentLocale, routes, siteConfig } from "../site.js";
 
 export type Props = PageMeta;
 
-// Every tag of a page's head the Package owns: title, description, canonical, hreflang, Open Graph,
-// the Twitter card, the theme colours, the icons, the Smart App Banner and Search Console.
+// Every tag of a page's head the Package owns: title, description, canonical, hreflang, the Markdown
+// twin, Open Graph, the Twitter card, the theme colours, the icons, the Smart App Banner and Search
+// Console.
 const { pathname } = Astro.url;
 const head = buildHead({
   config: siteConfig,
@@ -33,6 +34,9 @@ const head = buildHead({
 {head.alternates.map(({ hreflang, href }) => (
   <link rel="alternate" hreflang={hreflang} href={href} />
 ))}
+{head.canonical !== undefined && (
+  <link rel="alternate" type="text/markdown" href={`${pathname}index.md`} />
+)}
 <meta property="og:type" content={head.openGraph.type} />
 {head.article && <meta property="article:published_time" content={head.article.publishedTime} />}
 {head.article && <meta property="article:modified_time" content={head.article.modifiedTime} />}

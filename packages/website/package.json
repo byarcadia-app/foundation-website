@@ -15,6 +15,9 @@
     "url": "git+https://github.com/byarcadia-app/foundation-website.git",
     "directory": "packages/website"
   },
+  "bin": {
+    "byarcadia-website-indexnow": "./dist/ai-seo/indexnow-cli.js"
+  },
   "files": [
     "CHANGELOG.md",
     "dist",
@@ -25,6 +28,7 @@
   "exports": {
     ".": "./dist/index.js",
     "./components/*": "./dist/components/*",
+    "./middleware": "./dist/ai-seo/middleware.js",
     "./styles.css": "./dist/styles.css",
     "./testing": "./dist/testing/index.js",
     "./package.json": "./package.json"
@@ -36,12 +40,14 @@
     "typecheck": "node scripts/build.ts && astro check"
   },
   "dependencies": {
-    "@astrojs/sitemap": "3.7.7"
+    "@astrojs/sitemap": "3.7.7",
+    "turndown": "7.2.5"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@astrojs/compiler-rs": "0.5.3",
     "@types/node": "24.19.4",
+    "@types/turndown": "5.0.6",
     "astro": "7.4.13",
     "typescript": "6.0.3",
     "vitest": "5.1.2"

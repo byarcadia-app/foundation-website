@@ -13,6 +13,7 @@ export type Props = BaseProps;
 ---
 
 <BaseLayout {...Astro.props} bodyClass="mx-auto min-h-screen max-w-3xl p-4">
+  <slot name="head" slot="head" />
   <header class="flex items-center justify-between border-b pb-2">
     <GetAppLink class="font-semibold underline underline-offset-4" />
     <LanguageSwitcher

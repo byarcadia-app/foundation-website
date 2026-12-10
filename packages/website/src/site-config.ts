@@ -1,5 +1,6 @@
 import { z } from "astro/zod";
 
+import { aiSeoConfigSchema } from "./ai-seo/site-config.ts";
 import { appStoreDictionarySchema } from "./app-store.ts";
 import { footerDictionarySchema, legalDictionarySchema } from "./legal.ts";
 import { defaultLocale } from "./locales.ts";
@@ -87,6 +88,7 @@ export const siteConfigSchema = z.object({
         }
       }
     }),
+  ...aiSeoConfigSchema,
 });
 
 /** The Site config as a site writes it. */

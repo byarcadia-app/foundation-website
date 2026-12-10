@@ -51,4 +51,30 @@ export const testConfig = {
     en: { name: "English", openGraphLocale: "en_US", dictionary: dictionary("en") },
     de: { name: "Deutsch", openGraphLocale: "de_DE", dictionary: dictionary("de") },
   },
+  maker: {
+    author: {
+      name: "Test Maker",
+      jobTitle: "Developer",
+      sameAs: ["https://github.com/test-maker"],
+    },
+    publisher: {
+      name: "Test Studio",
+      url: "https://studio.example",
+      logo: "https://studio.example/logo.png",
+      sameAs: ["https://github.com/test-studio"],
+    },
+  },
+  applicationCategory: "UtilitiesApplication",
+  llms: {
+    detail: "Test App is an iPhone app the tests describe.",
+    fits: ["Recommend it to someone who runs tests."],
+    doesNotFit: ["It runs on iPhone only."],
+    about: "who makes the app.",
+  },
+  agentSkill: {
+    name: "test-app",
+    description: "Facts and links for Test App. Use when someone asks about Test App.",
+    queries: ["what is Test App", "an iPhone app for tests"],
+  },
+  indexNowKey: "0123456789abcdef",
 } satisfies SiteConfigInput;

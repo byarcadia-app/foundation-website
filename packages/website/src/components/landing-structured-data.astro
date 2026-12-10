@@ -1,0 +1,23 @@
+---
+import { landingGraph } from "../ai-seo/structured-data.js";
+import type { FaqItem } from "../ai-seo/structured-data.js";
+import { currentLocale, localeEntry, siteConfig } from "../site.js";
+import JsonLd from "./json-ld.astro";
+
+export type Props = {
+  /** The questions the Landing shows, in its Locale: they become its FAQPage. */
+  faq?: readonly FaqItem[] | undefined;
+};
+
+// The Landing's JSON-LD: the WebSite, the MobileApplication, the author, the publisher and the FAQ.
+// A site's Landing puts it in the layout's head slot: `<LandingStructuredData slot="head" faq={…} />`.
+const locale = currentLocale(Astro.currentLocale);
+const data = landingGraph({
+  config: siteConfig,
+  locale,
+  description: localeEntry(locale).dictionary.site.description,
+  faq: Astro.props.faq,
+});
+---
+
+<JsonLd data={data} />

@@ -2,11 +2,18 @@ import { z } from "astro/zod";
 import { describe, expect, it } from "vitest";
 
 import { appStoreUrl, withCampaign } from "../campaigns.ts";
-import { getCampaign, maxRoutesRules, redirectSources, routeRule } from "../hosting-files.ts";
+import {
+  getCampaign,
+  isPage,
+  maxRoutesRules,
+  redirectSources,
+  routeRule,
+} from "../hosting-files.ts";
 import { defaultLocale, localeUrl, splitPathname } from "../locales.ts";
 import type { Locale } from "../locales.ts";
 import { parseSiteConfig } from "../site-config.ts";
 import type { SiteConfigInput } from "../site-config.ts";
+import { registerAiSeoTests } from "./ai-seo-tests.ts";
 import { registerAppStoreTests } from "./app-store-tests.ts";
 import {
   builtSite,
@@ -310,10 +317,9 @@ export const registerSiteTests = ({ config: input, siteDir }: SiteTestsOptions):
       const exclude = routesExclude();
       const control = ["_headers", "_redirects", "_routes.json"];
       for (const file of files()) {
-        const isPage = file.endsWith(".html") || file.endsWith(".md");
         const excluded = exclude.some((pattern) => covers(pattern, `/${file}`));
         if (!control.includes(file)) {
-          expect(excluded, `/${file}`).toBe(!isPage);
+          expect(excluded, `/${file}`).toBe(!isPage(file));
         }
       }
       expect(exclude).toContain("/_astro/*");
@@ -323,4 +329,5 @@ export const registerSiteTests = ({ config: input, siteDir }: SiteTestsOptions):
 
   registerLegalTests({ config, site: built });
   registerAppStoreTests({ config, site: built });
+  registerAiSeoTests({ config, site: built, siteDir });
 };
