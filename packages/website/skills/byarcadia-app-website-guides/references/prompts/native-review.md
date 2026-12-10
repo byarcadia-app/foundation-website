@@ -96,6 +96,12 @@ holds and the Twin leaves out, or the reverse, is a finding too. Do not fix a nu
 Every name of an app screen, widget, setting or term in the Twin is the word `{{dictionary_path}}`
 holds for it, spelled the same. A different word for the same thing is a finding.
 
+### Check the limits
+
+Count them. The front matter's `title` is at most 60 characters and has no site or app name after
+it. The `description` is at most 160 characters. No table has more than four columns. A longer
+{{language}} wording that fits is the finding's proposal.
+
 ### Check the links
 
 Link text is in {{language}}. In-text links to other Guides use `[title](/guides/<slug>/)` of the

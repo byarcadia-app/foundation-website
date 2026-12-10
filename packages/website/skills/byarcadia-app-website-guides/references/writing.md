@@ -18,8 +18,8 @@ where the site differs.
 
 ```yaml
 ---
-title: "When do the days get longer? The shortest day and the evenings after it"
-description: "The days get longer from 22 December. The evenings come back first: ..."
+title: "When do the days get longer? Dates by latitude"
+description: "The days grow longer after 21 December and the evenings come back first. Dates and minutes gained a day at 40°, 52° and 60° N."
 datePublished: 2026-12-10
 dateModified: 2026-12-10
 related: [why-winter-days-are-short, golden-hour-through-the-year]

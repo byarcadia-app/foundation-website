@@ -8,7 +8,7 @@ read, so the developer reads a Guide that has already lost its errors.
 | ---------------- | --------------------------------------------------------- | ------------------------------ | ------------------------------------------ |
 | fact check       | [`fact-check.md`](prompts/fact-check.md)                 | each Locale's file, the app    | numbers, sources, dates, claims            |
 | text edit        | [`text-edit.md`](prompts/text-edit.md)                   | the primary Locale's file      | answer, overclaim, gaps, limits, plain words |
-| native review    | [`native-review.md`](prompts/native-review.md)           | one Twin and its English Guide | meaning, wording, local conventions        |
+| native review    | [`native-review.md`](prompts/native-review.md)           | one Twin and its English Guide | meaning, wording, local conventions, a Twin's title and description limits |
 
 ## The order
 

@@ -65,7 +65,9 @@ The deploy publishes the Guide. Check, in this order, and report each result:
    sitemap holds its URL with a `lastmod` equal to `dateModified`.
 4. **IndexNow ran:** the deploy log's IndexNow step shows `IndexNow 200` or `IndexNow 202`. A
    refusal prints a warning and leaves the deploy green, so read the log, not the colour. A refusal
-   goes to the developer, with the response text.
+   goes to the developer, with the response text. A site whose deploy has no IndexNow step has a
+   gap in its infrastructure playbook (`byarcadia-app-website-new`): report the gap to the
+   developer and go on.
 5. **Search Console is the developer's.** Ask the developer to run URL Inspection on the new URL
    and, when it is not indexed, to request indexing, and to paste the result into the plan's
    review ticket. The skill reads what the developer pastes and never opens Search Console.
