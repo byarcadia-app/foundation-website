@@ -35,10 +35,11 @@ export const splitGuideId = (
     !locales.includes(locale) ||
     slug === undefined ||
     !slugPattern.test(slug) ||
+    slug === "index" ||
     rest.length > 0
   ) {
     throw new Error(
-      `The Guide ${guidesFolder}/${id}.md is not at ${guidesFolder}/<locale>/<slug>.md, with a Locale of the Site config and a slug of lowercase words joined by hyphens.`,
+      `The Guide ${guidesFolder}/${id}.md is not at ${guidesFolder}/<locale>/<slug>.md, with a Locale of the Site config and a slug of lowercase words joined by hyphens, other than index.`,
     );
   }
   return { locale, slug };

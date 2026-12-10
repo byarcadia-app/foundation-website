@@ -339,7 +339,7 @@ Each one fails the build with its message; the site fixes its own config.
 | `The Guide src/content/guides/<id>.md is not at …`                                                | move it under a Locale folder, with a hyphenated slug  |
 | a content error that names a Guide's field                                                        | fix the front matter by the rules of [Guides](#guides) |
 | `Broken Guide links:` and one line per file                                                       | fix the `related` slug or the link it names            |
-| `The guides collection holds …`                                                                   | add the `guides` collection to `src/content.config.ts` |
+| `The guides collection and the files under src/content/guides/ differ`                            | add the `guides` collection to `src/content.config.ts` |
 
 ## Testing
 

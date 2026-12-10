@@ -188,9 +188,19 @@ export const website = ({ config: input, layout, guide }: WebsiteOptions): Astro
                   // A Guide added or removed in dev changes the pages the switcher and hreflang see.
                   server.watcher.on("all", (event, file) => {
                     const added = event === "add" || event === "unlink";
-                    if (added && area.isGuideFile(file) && area.relist()) {
-                      pages = area.withGuidePages(sitePages);
-                      invalidate?.();
+                    if (!added || !area.isGuideFile(file)) {
+                      return;
+                    }
+                    // A misplaced file is reported, and the pages stay as they were until it moves.
+                    try {
+                      if (area.relist()) {
+                        pages = area.withGuidePages(sitePages);
+                        invalidate?.();
+                      }
+                    } catch (error) {
+                      server.config.logger.error(
+                        error instanceof Error ? error.message : String(error),
+                      );
                     }
                   });
                 },

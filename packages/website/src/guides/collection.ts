@@ -44,22 +44,29 @@ const listedIds = (): string[] =>
     return slug === undefined ? [] : [`${locale}/${slug}`];
   });
 
-const missingCollection = (listed: readonly string[], loaded: readonly string[]): Error =>
-  new Error(
+const collectionMismatch = (listed: readonly string[], loaded: readonly string[]): Error => {
+  const unloaded = listed.filter((id) => !loaded.includes(id));
+  const unlisted = loaded.filter((id) => !listed.includes(id));
+  return new Error(
     [
-      `The guides collection holds ${loaded.length === 0 ? "nothing" : loaded.join(", ")}, but src/content/guides/ holds ${listed.join(", ")}.`,
-      "Give src/content.config.ts the Package's loader and schema:",
+      "The guides collection and the files under src/content/guides/ differ.",
+      ...(unloaded.length > 0
+        ? [`Files the collection does not hold: ${unloaded.join(", ")}.`]
+        : []),
+      ...(unlisted.length > 0 ? [`Entries with no file: ${unlisted.join(", ")}.`] : []),
+      "A Guide whose front matter fails drops out of the collection in dev: fix the error Astro shows for it.",
+      "Otherwise give src/content.config.ts the Package's loader and schema:",
       "  guides: defineCollection({ loader: guidesLoader(), schema: guideSchema })",
     ].join("\n"),
   );
+};
 
-/** Every Guide of the site, newest first, with every link between Guides checked. */
-export const getAllGuides = async (): Promise<Guide[]> => {
+const readAllGuides = async (): Promise<Guide[]> => {
   const entries = z.array(entrySchema).parse(await getCollection("guides"));
   const listed = listedIds().toSorted();
   const loaded = entries.map(({ id }) => id).toSorted();
   if (listed.join("\n") !== loaded.join("\n")) {
-    throw missingCollection(listed, loaded);
+    throw collectionMismatch(listed, loaded);
   }
   const guides = entries.map((entry): Guide => {
     const { locale, slug } = splitGuideId(entry.id, locales);
@@ -83,6 +90,18 @@ export const getAllGuides = async (): Promise<Guide[]> => {
   return guides.toSorted(
     (a, b) => b.datePublished.getTime() - a.datePublished.getTime() || a.slug.localeCompare(b.slug),
   );
+};
+
+// A build reads the collection once; the dev server reads it on every request, so an edit shows.
+let built: Promise<Guide[]> | undefined;
+
+/** Every Guide of the site, newest first, with every link between Guides checked. */
+export const getAllGuides = (): Promise<Guide[]> => {
+  if (import.meta.env.DEV) {
+    return readAllGuides();
+  }
+  built ??= readAllGuides();
+  return built;
 };
 
 /** The Guides written in `locale`, newest first. */

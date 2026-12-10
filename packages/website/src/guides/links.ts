@@ -34,18 +34,23 @@ export const resolveRelated = (
 };
 
 /**
- * The site paths under a Guides index that a Guide's Markdown links, front matter left out: inline
- * links `[text](/guides/a/)` or `[text](/de/guides/a/#part)` and reference definitions
- * `[text]: /guides/a/`. Each comes without its query or fragment, with a trailing slash.
+ * The pages under a Guides index that a Guide's Markdown links, its front matter and code left out:
+ * inline links `[text](/guides/a/)` or `[text](/de/guides/a/#part)` and reference definitions
+ * `[text]: /guides/a/`. Each comes without its query or fragment, with a trailing slash. A file, such
+ * as the feed `/guides/rss.xml`, is no page and is left out.
  */
 export const guideLinks = (markdown: string): string[] => {
-  const body = markdown.replace(/^---\r?\n[\s\S]*?\r?\n---/, "");
+  const body = markdown
+    .replace(/^---\r?\n[\s\S]*?\r?\n---/, "")
+    .replaceAll(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1[^\n]*$|(?![\s\S]))/gm, "")
+    .replaceAll(/(`+)[\s\S]*?\1/g, "");
   const inline = /\]\(\s*<?(\/(?:[a-z]{2,3}\/)?guides(?:\/[^\s)>#?]*)?)(?=[\s)>#?]|$)/g;
   const reference =
     /^ {0,3}\[[^\]]+\]:\s*<?(\/(?:[a-z]{2,3}\/)?guides(?:\/[^\s>#?]*)?)(?=[\s>#?]|$)/gm;
-  return [...body.matchAll(inline), ...body.matchAll(reference)].map(([, path = ""]) =>
-    path.endsWith("/") ? path : `${path}/`,
-  );
+  return [...body.matchAll(inline), ...body.matchAll(reference)]
+    .map(([, path = ""]) => path)
+    .filter((path) => !/\.[a-z0-9]+$/i.test(path))
+    .map((path) => (path.endsWith("/") ? path : `${path}/`));
 };
 
 /**

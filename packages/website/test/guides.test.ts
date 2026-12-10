@@ -54,6 +54,8 @@ describe("splitGuideId", () => {
     expect(() => splitGuideId("golden-hour", locales)).toThrow(/golden-hour\.md/);
     expect(() => splitGuideId("en/deep/golden-hour", locales)).toThrow(/deep/);
     expect(() => splitGuideId("en/Golden_Hour", locales)).toThrow(/Golden_Hour/);
+    // Astro's loader drops `/index` from an id, so `en/index.md` would load as `en`.
+    expect(() => splitGuideId("en/index", locales)).toThrow(/en\/index\.md/);
   });
 });
 
@@ -104,6 +106,9 @@ describe("guideSchema", () => {
     expect(guide.datePublished.toISOString()).toBe("2026-12-02T00:00:00.000Z");
     expect(guide.related).toEqual([]);
     expect(guideSchema.parse({ ...valid, related: ["a", "b"] }).related).toEqual(["a", "b"]);
+    // YAML reads an unquoted day as a Date already.
+    const parsed = guideSchema.parse({ ...valid, datePublished: new Date("2026-12-02") });
+    expect(parsed.datePublished.toISOString()).toBe("2026-12-02T00:00:00.000Z");
   });
 
   it.each(Object.keys(valid))("fails on a missing %s, and names it", (field) => {
@@ -114,6 +119,10 @@ describe("guideSchema", () => {
   it("fails on an empty field, a date that is no date, an empty slug and an unknown field", () => {
     expect(guideSchema.safeParse({ ...valid, title: " " }).success).toBe(false);
     expect(guideSchema.safeParse({ ...valid, dateModified: "soon" }).success).toBe(false);
+    // YAML reads an empty value as null and a bare year as a number: neither is a day.
+    expect(guideSchema.safeParse({ ...valid, datePublished: null }).success).toBe(false);
+    expect(guideSchema.safeParse({ ...valid, datePublished: 2026 }).success).toBe(false);
+    expect(guideSchema.safeParse({ ...valid, datePublished: new Date("x") }).success).toBe(false);
     expect(guideSchema.safeParse({ ...valid, related: [""] }).success).toBe(false);
     expect(guideSchema.safeParse({ ...valid, relatd: ["a"] }).success).toBe(false);
   });
@@ -160,6 +169,20 @@ describe("guideLinks", () => {
       "/guides/",
       "/pl/guides/three/",
     ]);
+  });
+
+  it("leaves out files under a Guides path, and links shown as code", () => {
+    const markdown = [
+      "[Subscribe](/guides/rss.xml) and ![chart](/de/guides/chart.png).",
+      "Write `[x](/guides/inline/)` to link a Guide.",
+      "",
+      "```md",
+      "[y](/guides/fenced/)",
+      "```",
+      "",
+      "Then [real](/guides/real/).",
+    ].join("\n");
+    expect(guideLinks(markdown)).toEqual(["/guides/real/"]);
   });
 });
 

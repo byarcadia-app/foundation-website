@@ -188,7 +188,9 @@ the suite. A check a site needs beyond it goes in the site's own test file, with
 - A content error naming a Guide's field: fix its front matter (`title` ≤ 60, `description` ≤ 160,
   `dateModified` on or after `datePublished`, no other field).
 - `Broken Guide links:` then one line per file: fix the `related` slug or the link it names.
-- `The guides collection holds …`: give `src/content.config.ts` the Package's loader and schema.
+- `The guides collection and the files under src/content/guides/ differ`: give
+  `src/content.config.ts` the Package's loader and schema; in dev, fix the Guide whose front matter
+  Astro reports.
 - `_routes.json would hold <n> rules`: move the static files that sit beside pages into one folder.
 - `<path> has no <main>`: the layout puts the page's content in `<main>`.
 - `Expected one IndexNow key file at the build's root`, from the IndexNow bin: build first.
