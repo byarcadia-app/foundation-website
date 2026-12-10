@@ -1,5 +1,12 @@
 # @byarcadia-app/create-website
 
+## 0.2.0
+
+### Patch Changes
+
+- 11db56e: A new site's `astro.config.ts` and `AGENTS.md` name `website({ guidePage, guidesIndex })`, where the
+  site's own Guide page and Guides index components go.
+
 ## 0.1.1
 
 No changes in this release.
