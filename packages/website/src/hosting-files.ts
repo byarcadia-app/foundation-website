@@ -63,7 +63,12 @@ export const routeRule = (source: string): string => {
   return open === -1 ? source : `${segments.slice(0, open).join("/")}/*`;
 };
 
-const isPage = (file: string): boolean => file.endsWith(".html") || file.endsWith(".md");
+/**
+ * Whether the Pages Function serves `file`: a page, or its Markdown twin. Any other Markdown, such as
+ * an agent skill's `SKILL.md`, is a static file.
+ */
+export const isPage = (file: string): boolean =>
+  file.endsWith(".html") || /(^|\/)(index|404)\.md$/.test(file);
 
 /**
  * The `exclude` rules of `_routes.json`: every redirect source, so `_redirects` still applies, and every

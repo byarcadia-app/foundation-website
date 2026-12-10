@@ -1,0 +1,14 @@
+---
+import { serializeJsonLd } from "../ai-seo/structured-data.js";
+import type { JsonLdValue } from "../ai-seo/structured-data.js";
+
+export type Props = {
+  /** The JSON-LD, usually one `@graph`. */
+  data: JsonLdValue;
+};
+
+// One JSON-LD script, escaped so no value can end the script element early.
+const { data } = Astro.props;
+---
+
+<script is:inline type="application/ld+json" set:html={serializeJsonLd(data)} />

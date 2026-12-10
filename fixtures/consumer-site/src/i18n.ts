@@ -1,10 +1,10 @@
-import type { Dictionary } from "@byarcadia-app/website";
+import type { Dictionary, FaqItem } from "@byarcadia-app/website";
 
 // Every string the fixture shows, per Locale. The part the Package shows (`site`, `languageSwitcher`,
 // `notFound`) goes to the Site config; the rest is the site's own. The app is made up.
 
 export type SiteDictionary = Dictionary & {
-  landing: { title: string; lead: string };
+  landing: { title: string; lead: string; faqTitle: string; faq: FaqItem[] };
 };
 
 export const en: SiteDictionary = {
@@ -22,6 +22,17 @@ export const en: SiteDictionary = {
   landing: {
     title: "A site to test against",
     lead: "Every page here exists so the Package's suite has something to read.",
+    faqTitle: "Questions",
+    faq: [
+      {
+        question: "Is Fixture App real?",
+        answer: "No. It is a made-up app that exists only for tests.",
+      },
+      {
+        question: "Where does it run?",
+        answer: "Nowhere: its site is built and read by the test suite.",
+      },
+    ],
   },
   appStore: {
     action: "Download on the App Store",
@@ -54,6 +65,17 @@ export const de: SiteDictionary = {
   landing: {
     title: "Eine Website zum Testen",
     lead: "Jede Seite hier gibt es, damit die Tests des Pakets etwas zu lesen haben.",
+    faqTitle: "Fragen",
+    faq: [
+      {
+        question: "Gibt es Fixture App wirklich?",
+        answer: "Nein. Die App ist erfunden und existiert nur für Tests.",
+      },
+      {
+        question: "Wo läuft sie?",
+        answer: "Nirgends: Ihre Website baut und liest nur die Testsuite.",
+      },
+    ],
   },
   appStore: {
     action: "Laden im App Store",
@@ -92,6 +114,17 @@ export const pl: SiteDictionary = {
   landing: {
     title: "Strona do testów",
     lead: "Każda strona istnieje tu po to, by testy pakietu miały co czytać.",
+    faqTitle: "Pytania",
+    faq: [
+      {
+        question: "Czy Fixture App istnieje?",
+        answer: "Nie. To zmyślona aplikacja, która istnieje tylko na potrzeby testów.",
+      },
+      {
+        question: "Gdzie działa?",
+        answer: "Nigdzie: jej stronę buduje i czyta tylko zestaw testów.",
+      },
+    ],
   },
   appStore: {
     action: "Pobierz z App Store",

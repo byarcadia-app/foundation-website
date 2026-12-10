@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   headersFile,
+  isPage,
   notFoundMoves,
   redirectSources,
   redirectsFile,
@@ -103,6 +104,18 @@ describe("routesExclude", () => {
       "/robots.txt",
       "/sitemap-0.xml",
     ]);
+  });
+
+  it("counts a Markdown twin as a page and any other Markdown as a static file", () => {
+    expect(isPage("index.md")).toBe(true);
+    expect(isPage("de/404.md")).toBe(true);
+    expect(isPage(".well-known/agent-skills/test-app/SKILL.md")).toBe(false);
+    expect(
+      routesExclude(
+        ["index.html", "index.md", ".well-known/agent-skills/test-app/SKILL.md", "llms.txt"],
+        [],
+      ),
+    ).toEqual(["/.well-known/*", "/llms.txt"]);
   });
 
   it("writes _routes.json that runs the Function for every page and nothing else", () => {

@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import sitemap from "@astrojs/sitemap";
 import type { AstroIntegration } from "astro";
 
+import { aiSeoOutput, injectAiSeoRoutes } from "./ai-seo/integration.ts";
 import { checkAstroConfig, pagePathnames, resolveLayout } from "./astro-config.ts";
 import {
   headersFile,
@@ -95,8 +96,9 @@ const hostingFiles = (config: SiteConfig): AstroIntegration => ({
 
 /**
  * The Astro integration of a Consumer Site. It parses the Site config, owns `i18n`, `site` and
- * `trailingSlash`, writes the sitemap, injects `robots.txt`, the 404, the Legal pages and the About
- * page of every Locale, and at the end of the build writes the Cloudflare Pages files.
+ * `trailingSlash`, writes the sitemap, injects `robots.txt`, `llms.txt`, the IndexNow key, the 404, the
+ * Legal pages and the About page of every Locale, and at the end of the build writes the Markdown twins,
+ * `llms-full.txt`, the agent-discovery files and the Cloudflare Pages files.
  */
 export const website = ({ config: input, layout }: WebsiteOptions): AstroIntegration => {
   const config = parseSiteConfig(input);
@@ -138,8 +140,10 @@ export const website = ({ config: input, layout }: WebsiteOptions): AstroIntegra
                 return twins ? { ...item, links: twins } : item;
               },
             }),
-            // Astro runs an integration added here after every one the site lists, so the hosting
-            // files see each file the build and the other integrations wrote, the sitemap's too.
+            // Astro runs an integration added here after every one the site lists, in this order:
+            // the twins and llms-full.txt read every built page, then the hosting files see each
+            // file the build and the other integrations wrote, the sitemap's too.
+            aiSeoOutput(config),
             hostingFiles(config),
           ],
           vite: {
@@ -184,6 +188,7 @@ export const website = ({ config: input, layout }: WebsiteOptions): AstroIntegra
         for (const { pattern, component } of legalRoutes(locales)) {
           injectRoute({ pattern, entrypoint: packageFile(`./components/${component}.astro`) });
         }
+        injectAiSeoRoutes(injectRoute, config);
       },
 
       "astro:config:done": ({ injectTypes }) => {

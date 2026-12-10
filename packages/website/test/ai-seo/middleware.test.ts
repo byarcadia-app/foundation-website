@@ -1,0 +1,176 @@
+import { describe, expect, it } from "vitest";
+
+import { onRequest, prefersMarkdown } from "../../src/ai-seo/middleware.ts";
+
+const site = "https://test.example";
+const browser =
+  "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8";
+
+describe("prefersMarkdown", () => {
+  const cases: Array<[string | null, boolean]> = [
+    [browser, false],
+    ["*/*", false],
+    ["text/*", false],
+    [null, false],
+    ["", false],
+    ["text/markdown", true],
+    ["text/markdown, text/html;q=0.9", true],
+    ["text/markdown, */*", true],
+    ["text/markdown, text/html", true],
+    ["text/html, text/markdown", false],
+    ["text/html, text/markdown;q=0.1", false],
+    ["text/markdown;q=0, */*", false],
+    ["TEXT/MARKDOWN; charset=utf-8", true],
+  ];
+
+  for (const [accept, expected] of cases) {
+    it(`${expected ? "prefers" : "does not prefer"} Markdown for Accept: ${accept}`, () => {
+      expect(prefersMarkdown(accept)).toBe(expected);
+    });
+  }
+});
+
+const html =
+  (status = 200) =>
+  async () =>
+    new Response("<!doctype html>", {
+      status,
+      headers: { "Content-Type": "text/html; charset=utf-8" },
+    });
+
+const request = (pathname: string, accept?: string, method = "GET") =>
+  new Request(`${site}${pathname}`, { method, headers: accept ? { Accept: accept } : {} });
+
+const redirectToPrivacy = async () =>
+  new Response(null, { status: 308, headers: { Location: "/privacy/" } });
+
+const rawTwin = async () =>
+  new Response("# Privacy", { headers: { "Content-Type": "application/octet-stream" } });
+
+describe("onRequest", () => {
+  const twins: Record<string, string> = {
+    "/index.md": "# Home",
+    "/privacy/index.md": "# Privacy",
+    "/404.md": "# Not found",
+    "/pl/404.md": "# Nie znaleziono",
+  };
+  const env = {
+    ASSETS: {
+      fetch: async ({ pathname }: URL) =>
+        pathname in twins
+          ? new Response(twins[pathname])
+          : new Response("missing", { status: 404 }),
+    },
+  };
+  it("answers Markdown with the twin, marked as varying by Accept", async () => {
+    const response = await onRequest({
+      request: request("/privacy/", "text/markdown"),
+      env,
+      next: html(),
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Type")).toBe("text/markdown; charset=utf-8");
+    expect(response.headers.get("Vary")).toBe("Accept");
+    expect(response.headers.get("Link")).toBe(`<${site}/privacy/>; rel="canonical"`);
+    expect(await response.text()).toBe("# Privacy");
+  });
+
+  it("answers a browser with the HTML page, its twin, llms.txt and the ARD manifest linked", async () => {
+    const response = await onRequest({ request: request("/", browser), env, next: html() });
+
+    expect(response.headers.get("Content-Type")).toBe("text/html; charset=utf-8");
+    expect(response.headers.get("Vary")).toBe("Accept");
+    expect(response.headers.get("Link") ?? "").toMatch(
+      /<\/index\.md>; rel="alternate"; type="text\/markdown"/,
+    );
+    expect(response.headers.get("Link") ?? "").toMatch(/<\/llms\.txt>; rel="describedby"/);
+    expect(response.headers.get("Link") ?? "").toMatch(/<\/\.well-known\/ard\.json>; rel="ard"/);
+  });
+
+  it("answers a missing page with the Markdown 404 of its language", async () => {
+    const english = await onRequest({
+      request: request("/nothing-here", "text/markdown"),
+      env,
+      next: html(404),
+    });
+    const polish = await onRequest({
+      request: request("/pl/nic-tu-nie-ma/", "text/markdown"),
+      env,
+      next: html(404),
+    });
+
+    expect(english.status).toBe(404);
+    expect(english.headers.get("Content-Type")).toBe("text/markdown; charset=utf-8");
+    expect(await english.text()).toBe("# Not found");
+    expect(polish.status).toBe(404);
+    expect(await polish.text()).toBe("# Nie znaleziono");
+  });
+
+  it("marks the Markdown 404 noindex and never cached", async () => {
+    const response = await onRequest({
+      request: request("/nothing-here/", "text/markdown"),
+      env,
+      next: html(404),
+    });
+
+    expect(response.headers.get("X-Robots-Tag")).toBe("noindex");
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it("answers with the root's Markdown 404 where the first segment has none", async () => {
+    const response = await onRequest({
+      request: request("/de/nothing-here/", "text/markdown"),
+      env,
+      next: html(404),
+    });
+
+    expect(response.status).toBe(404);
+    expect(await response.text()).toBe("# Not found");
+  });
+
+  it("keeps the HTML 404 for a browser", async () => {
+    const response = await onRequest({
+      request: request("/nothing-here", browser),
+      env,
+      next: html(404),
+    });
+
+    expect(response.status).toBe(404);
+    expect(response.headers.get("Content-Type")).toBe("text/html; charset=utf-8");
+    expect(response.headers.get("Link")).toBe(null);
+  });
+
+  it("leaves the redirect to the trailing-slash URL to Pages", async () => {
+    const response = await onRequest({
+      request: request("/faq", "text/markdown"),
+      env,
+      next: redirectToPrivacy,
+    });
+
+    expect(response.status).toBe(308);
+    expect(response.headers.get("Location")).toBe("/privacy/");
+  });
+
+  it("serves a twin fetched by its URL as Markdown that points to its page", async () => {
+    const response = await onRequest({
+      request: request("/privacy/index.md"),
+      env,
+      next: rawTwin,
+    });
+
+    expect(response.headers.get("Content-Type")).toBe("text/markdown; charset=utf-8");
+    expect(response.headers.get("Link")).toBe(`<${site}/privacy/>; rel="canonical"`);
+  });
+
+  it("passes any method but GET and HEAD through", async () => {
+    const response = await onRequest({
+      request: request("/", "text/markdown", "POST"),
+      env,
+      next: html(405),
+    });
+
+    expect(response.status).toBe(405);
+    expect(response.headers.get("Vary")).toBe(null);
+  });
+});

@@ -8,5 +8,7 @@ export { defaultLocale, localeUrl } from "./locales.ts";
 export type { Locale } from "./locales.ts";
 export type { Alternate, Page } from "./routes.ts";
 export type { PageMeta } from "./head.ts";
+export { serializeJsonLd } from "./ai-seo/structured-data.ts";
+export type { FaqItem, JsonLdGraph, JsonLdNode, JsonLdValue } from "./ai-seo/structured-data.ts";
 
 export default website;
