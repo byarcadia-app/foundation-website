@@ -5,7 +5,7 @@ more. The Source Site's policy and terms went out with a claims table: every cla
 that backs it (`byarcadia-app/daylight-arc-website#11`). A Legal sync rebuilds that table against the
 app as it is, and edits the pages until each row holds.
 
-The English version is binding. A German or Polish page opens with an italic notice that says so,
+The English version is binding. Every non-English page opens with an italic notice that says so,
 and the Terms and Privacy Policy exist in every Locale of the site.
 
 ## When to run it
@@ -38,8 +38,9 @@ A change in one of those is a Legal change, whatever the change's size. When non
    from memory. Done when each row is `holds` again.
 5. **Write the other Locales natively,** with the binding notice kept, and the same rows and
    numbers as English.
-6. **Set the date.** The `updated` front matter is the day the change merges, the same in every
-   Locale. The page shows it as "Last updated" in each Locale's format.
+6. **Set the date.** The `updated` front matter is the day the developer merges, the same in every
+   Locale. When the merge day is known, one last commit sets it in every Locale's pages, as a
+   Guide's dates are set on its publication day; the site's tests hold the dates equal. The page shows it as "Last updated" in each Locale's format.
 7. **Stop** for the developer. The developer reads the Legal change before it merges, and reads the
    claims table. Some statements rest on what only a console shows, such as how long an analytics
    or crash-report service keeps data (read from its dashboard, #12), the answers in App Store
@@ -51,7 +52,7 @@ A change in one of those is a Legal change, whatever the change's size. When non
 The table goes into the pull request body:
 
 ```markdown
-App at `<sha>`.
+App at <sha>
 
 | Claim in the policy                          | Backed by                                                | Locales  | State |
 | -------------------------------------------- | -------------------------------------------------------- | -------- | ----- |
@@ -68,9 +69,9 @@ opt-out event"), the policy does not say it.
   the phone and to which service, what the app does not do, third-party services with their
   policies, the person's questions, changes to the policy. The Source Site added the GDPR Art. 13
   items (controller, legal basis, retention, rights, supervisory authority) in its #12.
-- The Terms: the purchase through Apple and Apple's standard EULA, sun times (or the app's main output) as estimates, licence, privacy, termination, liability, disclaimer, governing law, changes and the contact.
+- The Terms: the purchase through Apple and Apple's standard EULA, the app's main output as estimates where it is one (the Source Site's sun times), licence, privacy, termination, liability, disclaimer, governing law, changes and the contact.
 - Both: the maker's name as the App Store sells the app, the one contact address that the app's
-  settings also give (`SUPPORT_EMAIL` in the Source Site's app), and the footer links on every page.
+  settings also give (in the Source Site's app, `SUPPORT_EMAIL`), and the footer links on every page.
 
 ## Done
 

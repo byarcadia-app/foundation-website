@@ -29,9 +29,10 @@ the app is live, ticks each item with its evidence and stops at the items that n
 ### 1. Live links
 
 Read the site's Campaign link for each page type and placement, `/get`, the Smart App Banner and the
-`installUrl` of the structured data. For each, `curl -sIL` the link and read the final status: `200`
-and the app's name in the App Store page's title. `/get` answers a `302` to the `site-get`
-Campaign link. A link that still answers 404 is a failure: report it with its URL and stop the list.
+`installUrl` of the structured data. For each, read the final status with `curl -sL -o /dev/null -w '%{http_code} %{url_effective}'
+<link>` (`200`), then the page's title with `curl -sL <link> | grep -o '<title>.*</title>'`: it
+names the app. A HEAD request shows no title. `/get` answers a `302` to the `site-get` Campaign
+link (`curl -sI`). A link that still answers 404 is a failure: report it with its URL and stop the list.
 
 ### 2. Provider token
 

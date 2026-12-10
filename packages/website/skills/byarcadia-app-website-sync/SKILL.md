@@ -23,7 +23,7 @@ Read, and name in one line each:
   routed by `references/AGENTS.md`);
 - the site's `AGENTS.md`: its rules win over this skill;
 - the **sync base**: the app commit the site last matched, found in this order: the app commit named
-  in the latest merged sync or Legal pull request body (the line `App at <sha>`), then the app commit at the
+  in the latest merged sync or Legal pull request body (a line `App at <sha>`, the sha bare), then the app commit at the
   date of the site's last change to a claim (`git -C references/<app> log --before=<date> -1`), then
   the commit the developer names. Name the sha, and the sha the Reference is at now.
 

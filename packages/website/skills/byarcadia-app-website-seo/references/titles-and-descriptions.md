@@ -1,19 +1,20 @@
 # Titles and descriptions
 
-A search result shows about 60 characters of a title and 155 of a description, and cuts the rest.
+A search result shows about 60 characters of a title and 155 of a description, and cuts the rest. The
+tests hold the hard limits, 60 and 160; the aim is 155 for a description, so no result cuts it.
 The Source Site shipped Guide titles that ran past 60 and a Landing description of 167, 191 and 180
 characters in en, de and pl (#41, #57). The limits are 60 and 160, counted in characters of the
 built HTML.
 
 ## The rules
 
-| part                | limit  | rule                                                                                                                                          |
-| ------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| title               | 60     | The page's own words first. A Guide's `<title>` and `og:title` carry no site name: the title is the search question it answers (#57).         |
-| description         | 160    | One or two sentences that say what the page gives and, for the Landing, what the app does. Aim for 150 to 158 so a late edit has room.        |
-| Landing title       | 60     | The page's `<title>` takes the site's default title or its template. Count the template's output, not the dictionary string.                  |
-| every Locale        | 60/160 | A Twin is written natively and counted on its own. German and Polish run longer than English: a fitting English line says nothing about them. |
-| Open Graph, Twitter | 60     | `og:title` and `twitter:title` equal the `<title>`.                                                                                           |
+| part                | limit  | rule                                                                                                                                                                 |
+| ------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| title               | 60     | The page's own words first. A Guide's `<title>` and `og:title` carry no site name: the title is the search question it answers (#57).                                |
+| description         | 160    | One or two sentences that say what the page gives and, for the Landing, what the app does. Aim for 150 to 155: a result cuts at about 155, and a late edit has room. |
+| Landing title       | 60     | The page's `<title>` takes the site's default title or its template. Count the template's output, not the dictionary string.                                         |
+| every Locale        | 60/160 | A Twin is written natively and counted on its own. German and Polish run longer than English: a fitting English line says nothing about them.                        |
+| Open Graph, Twitter | 60     | `og:title` and `twitter:title` equal the `<title>`.                                                                                                                  |
 
 ## Steps
 
@@ -43,6 +44,7 @@ A Guide, from the Source Site (#57), 56 characters and its page's own words:
 
 ```html
 <title>Blue hour photography: what it suits and how to shoot it</title>
+<meta property="og:title" content="Blue hour photography: what it suits and how to shoot it" />
 <meta property="og:type" content="article" />
 ```
 

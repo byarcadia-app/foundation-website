@@ -30,7 +30,8 @@ Read, and name in one line each:
    [`references/titles-and-descriptions.md`](references/titles-and-descriptions.md). Done when every
    page of every Locale in the built sitemap has a title of at most 60 characters and a description
    of at most 160, each written for its Locale, and the site's tests hold both limits.
-2. **Set up the search engines** before the first merge that matters, with
+2. **Set up the search engines** (the property before the first Landing merges, the verification
+   straight after the first deploy), with
    [`references/search-engines.md`](references/search-engines.md): Search Console, Bing, IndexNow and
    the contact address. **Stop** at each developer step. Done when the live Landing carries the
    verification tag, the developer confirms the property is verified and the sitemap is read, and

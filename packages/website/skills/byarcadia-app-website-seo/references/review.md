@@ -26,18 +26,25 @@ Before any verdict, read each page from the live site, as a crawler does: `curl 
 page's URL and `lastmod`; the pages that link to it. Done when each page in the data has these
 facts beside its numbers.
 
-## 3. Give each page one verdict
+## 3. Give each Locale a verdict, then each page
 
-Take the first branch that matches.
+**A Locale** whose pages show no impressions at all has the verdict **no demand shown**: write no
+more pages in that Locale until a later review shows impressions, and say so in the comment (the
+Source Site's Polish rule, #69). The verdict gates new pages only. Each page of the Locale still gets
+its page verdict below, since a page unknown to Google needs repair, not a verdict on demand.
+
+**A page** takes the first branch that matches in Google's data. Read Bing's data for the page the
+same way and write its verdict beside Google's: a page Bing has discovered and not crawled is
+"unknown to Bing" and waits for the next review once the IndexNow step ran.
 
 | the data says                                | verdict               | the work                                                                                                                                                                                                     |
 | -------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Google does not know the URL                 | **unknown to Google** | Check the sitemap entry and a link in from a page Google knows. Ask the developer to run URL Inspection and, once the page is live and linked, to request indexing. Report the date of the request.          |
 | Discovered or crawled and not indexed        | **not indexed**       | Find the reason before any new page: the developer pastes the URL Inspection result, then check the page's canonical, `noindex`, sitemap entry, links in and whether another page answers the same question. |
+| Indexed, no impressions                      | **indexed, unseen**   | Read the page's queries in the console and its title and text against them; add links in from pages that rank.                                                                                               |
 | Indexed, impressions, no clicks              | **shown, not chosen** | Fit the title and description to the query ([titles and descriptions](titles-and-descriptions.md)), or write a Guide for the query (`byarcadia-app-website-guides`).                                         |
 | Indexed, clicks, position falling or past 10 | **weak**              | Compare the page with the query's intent; improve the text, the title and the internal links to it.                                                                                                          |
 | Indexed, clicks, position steady             | **holds**             | No work. Write the numbers into the comment so the next review can compare.                                                                                                                                  |
-| A Locale has no impressions on any page      | **no demand shown**   | Write no more pages in that Locale until a later review shows impressions; say so in the comment (the Source Site's Polish rule, #69).                                                                       |
 
 Impressions without a query the page answers mean the page ranks for the wrong question. Treat the
 queries as the page's real title: the verdict follows the queries, never the page's intent.

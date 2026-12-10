@@ -3,7 +3,7 @@
 Without Search Console and Bing Webmaster Tools nobody sees whether a page is indexed or which
 queries show it. The Source Site set them up five days after its first deploy (#53, #59), and its
 first Landing was in neither index on 8 December 2026: Google did not know the URL, and Bing had
-discovered it and not crawled it. A site sets them up before its first merge that matters.
+discovered it and not crawled it. A site adds its property before its first Landing merges and verifies it straight after the first deploy.
 
 The infrastructure playbook of `byarcadia-app-website-new` holds the order of the whole setup.
 This file holds the search engines' part.
