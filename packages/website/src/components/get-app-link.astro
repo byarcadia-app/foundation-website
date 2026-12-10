@@ -1,0 +1,26 @@
+---
+import { appStoreLink } from "../app-store.js";
+import { currentLocale, localeEntry, locales, siteConfig } from "../site.js";
+
+export type Props = {
+  /** The classes of the link. */
+  class?: string | undefined;
+};
+
+// The text link to the App Store that sits in a header, such as "Get the app". It is a Campaign link
+// like the badge: `site-<page type>-header-<locale>`.
+const { class: linkClass } = Astro.props;
+const locale = currentLocale(Astro.currentLocale);
+---
+
+<a
+  href={appStoreLink({
+    config: siteConfig,
+    locales,
+    locale,
+    pathname: Astro.url.pathname,
+    placement: "header",
+  })}
+  class={linkClass}>
+  {localeEntry(locale).dictionary.appStore.getApp}
+</a>

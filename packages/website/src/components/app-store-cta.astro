@@ -1,0 +1,63 @@
+---
+import { appStoreLink, purchaseLine } from "../app-store.js";
+import type { Placement } from "../app-store.js";
+import { currentLocale, localeEntry, locales, siteConfig } from "../site.js";
+
+export type Props = {
+  /** Where the CTA sits on its page; the Campaign link counts each placement on its own. */
+  placement?: Exclude<Placement, "header"> | undefined;
+  /** The classes of the wrapper. */
+  class?: string | undefined;
+  /** The classes of the link around the badge. */
+  linkClass?: string | undefined;
+  /** The classes of the line under the badge. */
+  lineClass?: string | undefined;
+};
+
+// The App Store CTA: Apple's official "Download on the App Store" badge in the page's Locale, black in
+// the light scheme and white in the dark one, unchanged, then the price and purchase line. The badges
+// of `en`, `de` and `pl` ship with the Package; a site adds another Locale's pair as
+// `src/assets/badges/<locale>-black.svg` and `<locale>-white.svg`, and its own file wins.
+const { placement = "close", class: wrapperClass, linkClass, lineClass } = Astro.props;
+const locale = currentLocale(Astro.currentLocale);
+const { appStore } = localeEntry(locale).dictionary;
+const line = purchaseLine(appStore);
+
+// Vite reads each glob's options statically, so they are spelled out in both calls.
+const siteBadges = import.meta.glob<string>("/src/assets/badges/*.svg", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+const packageBadges = import.meta.glob<string>("../assets/badges/*.svg", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+const badge = (variant: "black" | "white"): string => {
+  const file = `${locale}-${variant}.svg`;
+  const url = siteBadges[`/src/assets/badges/${file}`] ?? packageBadges[`../assets/badges/${file}`];
+  if (url === undefined) {
+    throw new Error(`No ${variant} App Store badge for ${locale}: add src/assets/badges/${file}`);
+  }
+  return url;
+};
+---
+
+<div class={wrapperClass}>
+  <a
+    href={appStoreLink({
+      config: siteConfig,
+      locales,
+      locale,
+      pathname: Astro.url.pathname,
+      placement,
+    })}
+    class={linkClass}>
+    <picture>
+      <source srcset={badge("white")} media="(prefers-color-scheme: dark)" />
+      <img src={badge("black")} alt={appStore.action} width="120" height="40" />
+    </picture>
+  </a>
+  {line !== "" && <p class={lineClass}>{line}</p>}
+</div>

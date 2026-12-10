@@ -1,5 +1,7 @@
 import { z } from "astro/zod";
 
+import { appStoreDictionarySchema } from "./app-store.ts";
+import { footerDictionarySchema, legalDictionarySchema } from "./legal.ts";
 import { defaultLocale } from "./locales.ts";
 
 // The Site config: the facts one Consumer Site gives the Package. The integration parses it at its
@@ -26,6 +28,9 @@ const dictionarySchema = z.object({
   }),
   languageSwitcher: z.object({ label: text }),
   notFound: z.object({ title: text, text, back: text }),
+  appStore: appStoreDictionarySchema,
+  footer: footerDictionarySchema,
+  legal: legalDictionarySchema,
 });
 
 const localeSchema = z.object({
@@ -64,9 +69,24 @@ export const siteConfigSchema = z.object({
   /** The content of Google Search Console's HTML tag. Without it, no tag is written. */
   searchConsoleVerification: text.optional(),
   /** The site's Locales, the app's own, in the order the language switcher lists them. */
-  locales: z.record(localeCode, localeSchema).refine((locales) => defaultLocale in locales, {
-    message: `Expected the default Locale, ${defaultLocale}, which lives at the root`,
-  }),
+  locales: z
+    .record(localeCode, localeSchema)
+    .refine((locales) => defaultLocale in locales, {
+      message: `Expected the default Locale, ${defaultLocale}, which lives at the root`,
+    })
+    .superRefine((locales, context) => {
+      // A translation of a Legal page says that the English version is binding.
+      for (const [code, { dictionary }] of Object.entries(locales)) {
+        if (code !== defaultLocale && dictionary.legal.bindingNotice === undefined) {
+          context.addIssue({
+            code: "custom",
+            path: [code, "dictionary", "legal", "bindingNotice"],
+            message:
+              "Expected the notice that the English version is binding: this Locale's Legal pages are translations",
+          });
+        }
+      }
+    }),
 });
 
 /** The Site config as a site writes it. */

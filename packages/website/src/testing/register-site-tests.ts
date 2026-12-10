@@ -7,6 +7,7 @@ import { defaultLocale, localeUrl, splitPathname } from "../locales.ts";
 import type { Locale } from "../locales.ts";
 import { parseSiteConfig } from "../site-config.ts";
 import type { SiteConfigInput } from "../site-config.ts";
+import { registerAppStoreTests } from "./app-store-tests.ts";
 import {
   builtSite,
   links,
@@ -16,6 +17,7 @@ import {
   sitemapUrls,
   title,
 } from "./built-site.ts";
+import { registerLegalTests } from "./legal-tests.ts";
 
 /** What `registerSiteTests` checks a site against. */
 export type SiteTestsOptions = {
@@ -61,7 +63,8 @@ const notFoundFile = (locale: Locale): string =>
  */
 export const registerSiteTests = ({ config: input, siteDir }: SiteTestsOptions): void => {
   const config = parseSiteConfig(input);
-  const { exists, read, files, pngSize } = builtSite(siteDir);
+  const built = builtSite(siteDir);
+  const { exists, read, files, pngSize } = built;
   const locales = Object.keys(config.locales);
   const absolute = (path: string): string => new URL(path, config.url).href;
   const dictionary = (locale: Locale) => config.locales[locale]?.dictionary;
@@ -317,4 +320,7 @@ export const registerSiteTests = ({ config: input, siteDir }: SiteTestsOptions):
       expect(exclude.length + 1).toBeLessThanOrEqual(maxRoutesRules);
     });
   });
+
+  registerLegalTests({ config, site: built });
+  registerAppStoreTests({ config, site: built });
 };

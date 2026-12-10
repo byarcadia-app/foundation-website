@@ -14,6 +14,7 @@ import {
   redirectsFile,
   routesFile,
 } from "./hosting-files.ts";
+import { legalRoutes } from "./legal-routes.ts";
 import { defaultLocale, sitemapLinks } from "./locales.ts";
 import { toPages } from "./routes.ts";
 import type { Page } from "./routes.ts";
@@ -94,7 +95,8 @@ const hostingFiles = (config: SiteConfig): AstroIntegration => ({
 
 /**
  * The Astro integration of a Consumer Site. It parses the Site config, owns `i18n`, `site` and
- * `trailingSlash`, writes the sitemap, injects `robots.txt` and the 404 of every Locale, and at the end
+ * `trailingSlash`, writes the sitemap, injects `robots.txt`, the 404, the Legal pages and the About page
+ * of every Locale, and at the end
  * of the build writes the Cloudflare Pages files.
  */
 export const website = ({ config: input, layout }: WebsiteOptions): AstroIntegration => {
@@ -179,6 +181,10 @@ export const website = ({ config: input, layout }: WebsiteOptions): AstroIntegra
           });
         }
         injectRoute({ pattern: "/robots.txt", entrypoint: packageFile("./robots.txt.js") });
+        // The Legal pages and the About page of every Locale: the site writes their Markdown.
+        for (const { pattern, component } of legalRoutes(locales)) {
+          injectRoute({ pattern, entrypoint: packageFile(`./components/${component}.astro`) });
+        }
       },
 
       "astro:config:done": ({ injectTypes }) => {

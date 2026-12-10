@@ -1,21 +1,20 @@
 ---
 import "../styles/global.css";
+import FooterLinks from "@byarcadia-app/website/components/footer-links.astro";
+import GetAppLink from "@byarcadia-app/website/components/get-app-link.astro";
 import LanguageSwitcher from "@byarcadia-app/website/components/language-switcher.astro";
 import type { Props as BaseProps } from "@byarcadia-app/website/components/layout.astro";
 import BaseLayout from "@byarcadia-app/website/components/layout.astro";
 
-import { dictionaryOf } from "../i18n.ts";
-import { siteConfig } from "../site.config.ts";
-
 export type Props = BaseProps;
 
-// The fixture's own look around the Package's shared parts: a header with the language switcher and a
-// footer with the contact address.
-const { footer } = dictionaryOf(Astro.currentLocale);
+// The fixture's own look around the Package's shared parts: a header with the App Store link and the
+// language switcher, and a footer with the About, Legal and contact links.
 ---
 
 <BaseLayout {...Astro.props} bodyClass="mx-auto min-h-screen max-w-3xl p-4">
-  <header class="flex justify-end border-b pb-2">
+  <header class="flex items-center justify-between border-b pb-2">
+    <GetAppLink class="font-semibold underline underline-offset-4" />
     <LanguageSwitcher
       class="flex gap-2 text-sm"
       linkClass="underline underline-offset-4"
@@ -26,8 +25,6 @@ const { footer } = dictionaryOf(Astro.currentLocale);
     <slot />
   </main>
   <footer class="border-t pt-2 text-sm">
-    <a href={`mailto:${siteConfig.contact}`} class="underline">
-      {footer.contact}
-    </a>
+    <FooterLinks class="flex flex-wrap gap-4" linkClass="underline" />
   </footer>
 </BaseLayout>
