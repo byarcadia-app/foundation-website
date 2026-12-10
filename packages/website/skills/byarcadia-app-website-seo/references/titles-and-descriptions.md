@@ -12,7 +12,7 @@ built HTML.
 | ------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | title               | 60     | The page's own words first. A Guide's `<title>` and `og:title` carry no site name: the title is the search question it answers (#57).                                |
 | description         | 160    | One or two sentences that say what the page gives and, for the Landing, what the app does. Aim for 150 to 155: a result cuts at about 155, and a late edit has room. |
-| Landing title       | 60     | The page's `<title>` takes the dictionary's `site.title.default` or its `site.title.template`. Count the template's output, not the dictionary string.               |
+| Landing title       | 60     | The Landing's `<title>` is the dictionary's `site.title.default` as written. Every other page's title fills `site.title.template`: count the template's output.      |
 | every Locale        | 60/160 | A Twin is written natively and counted on its own. German and Polish run longer than English: a fitting English line says nothing about them.                        |
 | Open Graph, Twitter | 60     | `og:title` and `twitter:title` equal the `<title>`.                                                                                                                  |
 

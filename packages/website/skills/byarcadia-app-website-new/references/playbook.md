@@ -36,8 +36,8 @@ The deploy workflow the Scaffold wrote (`.github/workflows/`) passes `--project-
 | 6   | Write the DNS record and the Pages domain in `byarcadia-infra` | agent                 | the pull request in `byarcadia-app/byarcadia-infra` holds both files                                           |
 | 7   | Apply the zone and merge the pull request                      | developer             | `curl -sI https://<domain>/` answers `200`                                                                     |
 | 8   | Route the contact address, if it is new                        | agent, then developer | `zones/byarcadia-app/email.tf` holds a rule for `contact`                                                      |
-| 9   | Turn email obfuscation off                                     | developer             | `curl -s https://<domain>/privacy/` holds the `contact` address and no `email-protection` link                 |
-| 10  | Check IndexNow on the deploy                                   | agent                 | the key file answers and the deploy log says `IndexNow 200` or `IndexNow 202`                                  |
+| 9   | Turn email obfuscation off                                     | developer             | the developer's word; `curl -s https://<domain>/privacy/` holds the `contact` address                          |
+| 10  | Check IndexNow on the first deploy after step 7                | agent                 | the key file answers on `<domain>` and that run's log says `IndexNow 200` or `IndexNow 202`                    |
 | 11  | Add the Search Console property with the HTML tag              | developer             | the developer pastes the tag's `content`                                                                       |
 | 12  | Put the tag in `searchConsoleVerification`, deploy             | agent                 | `curl -s https://<domain>/ \| grep google-site-verification` shows the pasted value                            |
 | 13  | Verify, submit the sitemap, import the site into Bing          | developer             | the developer pastes both consoles' statuses with the date                                                     |
@@ -124,24 +124,29 @@ the shared `contact@byarcadia.app`, the one its app's settings give (#47).
 ### 9. Email obfuscation
 
 Cloudflare's Email Address Obfuscation rewrites every address in the served HTML into a script. A
-crawler or a reader without JavaScript then finds no contact. The Package wraps the address in
-`<!--email_off-->`, and the setting goes off as well, so no address on the site is rewritten. The
-developer turns it off for the zone: Cloudflare dashboard, `byarcadia.app`, Scrape Shield, Email
-Address Obfuscation. It is one setting for the whole zone, so it may already be off: the check
-decides.
+crawler or a reader without JavaScript then finds no contact. The Package's layout wraps the page body
+in `<!--email_off-->`, and the setting goes off as well, so an address outside that wrapper is not
+rewritten either. The developer turns it off for the zone: Cloudflare dashboard, `byarcadia.app`,
+Scrape Shield, Email Address Obfuscation. It is one setting for the whole zone, so it may already be
+off.
+
+The wrapper keeps the address readable whatever the setting, so no `curl` proves the setting: tick
+the row on the developer's word. The `curl` proves the address reads:
 
 ```sh
-curl -s https://<domain>/privacy/ | grep -c '<contact>'           # 1 or more
-curl -s https://<domain>/privacy/ | grep -c 'cdn-cgi/l/email-protection'  # 0
+curl -s https://<domain>/privacy/ | grep -c '<contact>'   # 1 or more
 ```
 
 ### 10. IndexNow
 
 Each deploy to `main` sends the sitemap's URLs to IndexNow, which reaches Bing and the other engines
-with no login. Where the site sets its key, the installed Package's `README.md` says. Check:
+with no login. IndexNow fetches the key from the site's own host, so step 4's deploy, made before
+`<domain>` answered, proves nothing: read the first deploy after step 7 (step 12's, at the latest).
+The key is the file name of the key file the site serves and the value its deploy workflow's IndexNow
+step sends. Check:
 
 1. `curl -s https://<domain>/<key>.txt` answers the key.
-2. The deploy run's IndexNow step prints `IndexNow 200` or `IndexNow 202`. The step warns and leaves the
+2. That run's IndexNow step prints `IndexNow 200` or `IndexNow 202`. The step warns and leaves the
    deploy green on a refusal, so read the log, not the colour, and give a refusal's text to the
    developer.
 

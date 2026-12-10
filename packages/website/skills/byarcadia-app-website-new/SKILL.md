@@ -42,7 +42,7 @@ phase names its stops.
 
 A phase is one pull request or more in the site's repository, opened with its pull request skill and
 ticked in the tracking issue with its evidence. [`references/day-one.md`](references/day-one.md) runs
-across phases 2 to 10: each of its items names the phase that settles it.
+across phases 1 to 10: each of its items names the phase that settles it.
 
 ### 1. Brief
 
@@ -159,8 +159,9 @@ from the app at the sha the pull request names. **Stop**: the developer reads th
 their claims table before the merge. After the deploy, the developer gives
 `https://<domain>/privacy/` as the Privacy Policy URL in App Store Connect: App Review needs it live.
 
-**Done when** the Legal sync's own Done holds, `curl -sI https://<domain>/privacy/` answers `200`, and
-the developer confirms the URL in App Store Connect.
+**Done when** the Legal sync's own Done holds, the live `https://<domain>/privacy/` shows the merged
+text with its `updated` date in every Locale (the Scaffold's placeholder answers `200` from phase 3,
+so a status proves nothing), and the developer confirms the URL in App Store Connect.
 
 ### 10. About
 
