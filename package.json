@@ -21,13 +21,13 @@
   },
   "devDependencies": {
     "@byarcadia-app/anti-slop": "0.9.0",
-    "@byarcadia-app/oxlint-config": "0.5.0",
-    "@changesets/cli": "3.0.3",
+    "@byarcadia-app/oxlint-config": "0.6.0",
+    "@changesets/cli": "3.1.0",
     "@types/node": "24.19.4",
     "dw-sdlc": "0.31.1",
-    "oxfmt": "0.80.0",
-    "oxlint": "1.93.0",
-    "oxlint-tsgolint": "7.0.2008",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "oxlint-tsgolint": "7.0.2009",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   },
