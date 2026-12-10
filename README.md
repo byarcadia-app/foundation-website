@@ -13,6 +13,21 @@ copy.
 The Packages are extracted from the [Daylight Arc website](https://github.com/byarcadia-app/daylight-arc-website).
 Apps on Expo get their building blocks from [`byarcadia-app/foundation`](https://github.com/byarcadia-app/foundation).
 
+## Development
+
+Node 24.11 or later and pnpm 12:
+
+```sh
+pnpm install
+pnpm check
+```
+
+`pnpm check` is the Gate that CI runs on every pull request: lint, format, type check, the tests
+against the fixture Consumer Site's built output, and the build, then the Checks on the docs and
+workflows. A change a Consumer Site can observe gets a changeset (`pnpm changeset`); [the release
+notes](.changeset/README.md) say how a changeset becomes a version pull request and a publish.
+[`AGENTS.md`](AGENTS.md) lists every command.
+
 ## License
 
 [MIT](LICENSE)

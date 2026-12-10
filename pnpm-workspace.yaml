@@ -1,0 +1,38 @@
+# pnpm reads only auth and registry settings from `.npmrc`; every other setting lives here.
+
+packages:
+  - packages/*
+  - fixtures/*
+
+# --- Supply chain security: mandatory, do not remove or weaken ---
+# https://pnpm.io/supply-chain-security
+
+# A dependency resolves only once it has been public for seven days (10080 minutes); a younger
+# version fails the install. One-shot bypass for a genuine hotfix, with the owner's yes:
+#   pnpm add -D <pkg> --config.minimumReleaseAge=0
+minimumReleaseAge: 10080
+minimumReleaseAgeStrict: true
+# A transitive dependency never comes from a git URL or a tarball URL.
+blockExoticSubdeps: true
+# A version published without the trust evidence an earlier one had fails the install.
+trustPolicy: no-downgrade
+# An install fails on a lifecycle script that `allowBuilds` does not decide.
+strictDepBuilds: true
+# `pnpm add` writes the exact version, never a range.
+savePrefix: ""
+
+# First-party tooling installs on release day: byArcadia publishes it itself, so a week's wait
+# vets nothing and only holds back its own fixes.
+minimumReleaseAgeExclude:
+  - "@byarcadia-app/*"
+  - dw-sdlc
+
+# `strictDepBuilds` fails an install on an unreviewed lifecycle script. Every entry is a
+# decision: `true` means someone read that script and accepts it, `false` that it never runs.
+allowBuilds:
+  esbuild: true
+  sharp: true
+
+# The weekly Security audit workflow's `pnpm audit` fails on an advisory at level high or above.
+audit:
+  level: high

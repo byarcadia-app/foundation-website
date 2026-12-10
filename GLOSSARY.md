@@ -75,3 +75,9 @@ _Avoid_: download button
 **Campaign link**:
 An App Store link tagged with the provider token and a campaign named `site-<page type>-<placement>-<locale>`, so App Store Connect counts the downloads each link brings.
 _Avoid_: tracking link, UTM link
+
+### Checking
+
+**Gate**:
+`pnpm check`: the Steps (lint, format, type check, tests, build), then the Checks that judge the tree. A pull request passes it in CI before it merges.
+_Avoid_: CI, pipeline
