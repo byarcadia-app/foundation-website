@@ -55,15 +55,15 @@ format check (`oxfmt`), `references:setup --check`, `astro check`, the tests, th
 judge the tree: `agents-map`, `markdown-refs`, `markdown-budget`, `pinned-actions`,
 `temporal-language`, `decision-records`.
 
-| command                                          | what it does                                                   |
-| ------------------------------------------------ | -------------------------------------------------------------- |
-| `pnpm lint` / `pnpm lint:fix`                    | type-aware lint; the fix writes what it can                    |
-| `pnpm format` / `pnpm format:fix`                | format check; the fix writes the format                        |
-| `pnpm typecheck`                                 | `astro check` in every workspace that has it                   |
-| `pnpm test`                                      | builds the fixture site once and runs its suite on that output |
-| `pnpm build`                                     | builds every Package and the fixture site                      |
-| `pnpm changeset`                                 | records a change a Consumer Site can observe                   |
-| `pnpm references:sync` / `pnpm references:setup` | brings the References to their ref; writes the router table    |
+| command                                          | what it does                                                               |
+| ------------------------------------------------ | -------------------------------------------------------------------------- |
+| `pnpm lint` / `pnpm lint:fix`                    | type-aware lint; the fix writes what it can                                |
+| `pnpm format` / `pnpm format:fix`                | format check; the fix writes the format                                    |
+| `pnpm typecheck`                                 | rebuilds each Package, then `astro check` in every workspace               |
+| `pnpm test`                                      | runs the Packages' tests, and the fixture's suite on one build of the site |
+| `pnpm build`                                     | builds every Package and the fixture site                                  |
+| `pnpm changeset`                                 | records a change a Consumer Site can observe                               |
+| `pnpm references:sync` / `pnpm references:setup` | brings the References to their ref; writes the router table                |
 
 - Dependencies are pinned exactly and must be at least 7 days old, `@byarcadia-app/*` and `dw-sdlc`
   aside (`pnpm-workspace.yaml`). Never lower the gate or add an exclusion without asking.

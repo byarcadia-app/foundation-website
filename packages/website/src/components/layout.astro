@@ -1,0 +1,32 @@
+---
+import type { PageMeta } from "../head.js";
+import { currentLocale } from "../site.js";
+import Metadata from "./metadata.astro";
+
+export type Props = PageMeta & {
+  /** The classes of `<html>`. */
+  class?: string | undefined;
+  /** The classes of `<body>`. */
+  bodyClass?: string | undefined;
+};
+
+// The parts every page shares: the document in its Locale, the head the Package owns, and a body
+// whose contact address Cloudflare's email obfuscation leaves alone. A site's own layout wraps it with
+// its header and footer; the `head` slot adds to the head.
+const { class: htmlClass, bodyClass, ...page } = Astro.props;
+const locale = currentLocale(Astro.currentLocale);
+---
+
+<!doctype html>
+<html lang={locale} class={htmlClass}>
+  <head>
+    <Metadata {...page} />
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    {/* Cloudflare hides an address outside these comments behind a script, so a reader without one never sees it. */}
+    <!--email_off-->
+    <slot />
+    <!--/email_off-->
+  </body>
+</html>

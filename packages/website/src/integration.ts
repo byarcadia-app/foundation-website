@@ -1,0 +1,201 @@
+import { existsSync } from "node:fs";
+import { readFile, readdir, rename, rmdir, writeFile } from "node:fs/promises";
+import { relative, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import sitemap from "@astrojs/sitemap";
+import type { AstroIntegration } from "astro";
+
+import { checkAstroConfig, pagePathnames, resolveLayout } from "./astro-config.ts";
+import {
+  headersFile,
+  notFoundMoves,
+  redirectSources,
+  redirectsFile,
+  routesFile,
+} from "./hosting-files.ts";
+import { defaultLocale, withXDefault } from "./locales.ts";
+import { toPages } from "./routes.ts";
+import type { Page } from "./routes.ts";
+import { parseSiteConfig } from "./site-config.ts";
+import type { SiteConfig, SiteConfigInput } from "./site-config.ts";
+
+/** What a site passes to the integration in `astro.config.ts`. */
+export type WebsiteOptions = {
+  /** The Site config, from the site's `site.config.ts`. */
+  config: SiteConfigInput;
+  /**
+   * The site's layout, relative to its root, such as `./src/layouts/layout.astro`: the pages the
+   * integration injects, such as the 404s, render in it. It takes the props of the Package's
+   * `layout.astro` and renders its default slot. Without it they render in the Package's bare layout.
+   */
+  layout?: string;
+};
+
+const configModule = "virtual:@byarcadia-app/website/config";
+const layoutModule = "virtual:@byarcadia-app/website/layout";
+
+/** The declarations of the virtual modules, which the site's `.astro/types.d.ts` references. */
+const virtualTypes = `declare module "${configModule}" {
+  export const config: import("@byarcadia-app/website").SiteConfig;
+  export const pages: readonly import("@byarcadia-app/website").Page[];
+}
+declare module "${layoutModule}" {
+  const Layout: typeof import("@byarcadia-app/website/components/layout.astro").default;
+  export default Layout;
+}
+`;
+
+const packageFile = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
+
+/** Every file under `dir`, as `/`-separated paths relative to it. */
+const listFiles = async (dir: URL): Promise<string[]> => {
+  const root = fileURLToPath(dir);
+  const entries = await readdir(root, { recursive: true, withFileTypes: true });
+  return entries
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(root, `${entry.parentPath}${sep}${entry.name}`).split(sep).join("/"));
+};
+
+const readIfExists = async (file: URL): Promise<string> =>
+  existsSync(file) ? readFile(file, "utf8") : "";
+
+/** Moves each prefixed Locale's 404 to where Cloudflare Pages serves it. */
+const moveNotFoundPages = async (dir: URL, locales: readonly string[]): Promise<void> => {
+  for (const { from, to, folder } of notFoundMoves(locales)) {
+    if (existsSync(new URL(from, dir))) {
+      await rename(new URL(from, dir), new URL(to, dir));
+      await rmdir(new URL(`${folder}/`, dir));
+    }
+  }
+};
+
+/**
+ * Writes `_headers` and `_redirects` over the site's own from `public/`, then `_routes.json` from every
+ * file the build wrote. A site's own `public/_routes.json` wins.
+ */
+const hostingFiles = (config: SiteConfig): AstroIntegration => ({
+  name: "@byarcadia-app/website:hosting-files",
+  hooks: {
+    "astro:build:done": async ({ dir }) => {
+      const at = (file: string): URL => new URL(file, dir);
+      await writeFile(at("_headers"), headersFile(await readIfExists(at("_headers"))));
+      const redirects = redirectsFile(config, await readIfExists(at("_redirects")));
+      await writeFile(at("_redirects"), redirects);
+      if (!existsSync(at("_routes.json"))) {
+        await writeFile(
+          at("_routes.json"),
+          routesFile(await listFiles(dir), redirectSources(redirects)),
+        );
+      }
+    },
+  },
+});
+
+/**
+ * The Astro integration of a Consumer Site. It parses the Site config, owns `i18n`, `site` and
+ * `trailingSlash`, writes the sitemap, injects `robots.txt` and the 404 of every Locale, and at the end
+ * of the build writes the Cloudflare Pages files.
+ */
+export const website = ({ config: input, layout }: WebsiteOptions): AstroIntegration => {
+  const config = parseSiteConfig(input);
+  const locales = Object.keys(config.locales);
+  // The site's static pages, which the routes give once Astro resolves them; the dev server reloads
+  // the config module when they change.
+  let pages: Page[] = [];
+  let invalidate: (() => void) | undefined;
+
+  return {
+    name: "@byarcadia-app/website",
+    hooks: {
+      "astro:config:setup": ({ config: astro, updateConfig, injectRoute }) => {
+        checkAstroConfig(astro, config);
+        const layoutPath = resolveLayout(
+          astro.root,
+          layout,
+          packageFile("./components/layout.astro"),
+        );
+
+        updateConfig({
+          site: config.url,
+          trailingSlash: "always",
+          i18n: {
+            locales,
+            defaultLocale,
+            routing: {
+              prefixDefaultLocale: false,
+              redirectToDefaultLocale: false,
+              fallbackType: "redirect",
+            },
+          },
+          integrations: [
+            sitemap({
+              i18n: {
+                defaultLocale,
+                locales: Object.fromEntries(locales.map((locale) => [locale, locale])),
+              },
+              // The sitemap pairs the Twins of a page; `x-default` is the default Locale's version.
+              serialize: (item) => ({
+                ...item,
+                ...(item.links && { links: withXDefault(item.links) }),
+              }),
+            }),
+            // Astro runs an integration added here after every one the site lists, so the hosting
+            // files see each file the build and the other integrations wrote, the sitemap's too.
+            hostingFiles(config),
+          ],
+          vite: {
+            plugins: [
+              {
+                name: "@byarcadia-app/website:virtual",
+                configureServer: (server) => {
+                  invalidate = () => {
+                    const module = server.moduleGraph.getModuleById(`\0${configModule}`);
+                    if (module) {
+                      server.moduleGraph.invalidateModule(module);
+                    }
+                  };
+                },
+                resolveId: (id) => (id === configModule || id === layoutModule ? `\0${id}` : null),
+                load: (id) => {
+                  if (id === `\0${configModule}`) {
+                    return [
+                      `export const config = ${JSON.stringify(config)};`,
+                      `export const pages = ${JSON.stringify(pages)};`,
+                    ].join("\n");
+                  }
+                  if (id === `\0${layoutModule}`) {
+                    return `export { default } from ${JSON.stringify(layoutPath)};`;
+                  }
+                  return null;
+                },
+              },
+            ],
+          },
+        });
+
+        const notFound = packageFile("./components/not-found.astro");
+        for (const locale of locales) {
+          injectRoute({
+            pattern: locale === defaultLocale ? "/404" : `/${locale}/404`,
+            entrypoint: notFound,
+          });
+        }
+        injectRoute({ pattern: "/robots.txt", entrypoint: packageFile("./robots.txt.js") });
+      },
+
+      "astro:config:done": ({ injectTypes }) => {
+        injectTypes({ filename: "virtual.d.ts", content: virtualTypes });
+      },
+
+      "astro:routes:resolved": ({ routes }) => {
+        pages = toPages(pagePathnames(routes), locales);
+        invalidate?.();
+      },
+
+      "astro:build:done": async ({ dir }) => {
+        await moveNotFoundPages(dir, locales);
+      },
+    },
+  };
+};

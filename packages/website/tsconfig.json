@@ -1,0 +1,9 @@
+{
+  // The type check of the source, the components and the tests; `tsconfig.build.json` emits `dist/`.
+  "extends": "astro/tsconfigs/strictest",
+  "include": ["src", "scripts", "test"],
+  "compilerOptions": {
+    "types": ["node"],
+    "rewriteRelativeImportExtensions": true
+  }
+}

@@ -1,0 +1,60 @@
+---
+import { buildHead } from "../head.js";
+import type { PageMeta } from "../head.js";
+import { currentLocale, routes, siteConfig } from "../site.js";
+
+export type Props = PageMeta;
+
+// Every tag of a page's head the Package owns: title, description, canonical, hreflang, Open Graph,
+// the Twitter card, the theme colours, the icons, the Smart App Banner and Search Console.
+const { pathname } = Astro.url;
+const head = buildHead({
+  config: siteConfig,
+  locale: currentLocale(Astro.currentLocale),
+  pathname,
+  alternates: routes.getAlternates(pathname),
+  page: Astro.props,
+});
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{head.title}</title>
+<meta name="description" content={head.description} />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<meta name="theme-color" content={head.themeColors.light} media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content={head.themeColors.dark} media="(prefers-color-scheme: dark)" />
+{head.canonical === undefined ? (
+  <meta name="robots" content="noindex" />
+) : (
+  <link rel="canonical" href={head.canonical} />
+)}
+{head.alternates.map(({ hreflang, href }) => (
+  <link rel="alternate" hreflang={hreflang} href={href} />
+))}
+<meta property="og:type" content={head.openGraph.type} />
+{head.article && <meta property="article:published_time" content={head.article.publishedTime} />}
+{head.article && <meta property="article:modified_time" content={head.article.modifiedTime} />}
+<meta property="og:site_name" content={siteConfig.appName} />
+<meta property="og:title" content={head.title} />
+<meta property="og:description" content={head.description} />
+{head.canonical !== undefined && <meta property="og:url" content={head.canonical} />}
+<meta property="og:locale" content={head.openGraph.locale} />
+{head.openGraph.alternateLocales.map((other) => (
+  <meta property="og:locale:alternate" content={other} />
+))}
+<meta property="og:image" content={head.openGraph.image} />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={head.openGraph.imageAlt} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={head.title} />
+<meta name="twitter:description" content={head.description} />
+<meta name="twitter:image" content={head.openGraph.image} />
+<meta name="twitter:image:alt" content={head.openGraph.imageAlt} />
+{head.searchConsoleVerification !== undefined && (
+  <meta name="google-site-verification" content={head.searchConsoleVerification} />
+)}
+<meta name="apple-itunes-app" content={head.appleItunesApp} />
