@@ -1,0 +1,13 @@
+---
+import AppStoreCta from "@byarcadia-app/website/components/app-store-cta.astro";
+
+import { dictionaryOf } from "../../i18n/index.ts";
+
+// The close: one line that names the maker, in the words the About page uses, then the App Store CTA.
+const { landing } = dictionaryOf(Astro.currentLocale);
+---
+
+<section class="mt-12 border-t border-separator pt-8">
+  <p>{landing.close}</p>
+  <AppStoreCta placement="close" class="mt-6 flex flex-col gap-2" lineClass="text-sm text-muted" />
+</section>

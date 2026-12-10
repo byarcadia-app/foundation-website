@@ -36,6 +36,8 @@ export default defineConfig({
     "references",
     ".agents",
     ".claude",
+    // The Scaffold's template is a site's own code: the Gate of a site created from it lints it.
+    "packages/create-website/template",
     // Their `vitest/config` types load Node's globals into the type-aware program.
     "vitest.config.mts",
     "fixtures/*/vitest.config.mts",

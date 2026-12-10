@@ -1,0 +1,80 @@
+name: Check and deploy
+
+# A pull request runs the Gate and the build. A push to `main` runs them, then deploys `dist/` to
+# Cloudflare Pages with wrangler and sends the sitemap's URLs to IndexNow. Actions are pinned to a commit.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check and build
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # No `version:` input: the action reads `packageManager` from package.json.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24.22.1"
+
+      # `prepare` links the Package skills, which the Gate's `agents-map` Check reads.
+      - run: pnpm install --frozen-lockfile
+
+      - name: Gate
+        run: pnpm check
+
+      - name: Build
+        run: pnpm build
+
+  deploy:
+    name: Deploy to Cloudflare Pages
+    needs: check
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24.22.1"
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      # The Pages project and both secrets come first: the infrastructure playbook of the
+      # `byarcadia-app-website-new` skill holds the steps.
+      - name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm exec wrangler pages deploy dist --project-name=%%PROJECT%% --branch=main
+
+      # Tells Bing and the other IndexNow engines the sitemap's URLs. A refusal warns and leaves the
+      # deploy green: read the log for `IndexNow 200` or `IndexNow 202`.
+      - name: Notify IndexNow
+        continue-on-error: true
+        run: pnpm exec byarcadia-website-indexnow dist

@@ -75,3 +75,30 @@ jobs:
       # The whole chain in one command, so a Step added to it runs here too. The fixture site's build
       # and its suite run inside it.
       run: pnpm check
+
+  scaffold:
+    name: Scaffold
+    needs: squash-merge
+    # Runs whenever the Check job runs, beside it.
+    if: ${{ !cancelled() && !github.event.pull_request.draft && needs.squash-merge.outputs.squash != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          # Exact, and a security release: the release-age gate covers npm packages, not the runtime.
+          node-version: "24.22.1"
+
+      # `prepare` builds both Packages.
+      - run: pnpm install --frozen-lockfile
+
+      # Creates a site from the packed Scaffold, installs it against the packed website Package,
+      # checks that every skill is linked, and runs the site's own Gate.
+      - name: Create a site and run its Gate
+        run: pnpm scaffold:check
