@@ -1,0 +1,8 @@
+{
+  "claudeMdExcludes": [
+    "**/references/*/CLAUDE.md",
+    "**/references/*/**/CLAUDE.md",
+    "**/references/*/AGENTS.md",
+    "**/references/*/**/AGENTS.md"
+  ]
+}

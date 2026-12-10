@@ -1,0 +1,27 @@
+{
+  "$schema": "../node_modules/dw-sdlc/config/references.schema.json",
+  "version": 1,
+  "references": [
+    {
+      "dir": "daylight-arc-website",
+      "repository": "https://github.com/byarcadia-app/daylight-arc-website",
+      "ref": "main",
+      "what": "The Source Site: the Daylight Arc website on Astro, Tailwind 4 and Cloudflare Pages, with Locales, the head and SEO, JSON-LD, llms.txt, Markdown twins, agent discovery, IndexNow, Guides with RSS, the Legal and About pages, the built-site test suite, and its PRODUCT.md, DESIGN.md and AGENTS.md.",
+      "when": "extracting a module into a Package, writing a Package skill, building the Scaffold, or checking how a Consumer Site uses a Package"
+    },
+    {
+      "dir": "foundation",
+      "repository": "https://github.com/byarcadia-app/foundation",
+      "ref": "main",
+      "what": "byArcadia's Packages and Tools for Expo apps: the conventions this repository copies (changesets, the release workflow, pinned dependencies, Package skills, the new-package template) and the lint Tools a Consumer Site installs.",
+      "when": "setting up the Gate, the release or a Package's layout, writing a Package skill or a changeset, or matching the byArcadia conventions for docs and agent setup"
+    },
+    {
+      "dir": "daylight-arc-app",
+      "repository": "https://github.com/byarcadia-app/daylight-arc-app",
+      "ref": "main",
+      "what": "Daylight Arc, the iOS app the Source Site is for, with its design boards and rules in docs/design/ and its tokens in src/global.css.",
+      "when": "writing how a Consumer Site takes its look from its app: the design boards, the tokens, the app's design rules"
+    }
+  ]
+}
