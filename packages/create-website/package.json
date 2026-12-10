@@ -1,0 +1,44 @@
+{
+  "name": "@byarcadia-app/create-website",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The Scaffold of a byArcadia Consumer Site: pnpm create @byarcadia-app/website.",
+  "keywords": [
+    "astro",
+    "create",
+    "scaffold"
+  ],
+  "homepage": "https://github.com/byarcadia-app/foundation-website/tree/main/packages/create-website#readme",
+  "license": "MIT",
+  "author": "Dominik Woźniak <dominik@byarcadia.app> (github.com/dominikwozniak)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/byarcadia-app/foundation-website.git",
+    "directory": "packages/create-website"
+  },
+  "bin": {
+    "create-website": "./dist/cli.js"
+  },
+  "files": [
+    "CHANGELOG.md",
+    "dist",
+    "template"
+  ],
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "prepare": "node scripts/build.ts",
+    "scaffold:check": "node scripts/scaffold-check.ts",
+    "template:versions": "node scripts/template-versions.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=24.11.0"
+  }
+}

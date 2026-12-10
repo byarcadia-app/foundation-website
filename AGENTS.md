@@ -29,6 +29,7 @@ Match this table before researching or coding: read every row that matches.
 | run a command, read a Gate failure, what a Step or a Check judges                           | [Commands](#commands)                                             |
 | write a changeset, open a version pull request, publish a Package for the first time        | `.changeset/README.md`                                            |
 | build, run or test a site against a Package                                                 | `fixtures/consumer-site/README.md`                                |
+| change the Scaffold: its questions, its template, or the check that creates a site from it  | `packages/create-website/README.md`                               |
 | how an agent skill files issues, applies triage labels or reads the domain docs             | `docs/agents/*.md`                                                |
 
 ## Agent skills
@@ -64,6 +65,7 @@ judge the tree: `agents-map`, `markdown-refs`, `markdown-budget`, `pinned-action
 | `pnpm build`                                     | builds every Package and the fixture site                                  |
 | `pnpm changeset`                                 | records a change a Consumer Site can observe                               |
 | `pnpm references:sync` / `pnpm references:setup` | brings the References to their ref; writes the router table                |
+| `pnpm scaffold:check`                            | creates a site from the packed Scaffold and runs that site's Gate          |
 
 - Dependencies are pinned exactly and must be at least 7 days old, `@byarcadia-app/*` and `dw-sdlc`
   aside (`pnpm-workspace.yaml`). Never lower the gate or add an exclusion without asking.
@@ -71,3 +73,5 @@ judge the tree: `agents-map`, `markdown-refs`, `markdown-budget`, `pinned-action
   Package publishes only once `NPM_TOKEN` is set, and the first publish needs the developer ([`.changeset/README.md`](.changeset/README.md#the-first-publish)).
 - The fixture Consumer Site in `fixtures/consumer-site/` is the seam every later ticket tests through
   ([`fixtures/consumer-site/README.md`](fixtures/consumer-site/README.md)).
+- The Scaffold is proven outside the Gate: CI's Scaffold job runs `pnpm scaffold:check` on every pull
+  request ([`packages/create-website/README.md`](packages/create-website/README.md)).

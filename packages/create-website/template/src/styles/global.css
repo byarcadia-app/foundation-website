@@ -1,0 +1,58 @@
+@import "tailwindcss";
+@import "@byarcadia-app/website/styles.css";
+
+/* The site's tokens, in both themes, following the system. Neutral placeholders: the
+   `byarcadia-app-website-design` skill writes the palette from the app's tokens, `DESIGN.md` names it,
+   and `themeColors` in the Site config takes its background in each theme. */
+:root {
+  color-scheme: light dark;
+
+  --background: #f4f4f5;
+  --surface: #ffffff;
+  --foreground: #18181b;
+  --muted: #52525b;
+  --separator: rgb(24 24 27 / 0.12);
+  --accent: #18181b;
+  --accent-foreground: #f4f4f5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #18181b;
+    --surface: #27272a;
+    --foreground: #f4f4f5;
+    --muted: #a1a1aa;
+    --separator: rgb(244 244 245 / 0.12);
+    --accent: #f4f4f5;
+    --accent-foreground: #18181b;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-separator: var(--separator);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+}
+
+/* The Markdown of the Legal pages, the About page and the Guides. */
+.article-body {
+  max-width: 34rem;
+}
+
+.article-body h2 {
+  margin-top: 2rem;
+  font-weight: 600;
+}
+
+.article-body p,
+.article-body ul {
+  margin-top: 1rem;
+}
+
+.article-body a {
+  text-decoration: underline;
+}

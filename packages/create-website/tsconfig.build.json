@@ -1,0 +1,10 @@
+{
+  // Emits the JavaScript of `src/` to `dist/`: the bin `pnpm create` runs.
+  "extends": "./tsconfig.json",
+  "include": ["src"],
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": "src",
+    "outDir": "dist"
+  }
+}

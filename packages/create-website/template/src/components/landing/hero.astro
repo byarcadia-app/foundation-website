@@ -1,0 +1,15 @@
+---
+import AppStoreCta from "@byarcadia-app/website/components/app-store-cta.astro";
+
+import { dictionaryOf } from "../../i18n/index.ts";
+
+// The hero: who the app is for and the moment it serves, then the App Store CTA. Its copy comes from
+// the copy grill, never from the App Store listing word for word.
+const { landing } = dictionaryOf(Astro.currentLocale);
+---
+
+<section>
+  <h1 class="text-3xl font-bold">{landing.hero.title}</h1>
+  <p class="mt-4 text-muted">{landing.hero.lead}</p>
+  <AppStoreCta placement="hero" class="mt-6 flex flex-col gap-2" lineClass="text-sm text-muted" />
+</section>

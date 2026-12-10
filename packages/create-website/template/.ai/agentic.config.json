@@ -1,0 +1,59 @@
+{
+  "$schema": "../node_modules/dw-sdlc/config/agentic.config.schema.json",
+  "version": 1,
+  "packageManagers": {
+    "node": "pnpm"
+  },
+  "guardrails": {
+    "protectedBranches": ["main"],
+    "forcePush": "lease",
+    "envFiles": { "policy": "git" }
+  },
+  "commit": {
+    "convention": "conventional"
+  },
+  "pr": {
+    "merge": "auto"
+  },
+  "gate": {
+    "steps": [
+      {
+        "command": "pnpm exec astro sync",
+        "hint": "It writes the types of the content collections that oxlint reads; a Guide's front matter that breaks the schema fails here."
+      },
+      {
+        "command": "pnpm exec oxlint --type-aware --disable-nested-config",
+        "hint": "`pnpm lint:fix` fixes what it can; the rest is the rule it names."
+      },
+      {
+        "command": "pnpm exec oxfmt --check --disable-nested-config .",
+        "hint": "`pnpm format:fix` writes the format."
+      },
+      {
+        "command": "pnpm references:setup --check",
+        "hint": "`pnpm references:setup` writes the router table from `.ai/references.json`."
+      },
+      {
+        "command": "pnpm exec astro check",
+        "hint": "The diagnostic names the file and the line; a missing key in a dictionary fails here."
+      },
+      {
+        "command": "pnpm exec vitest run",
+        "hint": "The site builds once and the built-site suite reads that output; the failure names the case and the value it expected."
+      }
+    ],
+    "checks": {
+      "agents-map": true,
+      "markdown-refs": { "exempt": ["src/content/guides/**"] },
+      "markdown-budget": {
+        "budgets": [
+          { "glob": "AGENTS.md", "maxBytes": 8192 },
+          { "glob": "README.md", "maxBytes": 6144 }
+        ]
+      },
+      "pinned-actions": true,
+      "temporal-language": true,
+      "decision-records": true
+    }
+  }
+}

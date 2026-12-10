@@ -1,0 +1,13 @@
+{
+  "$schema": "../node_modules/dw-sdlc/config/references.schema.json",
+  "version": 1,
+  "references": [
+    {
+      "dir": "%%APP_DIR%%",
+      "repository": "https://github.com/%%APP_REPOSITORY%%",
+      "ref": "main",
+      "what": "%%APP_NAME%%, the iOS app this website is for: its features, copy and translations, its Locales, its App Store listing, its design boards and tokens, and its glossary.",
+      "when": "%%REFERENCE_WHEN%%"
+    }
+  ]
+}

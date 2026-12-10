@@ -1,0 +1,48 @@
+{
+  "name": "%%PACKAGE_NAME%%",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The website of %%APP_NAME%%, a byArcadia iOS app.",
+  "type": "module",
+  "scripts": {
+    "build": "astro build",
+    "check": "dw-sdlc gate",
+    "dev": "astro dev",
+    "format": "oxfmt --check --disable-nested-config .",
+    "format:fix": "oxfmt --disable-nested-config .",
+    "lint": "oxlint --type-aware --disable-nested-config",
+    "lint:fix": "oxlint --type-aware --disable-nested-config --fix",
+    "prepare": "pnpm skills:sync",
+    "preview": "astro preview",
+    "references:setup": "dw-sdlc references setup",
+    "references:sync": "dw-sdlc references sync",
+    "skills:sync": "DISABLE_TELEMETRY=1 skills install -a claude-code -y && DISABLE_TELEMETRY=1 skills sync -a claude-code -y --no-frozen-lockfile --include '@byarcadia-app/*'",
+    "test": "vitest run",
+    "typecheck": "astro check"
+  },
+  "dependencies": {
+    "@byarcadia-app/website": "0.0.0",
+    "@tailwindcss/vite": "4.3.5",
+    "astro": "7.4.13",
+    "tailwindcss": "4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@astrojs/compiler-rs": "0.5.3",
+    "@byarcadia-app/anti-slop": "0.9.0",
+    "@byarcadia-app/oxlint-config": "0.5.0",
+    "@types/node": "24.19.4",
+    "dw-sdlc": "0.31.1",
+    "oxfmt": "0.80.0",
+    "oxlint": "1.93.0",
+    "oxlint-tsgolint": "7.0.2008",
+    "skills": "1.10.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2",
+    "wrangler": "4.168.0"
+  },
+  "engines": {
+    "node": ">=24.11.0"
+  },
+  "packageManager": "pnpm@12.16.1"
+}

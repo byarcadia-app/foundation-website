@@ -1,0 +1,28 @@
+---
+import GuidesList from "@byarcadia-app/website/components/guides-list.astro";
+import LandingStructuredData from "@byarcadia-app/website/components/landing-structured-data.astro";
+
+import { dictionaryOf } from "../i18n/index.ts";
+import Layout from "../layouts/layout.astro";
+import Close from "./landing/close.astro";
+import Faq from "./landing/faq.astro";
+import Hero from "./landing/hero.astro";
+
+// The Landing of every Locale, one section per file under `landing/`. The FAQ shows in the page and
+// in the JSON-LD alike, and the Locale's Guides list only once it has one.
+const { landing } = dictionaryOf(Astro.currentLocale);
+---
+
+<Layout>
+  <LandingStructuredData slot="head" faq={landing.faq.items} />
+  <Hero />
+  <Faq />
+  <GuidesList
+    limit={3}
+    class="mt-12 flex flex-col gap-2"
+    linkClass="underline"
+    allClass="text-sm underline">
+    <h2 class="text-xl font-semibold">{landing.guides}</h2>
+  </GuidesList>
+  <Close />
+</Layout>

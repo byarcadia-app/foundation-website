@@ -1,0 +1,30 @@
+# Dependencies and build output
+node_modules/
+dist/
+.astro/
+*.tsbuildinfo
+.wrangler/
+
+# References are cloned on each machine by the sdlc plugin; only the router is tracked.
+references/*
+!references/AGENTS.md
+!references/CLAUDE.md
+
+# The Package skills: `pnpm skills:sync` links each from node_modules at each install and records
+# its version in `skills-lock.json`. The third-party skills it fetches at their pinned commit are
+# tracked, so a bump shows their text.
+/.agents/skills/byarcadia-app-*
+/.claude/skills/byarcadia-app-*
+
+# Environment files; only the example is tracked
+.env*
+!.env.example
+
+# Personal agent memory and local overrides.
+/CLAUDE.local.md
+/.claude/settings.local.json
+.claude/worktrees/
+.ai/agentic.config.local.json
+.ai/*.local.md
+
+.DS_Store

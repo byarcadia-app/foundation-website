@@ -1,0 +1,38 @@
+---
+import "../styles/global.css";
+import FooterLinks from "@byarcadia-app/website/components/footer-links.astro";
+import GetAppLink from "@byarcadia-app/website/components/get-app-link.astro";
+import GuidesLink from "@byarcadia-app/website/components/guides-link.astro";
+import LanguageSwitcher from "@byarcadia-app/website/components/language-switcher.astro";
+import type { Props as BaseProps } from "@byarcadia-app/website/components/layout.astro";
+import BaseLayout from "@byarcadia-app/website/components/layout.astro";
+
+export type Props = BaseProps;
+
+// Every page renders in it, the pages the Package injects included: the header with the App Store
+// link, the Guides link and the language switcher, the page's own content in `<main>`, and the footer
+// with the About, Legal and contact links. The look is the site's own.
+---
+
+<BaseLayout
+  {...Astro.props}
+  bodyClass="mx-auto min-h-screen max-w-3xl bg-background p-4 text-foreground">
+  <slot name="head" slot="head" />
+  <header class="flex items-center justify-between gap-4 border-b border-separator pb-2">
+    <GetAppLink class="font-semibold underline underline-offset-4" />
+    <div class="flex items-center gap-4">
+      <GuidesLink class="text-sm underline underline-offset-4" />
+      <LanguageSwitcher
+        class="flex gap-2 text-sm"
+        linkClass="underline underline-offset-4"
+        currentClass="font-semibold"
+      />
+    </div>
+  </header>
+  <main class="py-8">
+    <slot />
+  </main>
+  <footer class="border-t border-separator pt-2 text-sm text-muted">
+    <FooterLinks class="flex flex-wrap gap-4" linkClass="underline" />
+  </footer>
+</BaseLayout>
