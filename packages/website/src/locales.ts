@@ -19,6 +19,15 @@ export const withXDefault = (links: readonly LanguageLink[]): LanguageLink[] => 
   return fallback ? [...links, { lang: "x-default", url: fallback.url }] : [...links];
 };
 
+/**
+ * The language links the sitemap gives a page, which match its head: its Twins plus `x-default`, or
+ * none when it has no Twin or no version in the default Locale.
+ */
+export const sitemapLinks = (links: readonly LanguageLink[]): LanguageLink[] | undefined =>
+  links.length > 1 && links.some(({ lang }) => lang === defaultLocale)
+    ? withXDefault(links)
+    : undefined;
+
 /** The URL path of `path` (without Locale prefix, such as `privacy`) in `locale`, with trailing slash. */
 export const localeUrl = (locale: Locale, path: string): string => {
   const clean = path.split("/").filter(Boolean).join("/");

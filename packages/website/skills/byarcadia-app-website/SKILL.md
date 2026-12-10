@@ -13,7 +13,7 @@ the Package is and where each thing lives.
 ## The rule
 
 Every app fact lives in the Site config, `src/site.config.ts`, and nowhere else. A site never sets
-Astro's `site`, `i18n` or `trailingSlash`, never writes its own `<head>` tags, `robots.txt`,
+Astro's `site`, `base`, `i18n` or `trailingSlash`, never writes its own `<head>` tags, `robots.txt`,
 sitemap, 404 page or Cloudflare Pages file: the integration owns them and derives each from the Site
 config. What is the site's own is its look, its Landing, its copy and its layout.
 
@@ -21,7 +21,7 @@ config. What is the site's own is its look, its Landing, its copy and its layout
 
 1. `src/site.config.ts` exports `defineSiteConfig({ … })` (fields below).
 2. `astro.config.ts` adds `website({ config: siteConfig, layout: "./src/layouts/layout.astro" })` to
-   `integrations`, and sets no `site`, `i18n` or `trailingSlash`.
+   `integrations`, and sets no `site`, `base`, `i18n` or `trailingSlash`. `layout` is required.
 3. `src/layouts/layout.astro` wraps `@byarcadia-app/website/components/layout.astro`, takes its
    `Props`, and puts the header, the footer with the contact address, and `<slot />` inside it. The
    integration renders the 404s in it.
@@ -55,18 +55,18 @@ part and ignores the rest.
 
 ## Where each thing lives
 
-| area               | the Package                                                          | the site                                    |
-| ------------------ | -------------------------------------------------------------------- | ------------------------------------------- |
-| Locales and routes | `i18n` from `locales`; `en` at the root, others under `/<locale>/`   | one page file per Locale under `src/pages/` |
-| head               | `metadata.astro`, through `layout.astro`                             | a page's `title`, `description`, `noindex`  |
-| language switcher  | `language-switcher.astro`: the Twin, or that Locale's Landing        | where it sits, and its classes              |
-| layout             | `layout.astro`: `<html lang>`, the head, `email_off` around the body | `src/layouts/layout.astro` around it        |
-| sitemap            | `sitemap-index.xml`, hreflang between Twins, `x-default`             | nothing                                     |
-| `robots.txt`       | injected, with content signals and the sitemap line                  | its own `src/pages/robots.txt.ts` wins      |
-| 404                | injected per Locale, in the site's layout, `noindex`                 | the `notFound` strings                      |
-| `_headers`         | `/_astro/*` cached for a year                                        | `public/_headers`, appended                 |
-| `_redirects`       | `/get` → the App Store as Campaign link `site-get`, 302              | `public/_redirects`, placed first           |
-| `_routes.json`     | written from the build: every static file excluded                   | `public/_routes.json` replaces it           |
+| area               | the Package                                                          | the site                                                            |
+| ------------------ | -------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Locales and routes | `i18n` from `locales`; `en` at the root, others under `/<locale>/`   | one page file per Locale under `src/pages/`                         |
+| head               | `metadata.astro`, through `layout.astro`                             | a page's `title`, `description`, `noindex`                          |
+| language switcher  | `language-switcher.astro`: the Twin, or that Locale's Landing        | where it sits, and its classes                                      |
+| layout             | `layout.astro`: `<html lang>`, the head, `email_off` around the body | `src/layouts/layout.astro` around it                                |
+| sitemap            | `sitemap-index.xml`, hreflang between Twins, `x-default`             | nothing                                                             |
+| `robots.txt`       | injected, with content signals and the sitemap line                  | its own `src/pages/robots.txt.ts` wins                              |
+| 404                | injected per Locale, in the site's layout, `noindex`                 | the `notFound` strings                                              |
+| `_headers`         | `/_astro/*` cached for a year                                        | `public/_headers`, appended; never a `Cache-Control` on `/_astro/*` |
+| `_redirects`       | `/get` → the App Store as Campaign link `site-get`, 302              | `public/_redirects`, placed first                                   |
+| `_routes.json`     | written from the build: every static file excluded                   | `public/_routes.json` replaces it                                   |
 
 A page gives the head only what is its own: `<Layout title="About" description="…">`. The title goes
 into the template; a Guide passes `article={{ publishedTime, modifiedTime }}` and its title stands
@@ -96,7 +96,8 @@ the suite. A check a site needs beyond it goes in the site's own test file, with
 ## Errors
 
 - `The Site config is invalid:` then `→ at <field>` for each problem: fix those fields.
-- `Remove \`i18n\` from astro.config`(or`site`, `trailingSlash`, `build.format`): delete the setting.
+- `Remove <setting> from astro.config`, for `i18n`, `site`, `base`, `trailingSlash` or `build.format`:
+  delete the setting.
 - `the layout <path> does not exist`: point `layout` at the file.
 - `_routes.json would hold <n> rules`: move the static files that sit beside pages into one folder.
 

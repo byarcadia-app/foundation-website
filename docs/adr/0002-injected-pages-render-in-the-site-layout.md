@@ -8,12 +8,15 @@ The integration injects pages a site never writes: the 404 of every Locale now, 
 indexes later. Each must look like the site, so `website({ config, layout })` takes the path of the
 site's layout, and an injected page imports it through the virtual module
 `virtual:@byarcadia-app/website/layout`. The site's layout wraps the Package's `layout.astro` and takes
-its props. Without `layout`, the bare `layout.astro` renders them.
+its props, and its footer gives the contact address the built-site suite asks of every page, so
+`layout` is required.
 
 The components, the injected pages and `robots.txt` read the parsed Site config and the site's
 pages from `virtual:@byarcadia-app/website/config`, which the integration's Vite plugin serves. The
-pages come from the routes Astro resolves (`astro:routes:resolved`), so a Twin, the language switcher
-and hreflang see the injected pages and the site's own alike. `injectTypes` declares both modules in
+pages come from the static routes Astro resolves (`astro:routes:resolved`), so a Twin, the language
+switcher and hreflang see the injected pages and the site's own alike. A dynamic route has no path
+until it builds: the area that owns one, such as the Guides, adds its pages to the list from the
+content it builds them from. `injectTypes` declares both modules in
 the site's `.astro/types.d.ts`.
 
 ## Considered options
@@ -25,7 +28,7 @@ the site's `.astro/types.d.ts`.
 - **Components take the Site config as props.** Each page would pass it down, and an injected page has
   no site code to pass it.
 - **A glob of `src/pages/` for the pages**, as the Source Site's `pages.ts` does. It misses the pages
-  the integration injects and the ones a content collection builds.
+  the integration injects.
 
 ## Consequences
 

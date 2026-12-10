@@ -6,6 +6,7 @@ import {
   redirectSources,
   redirectsFile,
   robotsTxt,
+  routeRule,
   routesExclude,
   routesFile,
 } from "../src/hosting-files.ts";
@@ -54,6 +55,19 @@ describe("redirectsFile", () => {
 describe("redirectSources", () => {
   it("skips comments and blank lines", () => {
     expect(redirectSources("# a comment\n\n/a /b 301\n  /c /d 302  \n")).toEqual(["/a", "/c"]);
+  });
+});
+
+describe("routeRule", () => {
+  it("keeps a fixed source and cuts one with a placeholder or a splat to its fixed part", () => {
+    expect(routeRule("/get")).toBe("/get");
+    expect(routeRule("/blog/:slug")).toBe("/blog/*");
+    expect(routeRule("/old/:id/edit")).toBe("/old/*");
+    expect(routeRule("/docs/*")).toBe("/docs/*");
+  });
+
+  it("excludes a redirect with a placeholder by the rule that covers it", () => {
+    expect(routesExclude(["index.html"], ["/old/:id"])).toEqual(["/old/*"]);
   });
 });
 

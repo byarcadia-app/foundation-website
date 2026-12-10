@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { localeUrl, splitPathname, toLocale, withXDefault } from "../src/locales.ts";
+import { localeUrl, sitemapLinks, splitPathname, toLocale, withXDefault } from "../src/locales.ts";
 import { createRoutes, toPages } from "../src/routes.ts";
 import type { Page } from "../src/routes.ts";
 
@@ -46,6 +46,34 @@ describe("withXDefault", () => {
   it("leaves links with no default-Locale version unchanged", () => {
     const links = [{ lang: "de", url: "https://example.test/de/x/" }];
     expect(withXDefault(links)).toEqual(links);
+  });
+});
+
+describe("sitemapLinks", () => {
+  it("pairs Twins that include the default Locale, with x-default", () => {
+    expect(
+      sitemapLinks([
+        { lang: "en", url: "https://example.test/" },
+        { lang: "de", url: "https://example.test/de/" },
+      ]),
+    ).toEqual([
+      { lang: "en", url: "https://example.test/" },
+      { lang: "de", url: "https://example.test/de/" },
+      { lang: "x-default", url: "https://example.test/" },
+    ]);
+  });
+
+  it("gives none to Twins without the default Locale, as the head gives none", () => {
+    expect(
+      sitemapLinks([
+        { lang: "de", url: "https://example.test/de/x/" },
+        { lang: "pl", url: "https://example.test/pl/x/" },
+      ]),
+    ).toBeUndefined();
+  });
+
+  it("gives none to a page with no Twin", () => {
+    expect(sitemapLinks([{ lang: "en", url: "https://example.test/x/" }])).toBeUndefined();
   });
 });
 

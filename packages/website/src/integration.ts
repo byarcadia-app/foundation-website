@@ -14,7 +14,7 @@ import {
   redirectsFile,
   routesFile,
 } from "./hosting-files.ts";
-import { defaultLocale, withXDefault } from "./locales.ts";
+import { defaultLocale, sitemapLinks } from "./locales.ts";
 import { toPages } from "./routes.ts";
 import type { Page } from "./routes.ts";
 import { parseSiteConfig } from "./site-config.ts";
@@ -27,9 +27,9 @@ export type WebsiteOptions = {
   /**
    * The site's layout, relative to its root, such as `./src/layouts/layout.astro`: the pages the
    * integration injects, such as the 404s, render in it. It takes the props of the Package's
-   * `layout.astro` and renders its default slot. Without it they render in the Package's bare layout.
+   * `layout.astro`, renders its default slot, and gives the contact address in its footer.
    */
-  layout?: string;
+  layout: string;
 };
 
 const configModule = "virtual:@byarcadia-app/website/config";
@@ -110,11 +110,7 @@ export const website = ({ config: input, layout }: WebsiteOptions): AstroIntegra
     hooks: {
       "astro:config:setup": ({ config: astro, updateConfig, injectRoute }) => {
         checkAstroConfig(astro, config);
-        const layoutPath = resolveLayout(
-          astro.root,
-          layout,
-          packageFile("./components/layout.astro"),
-        );
+        const layoutPath = resolveLayout(astro.root, layout);
 
         updateConfig({
           site: config.url,
@@ -134,11 +130,12 @@ export const website = ({ config: input, layout }: WebsiteOptions): AstroIntegra
                 defaultLocale,
                 locales: Object.fromEntries(locales.map((locale) => [locale, locale])),
               },
-              // The sitemap pairs the Twins of a page; `x-default` is the default Locale's version.
-              serialize: (item) => ({
-                ...item,
-                ...(item.links && { links: withXDefault(item.links) }),
-              }),
+              // The sitemap pairs the Twins of a page as the head does: only with a default-Locale
+              // version, which `x-default` points at.
+              serialize: ({ links, ...item }) => {
+                const twins = links && sitemapLinks(links);
+                return twins ? { ...item, links: twins } : item;
+              },
             }),
             // Astro runs an integration added here after every one the site lists, so the hosting
             // files see each file the build and the other integrations wrote, the sitemap's too.

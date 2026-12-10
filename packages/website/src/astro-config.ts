@@ -9,7 +9,7 @@ import type { SiteConfig } from "./site-config.ts";
 // What the integration reads of the site's Astro config, apart from the hooks that read it.
 
 /** The settings of the Astro config the integration owns or depends on. */
-export type OwnedSettings = Pick<AstroConfig, "i18n" | "site" | "trailingSlash"> & {
+export type OwnedSettings = Pick<AstroConfig, "base" | "i18n" | "site" | "trailingSlash"> & {
   build: Pick<AstroConfig["build"], "format">;
 };
 
@@ -26,6 +26,9 @@ export const checkAstroConfig = (astro: OwnedSettings, config: SiteConfig): void
   if (astro.site !== undefined && new URL(astro.site).origin !== config.url) {
     throw ownedOption("site", "sets it to the Site config's `url`");
   }
+  if (astro.base !== "/") {
+    throw ownedOption("base", "serves the site at the root of its `url`");
+  }
   if (astro.trailingSlash === "never") {
     throw ownedOption("trailingSlash", 'serves every page with a trailing slash, as "always"');
   }
@@ -35,13 +38,10 @@ export const checkAstroConfig = (astro: OwnedSettings, config: SiteConfig): void
 };
 
 /**
- * The absolute path of the layout the injected pages render in: the site's `layout`, relative to its
- * root, or `fallback`, the Package's bare layout. A layout that does not exist fails the build.
+ * The absolute path of the site's layout, which the injected pages render in: `layout` is relative to
+ * the site's root. A layout that does not exist fails the build.
  */
-export const resolveLayout = (root: URL, layout: string | undefined, fallback: string): string => {
-  if (layout === undefined) {
-    return fallback;
-  }
+export const resolveLayout = (root: URL, layout: string): string => {
   const path = isAbsolute(layout) ? layout : fileURLToPath(new URL(layout, root));
   if (!existsSync(path)) {
     throw new Error(

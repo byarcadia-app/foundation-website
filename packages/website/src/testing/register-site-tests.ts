@@ -2,7 +2,7 @@ import { z } from "astro/zod";
 import { describe, expect, it } from "vitest";
 
 import { appStoreUrl, withCampaign } from "../campaigns.ts";
-import { getCampaign, maxRoutesRules, redirectSources } from "../hosting-files.ts";
+import { getCampaign, maxRoutesRules, redirectSources, routeRule } from "../hosting-files.ts";
 import { defaultLocale, localeUrl, splitPathname } from "../locales.ts";
 import type { Locale } from "../locales.ts";
 import { parseSiteConfig } from "../site-config.ts";
@@ -40,6 +40,14 @@ const pageFile = (pathname: string): string => `${pathname.replace(/^\//, "")}in
 /** Whether a `_routes.json` pattern covers `path`: a trailing `*` matches any rest. */
 const covers = (pattern: string, path: string): boolean =>
   pattern.endsWith("*") ? path.startsWith(pattern.slice(0, -1)) : path === pattern;
+
+/** Values in a stable order, for a list whose order nothing promises. */
+const ordered = (values: ReadonlyArray<string | undefined>): Array<string | undefined> =>
+  values.toSorted((a, b) => (a ?? "").localeCompare(b ?? ""));
+
+/** Language links in a stable order, since neither the head nor the sitemap promises one. */
+const byHreflang = (a: { hreflang?: string }, b: { hreflang?: string }): number =>
+  (a.hreflang ?? "").localeCompare(b.hreflang ?? "");
 
 const landingFile = (locale: Locale): string => pageFile(localeUrl(locale, ""));
 
@@ -129,7 +137,7 @@ export const registerSiteTests = ({ config: input, siteDir }: SiteTestsOptions):
           .map((twin) => config.locales[twin]?.openGraphLocale);
         const html = read(file);
         expect(meta(html, "og:locale"), file).toBe(config.locales[locale]?.openGraphLocale);
-        expect(metaAll(html, "og:locale:alternate"), file).toEqual(twins);
+        expect(ordered(metaAll(html, "og:locale:alternate")), file).toEqual(ordered(twins));
       }
     });
 
@@ -194,7 +202,9 @@ export const registerSiteTests = ({ config: input, siteDir }: SiteTestsOptions):
       const xml = sitemap();
       for (const { url, file } of indexedPages()) {
         const alternates = links(read(file), "alternate").filter(({ hreflang }) => hreflang);
-        expect(alternates, file).toEqual(sitemapAlternates(xml, url));
+        expect(alternates.toSorted(byHreflang), file).toEqual(
+          sitemapAlternates(xml, url).toSorted(byHreflang),
+        );
       }
     });
 
@@ -202,10 +212,12 @@ export const registerSiteTests = ({ config: input, siteDir }: SiteTestsOptions):
       const alternates = links(read(landingFile(locale)), "alternate").filter(
         ({ hreflang }) => hreflang,
       );
-      expect(alternates).toEqual([
-        ...locales.map((twin) => ({ hreflang: twin, href: absolute(localeUrl(twin, "")) })),
-        { hreflang: "x-default", href: absolute(localeUrl(defaultLocale, "")) },
-      ]);
+      expect(alternates.toSorted(byHreflang)).toEqual(
+        [
+          ...locales.map((twin) => ({ hreflang: twin, href: absolute(localeUrl(twin, "")) })),
+          { hreflang: "x-default", href: absolute(localeUrl(defaultLocale, "")) },
+        ].toSorted(byHreflang),
+      );
     });
   });
 
@@ -252,7 +264,11 @@ export const registerSiteTests = ({ config: input, siteDir }: SiteTestsOptions):
     });
 
     it("leaves the 404 pages out", () => {
-      expect(sitemap()).not.toContain("404");
+      const urls = sitemapUrls(sitemap());
+      for (const locale of locales) {
+        expect(urls).not.toContain(absolute(localeUrl(locale, "404")));
+        expect(urls).not.toContain(absolute(notFoundFile(locale)));
+      }
     });
   });
 
@@ -281,7 +297,7 @@ export const registerSiteTests = ({ config: input, siteDir }: SiteTestsOptions):
       expect(sources.length).toBeGreaterThan(0);
       for (const source of sources) {
         expect(
-          routesExclude().some((pattern) => covers(pattern, source)),
+          routesExclude().some((pattern) => covers(pattern, routeRule(source))),
           source,
         ).toBe(true);
       }

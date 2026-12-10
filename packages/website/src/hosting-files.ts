@@ -53,6 +53,16 @@ export const redirectSources = (redirects: string): string[] =>
     .filter((line) => line !== "" && !line.startsWith("#"))
     .flatMap((line) => line.split(/\s+/).slice(0, 1));
 
+/**
+ * The `_routes.json` rule that covers a `_redirects` source. `_routes.json` reads only a trailing `*`,
+ * so a source with a `:placeholder` or a `*` becomes its fixed part plus `*`: `/blog/:slug` → `/blog/*`.
+ */
+export const routeRule = (source: string): string => {
+  const segments = source.split("/");
+  const open = segments.findIndex((segment) => segment.startsWith(":") || segment.includes("*"));
+  return open === -1 ? source : `${segments.slice(0, open).join("/")}/*`;
+};
+
 const isPage = (file: string): boolean => file.endsWith(".html") || file.endsWith(".md");
 
 /**
@@ -78,7 +88,7 @@ export const routesExclude = (files: readonly string[], sources: readonly string
     return `/${file}`;
   };
   const rules = files.filter((file) => !isPage(file) && !controlFiles.includes(file)).map(rule);
-  return [...new Set([...sources, ...rules])].toSorted();
+  return [...new Set([...sources.map(routeRule), ...rules])].toSorted();
 };
 
 /** `_routes.json`: the Pages Function runs for every page, and for nothing else. */

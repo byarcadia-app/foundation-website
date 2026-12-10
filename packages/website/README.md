@@ -43,8 +43,8 @@ export default defineConfig({
 });
 ```
 
-The site never sets `site`, `i18n` or `trailingSlash`: the integration derives them from the Site
-config. `public/` holds `favicon.svg`, a 180 × 180 `apple-touch-icon.png` and a 1200 × 630
+The site never sets `site`, `base`, `i18n` or `trailingSlash`: the integration derives them from the
+Site config. `layout` is required: the injected pages render in it. `public/` holds `favicon.svg`, a 180 × 180 `apple-touch-icon.png` and a 1200 × 630
 `og/<locale>.png` for every Locale. The Tailwind entry imports the Package's stylesheet, so Tailwind
 sees the classes of its components:
 
@@ -96,7 +96,10 @@ the strings the Package shows. A site's own dictionary carries them beside its o
   year, `_redirects` sends `/get` to the App Store as the Campaign link `site-get`, and `_routes.json`
   keeps every static file and every redirect source out of the Pages Function. A site's own
   `public/_headers` and `public/_redirects` are kept: its headers after the Package's, its redirects
-  before. A site's own `public/_routes.json` wins.
+  before. A site's header rule never sets `Cache-Control` on `/_astro/*`, such as through `/*`:
+  Cloudflare would join both values into one contradictory header. A redirect source with a
+  `:placeholder` or a `*` is excluded by its fixed part, `/blog/:slug` as `/blog/*`. A site's own
+  `public/_routes.json` wins.
 
 A site's own page at a path the integration injects, such as `src/pages/robots.txt.ts`, wins.
 
@@ -144,12 +147,12 @@ obfuscation would otherwise hide it from a reader without JavaScript.
 
 Each one fails the build with its message; the site fixes its own config.
 
-| message                                                                        | the fix                                              |
-| ------------------------------------------------------------------------------ | ---------------------------------------------------- |
-| `The Site config is invalid:` and `→ at <field>` per problem                   | fix each field it names                              |
-| `Remove \`i18n\` from astro.config`(or`site`, `trailingSlash`, `build.format`) | delete the setting: the integration owns it          |
-| `the layout <path> does not exist`                                             | point `layout` at the site's layout file             |
-| `_routes.json would hold <n> rules`                                            | move the static files beside the pages into a folder |
+| message                                                                                           | the fix                                              |
+| ------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `The Site config is invalid:` and `→ at <field>` per problem                                      | fix each field it names                              |
+| `Remove <setting> from astro.config`, for `i18n`, `site`, `base`, `trailingSlash`, `build.format` | delete the setting: the integration owns it          |
+| `the layout <path> does not exist`                                                                | point `layout` at the site's layout file             |
+| `_routes.json would hold <n> rules`                                                               | move the static files beside the pages into a folder |
 
 ## Testing
 

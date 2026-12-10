@@ -11,6 +11,7 @@ import { testConfig } from "./config.ts";
 const config = parseSiteConfig(testConfig);
 const root = new URL("../", import.meta.url);
 const plain: OwnedSettings = {
+  base: "/",
   i18n: undefined,
   site: undefined,
   trailingSlash: "ignore",
@@ -19,9 +20,12 @@ const plain: OwnedSettings = {
 
 describe("website", () => {
   it("fails with the field's name when the Site config is invalid", () => {
-    expect(() => website({ config: { ...testConfig, appStoreId: "" } })).toThrow(
-      /The Site config is invalid:[\s\S]*→ at appStoreId/,
-    );
+    expect(() =>
+      website({
+        config: { ...testConfig, appStoreId: "" },
+        layout: "./src/components/layout.astro",
+      }),
+    ).toThrow(/The Site config is invalid:[\s\S]*→ at appStoreId/);
   });
 });
 
@@ -57,6 +61,12 @@ describe("checkAstroConfig", () => {
     );
   });
 
+  it("refuses a base other than the root", () => {
+    expect(() => checkAstroConfig({ ...plain, base: "/app" }, config)).toThrow(
+      "Remove `base` from astro.config",
+    );
+  });
+
   it("refuses a trailing slash policy of never and a file build format", () => {
     expect(() => checkAstroConfig({ ...plain, trailingSlash: "never" }, config)).toThrow(
       "Remove `trailingSlash` from astro.config",
@@ -68,18 +78,14 @@ describe("checkAstroConfig", () => {
 });
 
 describe("resolveLayout", () => {
-  it("falls back to the Package's layout", () => {
-    expect(resolveLayout(root, undefined, "/fallback.astro")).toBe("/fallback.astro");
-  });
-
   it("resolves the site's layout against its root", () => {
-    expect(resolveLayout(root, "./src/components/layout.astro", "/fallback.astro")).toBe(
+    expect(resolveLayout(root, "./src/components/layout.astro")).toBe(
       fileURLToPath(new URL("src/components/layout.astro", root)),
     );
   });
 
   it("fails the build on a layout that does not exist, naming it", () => {
-    expect(() => resolveLayout(root, "./src/layouts/missing.astro", "/fallback.astro")).toThrow(
+    expect(() => resolveLayout(root, "./src/layouts/missing.astro")).toThrow(
       "@byarcadia-app/website: the layout src/layouts/missing.astro does not exist.",
     );
   });
