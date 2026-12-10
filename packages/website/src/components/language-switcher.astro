@@ -1,0 +1,40 @@
+---
+import { currentLocale, localeEntry, locales, routes } from "../site.js";
+
+export type Props = {
+  /** The classes of the list. */
+  class?: string | undefined;
+  /** The classes of each other Locale's link. */
+  linkClass?: string | undefined;
+  /** The classes of the current Locale's name. */
+  currentClass?: string | undefined;
+};
+
+// Each Locale by its own name. A link lands on the page's Twin, or on that Locale's Landing when the
+// page has none, so it never leads to a missing page.
+const { class: listClass, linkClass, currentClass } = Astro.props;
+const locale = currentLocale(Astro.currentLocale);
+const { pathname } = Astro.url;
+---
+
+<nav aria-label={localeEntry(locale).dictionary.languageSwitcher.label}>
+  <ul class={listClass}>
+    {locales.map((target) => (
+      <li>
+        {target === locale ? (
+          <span aria-current="page" class={currentClass}>
+            {localeEntry(target).name}
+          </span>
+        ) : (
+          <a
+            href={routes.getTwinUrl(pathname, target)}
+            lang={target}
+            hreflang={target}
+            class={linkClass}>
+            {localeEntry(target).name}
+          </a>
+        )}
+      </li>
+    ))}
+  </ul>
+</nav>

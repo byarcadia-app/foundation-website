@@ -1,10 +1,14 @@
+import { website } from "@byarcadia-app/website";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 
+import { siteConfig } from "./src/site.config.ts";
+
+// The integration owns `site`, `i18n` and `trailingSlash`: the fixture gives it only its Site config
+// and the layout its injected pages render in.
 export default defineConfig({
-  site: "https://fixture.example",
   output: "static",
-  trailingSlash: "always",
+  integrations: [website({ config: siteConfig, layout: "./src/layouts/layout.astro" })],
   vite: {
     plugins: [tailwindcss()],
   },

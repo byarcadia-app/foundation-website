@@ -5,7 +5,10 @@ against it, so a change to a Package is judged on the output a visitor, a search
 would see.
 
 It builds with Astro and Tailwind 4. A Package under test is a workspace dependency of this site,
-which sets only its Site config.
+which sets only its Site config: `src/site.config.ts`, for a made-up app in `en`, `de` and `pl`.
+`astro.config.ts` passes it to `@byarcadia-app/website` with `src/layouts/layout.astro`, and never sets
+`site` or `i18n`. The site's own part is its Landing per Locale, its layout, its dictionaries in
+`src/i18n.ts`, and the icons and Open Graph images in `public/`.
 
 ## The suite
 
@@ -14,8 +17,14 @@ from anywhere.
 
 - `tests/global-setup.ts` builds the site once per run, to a temporary directory, before any test file
   starts. No suite builds twice and none touches `dist/`.
-- `tests/site.ts` reads that output: `exists(path)` and `read(path)`.
+- `tests/site.test.ts` registers the Package's built-site suite, `registerSiteTests`, against that
+  build and the Site config.
+- `tests/built-site.test.ts` holds the checks of the fixture's own: `tests/site.ts` reads the output
+  with `exists(path)` and `read(path)`.
 - A test asserts what the build wrote, never how a page is made.
+
+The site's build reads the Package's `dist/`, which `pnpm install` builds and `pnpm build` rebuilds.
+After a change to a Package, `pnpm --filter @byarcadia-app/website build` before a test run here.
 
 `pnpm build` writes the site to `dist/`, and `pnpm --filter @byarcadia-app/fixture-consumer-site dev`
 serves it.

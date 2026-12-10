@@ -1,0 +1,3 @@
+/* A site's Tailwind entry imports this after `tailwindcss`, so Tailwind sees the classes of the
+   Package's components. */
+@source "./components";

@@ -1,0 +1,23 @@
+---
+import Layout from "virtual:@byarcadia-app/website/layout";
+
+import { localeUrl } from "../locales.js";
+import { currentLocale, localeEntry } from "../site.js";
+
+// The 404 of each Locale, which the integration injects at `/404` and `/<locale>/404`, in the site's
+// layout. It is no search result: no canonical, no hreflang.
+const locale = currentLocale(Astro.currentLocale);
+const { notFound } = localeEntry(locale).dictionary;
+---
+
+<Layout title={notFound.title} description={notFound.text} noindex>
+  <section class="flex flex-col items-start gap-6 py-12">
+    <h1 class="text-4xl leading-tight font-bold">{notFound.title}</h1>
+    <p class="max-w-prose text-lg">{notFound.text}</p>
+    <a
+      href={localeUrl(locale, "")}
+      class="underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2">
+      {notFound.back}
+    </a>
+  </section>
+</Layout>

@@ -1,0 +1,12 @@
+---
+import { dictionaryOf } from "../i18n.ts";
+import Layout from "../layouts/layout.astro";
+
+// The Landing of every Locale: the page file of each Locale renders it.
+const { landing } = dictionaryOf(Astro.currentLocale);
+---
+
+<Layout>
+  <h1 class="text-2xl font-bold">{landing.title}</h1>
+  <p>{landing.lead}</p>
+</Layout>

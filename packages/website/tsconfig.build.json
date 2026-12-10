@@ -1,0 +1,11 @@
+{
+  // Emits the JavaScript and the declarations of `src/` to `dist/`; `scripts/build.ts` copies the rest.
+  "extends": "./tsconfig.json",
+  "include": ["src"],
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "rootDir": "src",
+    "outDir": "dist"
+  }
+}
