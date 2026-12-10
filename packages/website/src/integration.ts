@@ -95,9 +95,8 @@ const hostingFiles = (config: SiteConfig): AstroIntegration => ({
 
 /**
  * The Astro integration of a Consumer Site. It parses the Site config, owns `i18n`, `site` and
- * `trailingSlash`, writes the sitemap, injects `robots.txt`, the 404, the Legal pages and the About page
- * of every Locale, and at the end
- * of the build writes the Cloudflare Pages files.
+ * `trailingSlash`, writes the sitemap, injects `robots.txt`, the 404, the Legal pages and the About
+ * page of every Locale, and at the end of the build writes the Cloudflare Pages files.
  */
 export const website = ({ config: input, layout }: WebsiteOptions): AstroIntegration => {
   const config = parseSiteConfig(input);

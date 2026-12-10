@@ -50,12 +50,27 @@ export const footerDictionarySchema = z.object({
   contact: text,
 });
 
+const dayOf = (timestamp: string): string => timestamp.slice(0, 10);
+
+/**
+ * An ISO date. YAML reads an unquoted `2026-12-02` as midnight UTC, which Astro hands over as a
+ * timestamp, so that form is the same date.
+ */
+const isoDate = z.union([
+  z.iso.date(),
+  z.iso
+    .datetime()
+    .regex(/T00:00:00(?:\.0+)?Z$/)
+    .transform(dayOf),
+  z.date().transform((date) => dayOf(date.toISOString())),
+]);
+
 /** The front matter of a Legal page. A missing field fails the build with the file's name. */
 export const legalFrontmatterSchema = z.object({
   title: text,
   description: text,
-  /** The ISO date of the last change, such as `2026-12-02`. */
-  updated: z.iso.date(),
+  /** The ISO date of the last change, such as `2026-12-02`, quoted or not. */
+  updated: isoDate,
 });
 
 /** The front matter of the About page. */

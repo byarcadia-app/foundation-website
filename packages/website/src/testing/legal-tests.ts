@@ -23,6 +23,8 @@ const address = /[\w.+-]+@[a-z][a-z0-9-]*(?:\.[a-z0-9-]+)*\.[a-z]{2,}/g;
 const textFiles = (files: readonly string[]): string[] =>
   files.filter((file) => /\.(html|md|txt|xml)$/.test(file));
 
+const regexEscape = (value: string): string => value.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 const sorted = (values: readonly string[]): string[] =>
   values.toSorted((a, b) => a.localeCompare(b));
 
@@ -56,9 +58,9 @@ export const registerLegalTests = ({ config, site }: SuiteContext): void => {
 
     it.each(cases)("shows the last-updated date of the $kind page in $locale", (c) => {
       const label = config.locales[c.locale]?.dictionary.legal.lastUpdated;
-      const match = new RegExp(`${label}: <time datetime="([\\d-]+)">([^<]+)</time>`).exec(
-        htmlOf(c),
-      );
+      const match = new RegExp(
+        `${regexEscape(label ?? "")}: <time datetime="([\\d-]+)">([^<]+)</time>`,
+      ).exec(htmlOf(c));
       expect(match).not.toBeNull();
       const [, iso = "", written = ""] = match ?? [];
       const format = new Intl.DateTimeFormat(c.locale, { dateStyle: "long", timeZone: "UTC" });
@@ -136,7 +138,12 @@ export const registerLegalTests = ({ config, site }: SuiteContext): void => {
     });
 
     it("sits inside the email-obfuscation opt-out on every page", () => {
-      for (const file of textFiles(files()).filter((name) => name.endsWith(".html"))) {
+      // A bare redirect page, which Astro writes for a Locale without a Twin, has no layout.
+      const pages = textFiles(files()).filter(
+        (name) => name.endsWith(".html") && !read(name).includes('http-equiv="refresh"'),
+      );
+      expect(pages.length).toBeGreaterThan(0);
+      for (const file of pages) {
         const [before = "", inside = "", after = ""] = read(file).split(/<!--\/?email_off-->/);
         expect(inside, file).toContain(config.contact);
         expect(before + after, file).not.toMatch(address);

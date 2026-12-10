@@ -31,6 +31,14 @@ describe("frontmatterOf", () => {
     ).toThrow(/\/src\/legal\/en\/terms\.md: [\s\S]*→ at description/);
   });
 
+  it("reads an unquoted date, which arrives as midnight UTC", () => {
+    for (const updated of [new Date("2026-12-02"), "2026-12-02T00:00:00.000Z"]) {
+      expect(
+        frontmatterOf("terms.md", legalFrontmatterSchema.safeParse({ ...valid, updated })).updated,
+      ).toBe("2026-12-02");
+    }
+  });
+
   it("refuses a last-updated date that is no ISO date", () => {
     for (const updated of ["2 December 2026", "2026-13-40", "2026-12-02T10:00:00Z", ""]) {
       expect(() =>

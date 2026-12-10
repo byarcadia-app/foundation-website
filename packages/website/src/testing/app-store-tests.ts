@@ -57,10 +57,11 @@ export const registerAppStoreTests = ({ config, site }: SuiteContext): void => {
           expect(link?.inner).toMatch(
             new RegExp(`<img src="/_astro/${locale}-black\\.[^"]+\\.svg"`),
           );
-          expect(link?.inner).toContain(`alt="${appStore?.action}"`);
+          expect(decodeHtml(link?.inner ?? "")).toContain(`alt="${appStore?.action}"`);
           const line = purchaseLine(appStore ?? {});
           const written = /^\s*<p[^>]*>([^<]*)<\/p>/.exec(link?.after ?? "")?.[1];
-          expect(written, ct).toBe(line === "" ? undefined : line);
+          const decoded = written === undefined ? undefined : decodeHtml(written);
+          expect(decoded, ct).toBe(line === "" ? undefined : line);
         }
       },
     );
