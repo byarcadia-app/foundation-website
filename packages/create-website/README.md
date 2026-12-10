@@ -85,7 +85,7 @@ commits, and runs the site's own `pnpm check`. CI's Scaffold job runs it on ever
 ## Release
 
 The Package is `private` until its first publish; [the first publish](../../.changeset/README.md#the-first-publish)
-needs the developer.
+needs the developer. It releases in a fixed group with `@byarcadia-app/website` (`.changeset/config.json`): a release of the website writes the template's pin, so the Scaffold releases with it and a new site installs that version.
 
 ## License
 

@@ -34,6 +34,11 @@ const main = async (): Promise<void> => {
     // Every question's option is a single string, so parseArgs gives a string or nothing.
     given[flag] = value === undefined ? undefined : String(value);
   }
+  if (positionals.length > 1) {
+    throw new Error(
+      `Expected one folder, not ${positionals.join(" ")}: each other answer is a flag`,
+    );
+  }
   given["directory"] ??= positionals[0];
 
   const terminal = stdin.isTTY ? createInterface({ input: stdin, output: stdout }) : undefined;

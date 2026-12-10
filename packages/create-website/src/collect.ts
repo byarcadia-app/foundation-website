@@ -59,7 +59,11 @@ export const collectAnswers = async (
   const missing: string[] = [];
   for (const question of questions) {
     const flag = await answer(question, { answers, given, ask });
-    if (flag !== undefined) {
+    // A default drawn from a missing answer follows once that answer is given: name only the cause.
+    if (
+      flag !== undefined &&
+      (question.from === undefined || answers[question.from] !== undefined)
+    ) {
       missing.push(flag);
     }
   }

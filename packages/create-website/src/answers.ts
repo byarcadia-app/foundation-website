@@ -1,4 +1,4 @@
-import { basename } from "node:path";
+import { basename, resolve } from "node:path";
 
 import { localeOf } from "./locales.ts";
 
@@ -32,6 +32,8 @@ export type Question<K extends keyof Answers> = {
   flag: string;
   prompt: string;
   fallback?: (answers: Partial<Answers>) => string | undefined;
+  /** The answer the default draws from, when it draws from one. */
+  from?: keyof Answers;
   parse: (input: string) => Parsed<Answers[K]>;
 };
 
@@ -57,6 +59,17 @@ export const slugOf = (text: string): string =>
     .replaceAll(/[^a-z0-9]+/g, "-")
     .replaceAll(/^-+|-+$/g, "");
 
+/** `make` of the app name's slug, or no default when the name has no ASCII letter or digit. */
+const fromSlug =
+  (make: (slug: string) => string) =>
+  ({ appName }: Partial<Answers>): string | undefined => {
+    const slug = appName === undefined ? "" : slugOf(appName);
+    return slug === "" ? undefined : make(slug);
+  };
+
+// The address rule of the Site config's schema, zod's `email`, so the first build accepts it.
+const email = /^(?:[\w'+-]+\.)*[\w'+-]*[\w+-]@(?:[A-Za-z0-9][A-Za-z0-9-]*\.)+[A-Za-z]{2,}$/;
+
 const parseDomain = (input: string): Parsed<string> => {
   const value = input
     .trim()
@@ -72,7 +85,7 @@ const parseDomain = (input: string): Parsed<string> => {
 const parseHttpsUrl = (input: string): Parsed<string> => {
   const value = input.trim();
   const url = URL.parse(value);
-  return url?.protocol === "https:" && value.length <= 80 && !/["\s]/.test(value)
+  return url?.protocol === "https:" && value.length <= 80 && !/["\s\\]/.test(value)
     ? ok(value)
     : refuse("Expected an https URL such as https://github.com/<you>, at most 80 characters");
 };
@@ -104,7 +117,11 @@ export const questions: { [K in keyof Answers]: Question<K> }[keyof Answers][] =
     prompt: "The app's name, as the App Store shows it",
     parse: (input) => {
       const value = input.trim();
-      // The App Store allows 30 characters; quotes and Markdown signs would break the files it fills.
+      // The App Store allows 30 characters; quotes and Markdown signs would break the files it
+      // fills, and a name such as `1. Foo` would start a Markdown list.
+      if (/^\p{N}+\.\s/u.test(value)) {
+        return refuse("Expected a name that does not start as a numbered list, such as 1. Foo");
+      }
       return value.length <= 30 && /^[\p{L}\p{N}][\p{L}\p{N} '’&.,:!+-]*$/u.test(value)
         ? ok(value)
         : refuse("Expected at most 30 letters, digits, spaces or ' ’ & . , : ! + -");
@@ -114,7 +131,8 @@ export const questions: { [K in keyof Answers]: Question<K> }[keyof Answers][] =
     key: "directory",
     flag: "directory",
     prompt: "The folder to write the site to",
-    fallback: ({ appName }) => (appName === undefined ? undefined : `${slugOf(appName)}-website`),
+    fallback: fromSlug((slug) => `${slug}-website`),
+    from: "appName",
     parse: matching(
       /^[\w./-]+$/,
       "Expected a path of letters, digits, dots, dashes or slashes",
@@ -125,8 +143,8 @@ export const questions: { [K in keyof Answers]: Question<K> }[keyof Answers][] =
     key: "domain",
     flag: "domain",
     prompt: "The site's domain",
-    fallback: ({ appName }) =>
-      appName === undefined ? undefined : `${slugOf(appName)}.byarcadia.app`,
+    fallback: fromSlug((slug) => `${slug}.byarcadia.app`),
+    from: "appName",
     parse: parseDomain,
   },
   {
@@ -153,7 +171,7 @@ export const questions: { [K in keyof Answers]: Question<K> }[keyof Answers][] =
     flag: "contact",
     prompt: "The one contact address the site gives",
     fallback: () => "contact@byarcadia.app",
-    parse: matching(/^[\w.+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}$/i, "Expected an email", 80),
+    parse: matching(email, "Expected an email address such as contact@byarcadia.app", 80),
   },
   {
     key: "maker",
@@ -171,16 +189,26 @@ export const questions: { [K in keyof Answers]: Question<K> }[keyof Answers][] =
     key: "appRepository",
     flag: "app-repository",
     prompt: "The app's GitHub repository, as owner/name",
-    fallback: ({ appName }) =>
-      appName === undefined ? undefined : `byarcadia-app/${slugOf(appName)}-app`,
-    parse: matching(/^[\w-]+\/[\w.-]+$/, "Expected owner/name, such as byarcadia-app/my-app", 80),
+    fallback: fromSlug((slug) => `byarcadia-app/${slug}-app`),
+    from: "appName",
+    // The name is the References' folder too; GitHub refuses one of dots only, and so does this.
+    parse: matching(
+      /^[\w-]+\/(?!\.+$)[\w.-]+$/,
+      "Expected owner/name, such as byarcadia-app/my-app",
+      80,
+    ),
   },
   {
     key: "project",
     flag: "project",
     prompt: "The Cloudflare Pages project",
     fallback: ({ directory }) =>
-      directory === undefined ? undefined : slugOf(basename(directory)).slice(0, 58),
+      directory === undefined
+        ? undefined
+        : slugOf(basename(resolve(directory)))
+            .slice(0, 58)
+            .replace(/-+$/, "") || "website",
+    from: "directory",
     parse: matching(
       /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/,
       "Expected lowercase letters, digits and dashes, at most 58",

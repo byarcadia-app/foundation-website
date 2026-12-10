@@ -5,6 +5,7 @@
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
+  "fixed": [["@byarcadia-app/website", "@byarcadia-app/create-website"]],
   "privatePackages": {
     "version": true,
     "tag": false

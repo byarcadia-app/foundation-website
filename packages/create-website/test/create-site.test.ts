@@ -139,6 +139,15 @@ describe("a site from the template", () => {
     writeFileSync(join(full, "notes.md"), "mine");
     expect(() => createSite(template, answers("full"), options)).toThrow("is not empty");
   });
+
+  it("leaves the folder empty when writing the site fails, so a rerun can use it", () => {
+    // A template without `_gitignore` fails once the copy is written.
+    const broken = join(work, "broken-template");
+    mkdirSync(broken);
+    writeFileSync(join(broken, "AGENTS.md"), "# Site\n");
+    expect(() => createSite(broken, answers("half"), options)).toThrow();
+    expect(readdirSync(join(work, "half"))).toEqual([]);
+  });
 });
 
 /** Writes a site and runs its own format check on it, which throws on a file it would change. */

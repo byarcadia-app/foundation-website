@@ -1,3 +1,5 @@
+import { basename } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import { parseLocales, questions, slugOf, type Answers, type Parsed } from "../src/answers.ts";
@@ -27,6 +29,21 @@ describe("the answers", () => {
     expect(parse("appName", "x".repeat(31))).toMatchObject({ ok: false });
     expect(parse("appName", 'The "Best" App')).toMatchObject({ ok: false });
     expect(parse("appName", "Under_score")).toMatchObject({ ok: false });
+    expect(parse("appName", "1. Foo")).toMatchObject({ ok: false });
+    expect(parse("appName", "1Password")).toMatchObject({ ok: true });
+  });
+
+  it("takes only the contact addresses the Site config's schema takes", () => {
+    expect(parse("contact", "hello+site@daylight.app")).toMatchObject({ ok: true });
+    for (const address of ["a.@x.com", ".a@x.com", "a..b@x.com", "a@-x.com", "a@x"]) {
+      expect(parse("contact", address)).toMatchObject({ ok: false });
+    }
+  });
+
+  it("refuses an app repository named with dots only", () => {
+    expect(parse("appRepository", "owner/my.app")).toMatchObject({ ok: true });
+    expect(parse("appRepository", "owner/..")).toMatchObject({ ok: false });
+    expect(parse("appRepository", "owner/.")).toMatchObject({ ok: false });
   });
 
   it("reads a domain with or without its https scheme, lowercased", () => {
@@ -50,6 +67,8 @@ describe("the answers", () => {
       value: "https://github.com/x",
     });
     expect(parse("makerUrl", "http://github.com/x")).toMatchObject({ ok: false });
+    // A TypeScript string holds it as written, so it carries no escape.
+    expect(parse("makerUrl", String.raw`https://github.com/a\u`)).toMatchObject({ ok: false });
   });
 
   it("takes the Locales in their order, en among them, each once", () => {
@@ -104,6 +123,24 @@ describe("collecting the answers", () => {
     await expect(collectAnswers({ "app-name": "Daylight Arc" }, undefined)).rejects.toThrow(
       "Missing answers, with no terminal to ask: --app-store-id, --provider-token, --maker, --maker-url",
     );
+  });
+
+  it("names only the cause when a default draws from a missing answer", async () => {
+    const { "app-name": _, ...noName } = required;
+    await expect(collectAnswers(noName, undefined)).rejects.toThrow(/to ask: --app-name$/);
+  });
+
+  it("offers no name-based default for a name with no ASCII letter or digit", async () => {
+    await expect(collectAnswers({ ...required, "app-name": "日記" }, undefined)).rejects.toThrow(
+      "to ask: --directory, --domain, --app-repository",
+    );
+  });
+
+  it("names the Pages project after the folder the path resolves to", async () => {
+    const here = await collectAnswers({ ...required, directory: "." }, undefined);
+    expect(here.project).toBe(slugOf(basename(process.cwd())));
+    const long = await collectAnswers({ ...required, directory: `${"a".repeat(57)}-b` }, undefined);
+    expect(long.project).toBe("a".repeat(57));
   });
 
   it("refuses a malformed flag with the flag's name", async () => {

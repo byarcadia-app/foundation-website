@@ -7,6 +7,7 @@ import {
   readdirSync,
   readFileSync,
   renameSync,
+  rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -128,6 +129,24 @@ export const createSite = (
     today: options.today ?? today(),
   });
 
+  try {
+    writeSite(templateDir, target, { locales, values });
+  } catch (error) {
+    // The folder was empty or absent, so all it holds is this run's: a rerun finds it empty again.
+    for (const entry of existsSync(target) ? readdirSync(target) : []) {
+      rmSync(join(target, entry), { recursive: true, force: true });
+    }
+    throw error;
+  }
+  return { target, locales };
+};
+
+/** Copies the template to `target` and fills it, writing each Locale's own files. */
+const writeSite = (
+  templateDir: string,
+  target: string,
+  { locales, values }: { locales: Locale[]; values: Readonly<Record<string, string>> },
+): void => {
   cpSync(templateDir, target, { recursive: true });
   for (const [kept, restored] of Object.entries(DOTFILES)) {
     renameSync(join(target, kept), join(target, restored));
@@ -158,5 +177,4 @@ export const createSite = (
   }
   symlinkSync("AGENTS.md", join(target, "CLAUDE.md"));
   symlinkSync("AGENTS.md", join(target, "references/CLAUDE.md"));
-  return { target, locales };
 };
