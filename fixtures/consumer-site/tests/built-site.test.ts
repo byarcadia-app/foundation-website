@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { exists, read, readPackageGuides } from "./site.ts";
+import { exists, read, readPackageComponents } from "./site.ts";
 
 // The seam every later ticket tests through: the suite reads the built output, never the source.
 describe("the built fixture site", () => {
@@ -87,10 +87,41 @@ describe("the fixture's Guide page and Guides index components", () => {
   });
 });
 
-// The second build names neither option, so the Package's own components render both pages.
+// The fixture names its own `legalPage` and `aboutPage`; the Package keeps the head around them.
+describe("the fixture's Legal page and About page components", () => {
+  it("renders each Legal page's article with the site's component, the Markdown inside it", () => {
+    const html = read("de/privacy/index.html");
+    expect(html).toContain(`data-legal-page="privacy"`);
+    expect(html).toMatch(
+      /<p class="mt-5 text-sm text-slate-500">\s*Zuletzt aktualisiert: <time datetime="2026-12-02">2. Dezember 2026<\/time>/,
+    );
+    expect(html).toMatch(/<div class="legal-text article-body mt-10">\s*<p>Fixture App ist/);
+    expect(read("terms/index.html")).toContain(`data-legal-page="terms"`);
+  });
+
+  it("places a translation's binding notice where the site's component puts it", () => {
+    expect(read("de/terms/index.html")).toContain(
+      `<aside class="mt-6 text-sm italic">Dies ist eine Übersetzung. Verbindlich ist die <a href="https://fixture.example/terms/" class="underline">englische Fassung</a>.</aside>`,
+    );
+    expect(read("terms/index.html")).not.toContain("<aside");
+  });
+
+  it("renders the About page's article with the site's component, the Markdown inside it", () => {
+    const html = read("about/index.html");
+    expect(html).toContain(`data-about-page="en"`);
+    expect(html).toMatch(/<div class="about-text article-body mt-10">\s*<p>Fixture App is made up/);
+  });
+
+  it("keeps the Package's AboutPage graph in the head of the About page", () => {
+    const head = read("pl/about/index.html").split("</head>")[0] ?? "";
+    expect(head).toContain(`"@type":"AboutPage"`);
+  });
+});
+
+// The second build names no component option, so the Package's own components render every page.
 describe("the Package's own Guide page and Guides index components", () => {
   it("renders each Guide page's article: the index link, the two dates, the text, the related Guides", () => {
-    const html = readPackageGuides("guides/first-light/index.html");
+    const html = readPackageComponents("guides/first-light/index.html");
     expect(html).not.toContain("data-guide-page");
     expect(html).toContain(`<a href="/guides/" class="text-sm underline underline-offset-4">`);
     expect(html).toMatch(/Published <time datetime="2026-11-02">November 2, 2026<\/time>/);
@@ -102,7 +133,7 @@ describe("the Package's own Guide page and Guides index components", () => {
   });
 
   it("renders each Locale's index: every Guide newest first and the feed, or the empty line", () => {
-    const html = readPackageGuides("guides/index.html");
+    const html = readPackageComponents("guides/index.html");
     expect(html).not.toContain("data-guides-index");
     expect(
       [...html.matchAll(/<h2 class="text-2xl font-semibold"><a href="([^"]+)"/g)].map(
@@ -112,8 +143,33 @@ describe("the Package's own Guide page and Guides index components", () => {
     expect(html).toContain(
       `<a href="/guides/rss.xml" class="text-sm underline underline-offset-4">`,
     );
-    expect(readPackageGuides("pl/guides/index.html")).toContain(
+    expect(readPackageComponents("pl/guides/index.html")).toContain(
       `<p class="max-w-prose text-lg">W tym języku nie ma jeszcze poradników.</p>`,
+    );
+  });
+
+  it("renders each Legal page's article: the title, the date, the notice first in .article-body", () => {
+    const html = readPackageComponents("de/privacy/index.html");
+    expect(html).not.toContain("data-legal-page");
+    expect(html).toContain(
+      [
+        `<article class="py-12"><h1 class="text-4xl leading-tight font-bold">Datenschutz</h1>`,
+        `<p>Zuletzt aktualisiert: <time datetime="2026-12-02">2. Dezember 2026</time></p>`,
+        `<div class="article-body"><p><em>Dies ist eine Übersetzung. Verbindlich ist die `,
+        `<a href="https://fixture.example/privacy/">englische Fassung</a>.</em></p>`,
+        `<p>Fixture App ist`,
+      ].join(""),
+    );
+    expect(readPackageComponents("privacy/index.html")).toContain(
+      `<div class="article-body"><p>Fixture App is`,
+    );
+  });
+
+  it("renders the About page's article: the title, then the Markdown in .article-body", () => {
+    const html = readPackageComponents("about/index.html");
+    expect(html).not.toContain("data-about-page");
+    expect(html).toContain(
+      `<article class="py-12"><h1 class="text-4xl leading-tight font-bold">About</h1><div class="article-body"><p>Fixture App is made up`,
     );
   });
 });

@@ -1,0 +1,31 @@
+---
+import type { LegalPageProps } from "@byarcadia-app/website";
+
+import { dictionaryOf } from "../i18n.ts";
+
+export type Props = LegalPageProps;
+
+// The fixture's own article of a Legal page, which `website({ legalPage })` names: a larger heading, a
+// muted date line, the binding notice as an aside with a styled link, and the Markdown in its wrapper.
+const { kind, locale, title, updated, updatedLabel, notice } = Astro.props;
+const { legal } = dictionaryOf(locale);
+---
+
+<article data-legal-page={kind} class="pt-6 pb-20">
+  <h1 class="text-5xl font-bold tracking-tight">{title}</h1>
+  <p class="mt-5 text-sm text-slate-500">
+    {legal.lastUpdated}: <time datetime={updated}>{updatedLabel}</time>
+  </p>
+  {notice && (
+    <aside class="mt-6 text-sm italic">
+      {notice.before}
+      <a href={notice.href} class="underline">
+        {notice.link}
+      </a>
+      {notice.after}
+    </aside>
+  )}
+  <div class="legal-text article-body mt-10">
+    <slot />
+  </div>
+</article>

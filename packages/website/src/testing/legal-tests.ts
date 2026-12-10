@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
+import { graphIds } from "../ai-seo/structured-data.ts";
 import { aboutPath, legalKinds } from "../legal.ts";
 import type { LegalKind } from "../legal.ts";
 import { defaultLocale, localeUrl } from "../locales.ts";
 import type { Locale } from "../locales.ts";
+import { jsonLd } from "./ai-seo-tests.ts";
 import { decodeHtml, links, sitemapUrls } from "./built-site.ts";
 import type { SuiteContext } from "./context.ts";
 
@@ -76,16 +78,17 @@ export const registerLegalTests = ({ config, site }: SuiteContext): void => {
     });
 
     it.each(translations)(
-      "opens the $kind page in $locale with the notice that the English version is binding",
+      "gives the $kind page in $locale the notice that the English version is binding",
       (c) => {
         const notice = config.locales[c.locale]?.dictionary.legal.bindingNotice;
         expect(notice).toBeDefined();
         const english = absolute(localeUrl(defaultLocale, c.kind));
         const [before = "", after = ""] = (notice?.text ?? "").split("{{link}}");
+        // The site's `legalPage` places the notice and may style its link; its words stay the same.
+        const words = (value: string): string => regexEscape(value.trim());
+        const link = `<a [^>]*href="${regexEscape(english)}"[^>]*> ?${words(notice?.link ?? "")} ?</a>`;
         const html = decodeHtml(htmlOf(c)).replaceAll(/\s+/g, " ");
-        expect(html).toContain(
-          `<div class="article-body"><p><em>${before}<a href="${english}">${notice?.link}</a>${after}</em></p>`,
-        );
+        expect(html).toMatch(new RegExp(`${words(before)} ?${link} ?${words(after)}`));
       },
     );
 
@@ -129,6 +132,35 @@ export const registerLegalTests = ({ config, site }: SuiteContext): void => {
         ),
       ).toEqual(sorted([...locales, "x-default"]));
     });
+
+    it.each(locales)(
+      "carries the AboutPage graph in %s, about the app, its main entity the author",
+      (locale) => {
+        const html = read(pageFile(locale, aboutPath));
+        const url = absolute(localeUrl(locale, aboutPath));
+        const ids = graphIds(config.url, locale);
+        const nodes = jsonLd(html).flatMap((graph) => graph["@graph"]);
+        const heading = /<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? "";
+        const title = decodeHtml(heading.replaceAll(/<[^>]*>/g, ""))
+          .replaceAll(/\s+/g, " ")
+          .trim();
+        expect(nodes.filter((node) => node["@type"] === "AboutPage")).toEqual([
+          {
+            "@type": "AboutPage",
+            "@id": `${url}#about`,
+            url,
+            name: title,
+            inLanguage: locale,
+            about: { "@id": ids.app },
+            mainEntity: { "@id": ids.author },
+          },
+        ]);
+        // The app and the maker it points at are nodes of the same page.
+        expect(nodes.map((node) => node["@id"])).toEqual(
+          expect.arrayContaining([ids.app, ids.author, ids.publisher]),
+        );
+      },
+    );
   });
 
   describe("contact address", () => {

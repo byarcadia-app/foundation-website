@@ -1,0 +1,41 @@
+---
+import Layout from "virtual:@byarcadia-app/website/layout";
+import LegalPage from "virtual:@byarcadia-app/website/legal-page";
+
+import type { BindingNotice } from "../legal-components.js";
+import { englishVersionUrl, isLegalKind, splitBindingNotice, updatedLabel } from "../legal.js";
+import { defaultLocale, splitPathname } from "../locales.js";
+import { getLegalDocument } from "../markdown-content.js";
+import { currentLocale, localeEntry, locales, siteConfig } from "../site.js";
+
+// A Legal page, which the integration injects at `/privacy` and `/terms` of every Locale: the page of
+// the Markdown at `src/legal/<locale>/<kind>.md`. The kind comes from the URL. A translation opens with
+// the notice that the English version is binding. The page owns the layout and the head; the site's
+// `legalPage`, or the Package's own, renders the article.
+const locale = currentLocale(Astro.currentLocale);
+const { path: kind } = splitPathname(Astro.url.pathname, locales);
+if (!isLegalKind(kind)) {
+  throw new Error(`${Astro.url.pathname} is no Legal page`);
+}
+const { bindingNotice } = localeEntry(locale).dictionary.legal;
+const { Content, title, description, updated } = getLegalDocument(locale, kind, locales);
+const notice = ((): BindingNotice | undefined => {
+  if (locale === defaultLocale || bindingNotice === undefined) {
+    return undefined;
+  }
+  const [before, after] = splitBindingNotice(bindingNotice.text);
+  return { before, link: bindingNotice.link, href: englishVersionUrl(siteConfig.url, kind), after };
+})();
+---
+
+<Layout title={title} description={description}>
+  <LegalPage
+    kind={kind}
+    locale={locale}
+    title={title}
+    updated={updated}
+    updatedLabel={updatedLabel(locale, updated)}
+    notice={notice}>
+    <Content />
+  </LegalPage>
+</Layout>

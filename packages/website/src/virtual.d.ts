@@ -27,3 +27,15 @@ declare module "virtual:@byarcadia-app/website/guides-index" {
   const GuidesIndex: typeof import("./components/guides-index.astro").default;
   export default GuidesIndex;
 }
+
+declare module "virtual:@byarcadia-app/website/legal-page" {
+  /** The site's `legalPage`, or the Package's article of a Legal page. */
+  const LegalPage: typeof import("./components/legal-page.astro").default;
+  export default LegalPage;
+}
+
+declare module "virtual:@byarcadia-app/website/about-page" {
+  /** The site's `aboutPage`, or the Package's article of the About page. */
+  const AboutPage: typeof import("./components/about-page.astro").default;
+  export default AboutPage;
+}

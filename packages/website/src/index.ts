@@ -15,5 +15,7 @@ export type { GuideData } from "./guides/schema.ts";
 export type { Guide } from "./guides/collection.ts";
 export type { GuidePageProps, GuidesIndexProps } from "./guides/components.ts";
 export { formatGuideDate, toIsoDate } from "./guides/dates.ts";
+export type { LegalKind } from "./legal.ts";
+export type { AboutPageProps, BindingNotice, LegalPageProps } from "./legal-components.ts";
 
 export default website;

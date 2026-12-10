@@ -1,0 +1,16 @@
+---
+import type { AboutPageProps } from "@byarcadia-app/website";
+
+export type Props = AboutPageProps;
+
+// The fixture's own article of the About page, which `website({ aboutPage })` names: a larger heading
+// and the Markdown in its wrapper.
+const { locale, title } = Astro.props;
+---
+
+<article data-about-page={locale} class="pt-6 pb-20">
+  <h1 class="text-5xl font-bold tracking-tight">{title}</h1>
+  <div class="about-text article-body mt-10">
+    <slot />
+  </div>
+</article>

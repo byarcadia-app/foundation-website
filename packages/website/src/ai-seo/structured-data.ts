@@ -127,6 +127,30 @@ export const landingGraph = (
   };
 };
 
+/**
+ * The graph of the About page in `options.locale`: an AboutPage about the app whose main entity is its
+ * author, then the app and its maker.
+ */
+export const aboutGraph = (options: GraphOptions & { title: string }): JsonLdGraph => {
+  const ids = graphIds(options.config.url, options.locale);
+  const url = new URL(localeUrl(options.locale, aboutPath), options.config.url).href;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "AboutPage",
+        "@id": `${url}#about`,
+        url,
+        name: options.title,
+        inLanguage: options.locale,
+        about: { "@id": ids.app },
+        mainEntity: { "@id": ids.author },
+      },
+      ...appAndMaker(options),
+    ],
+  };
+};
+
 const unsafe: Record<string, string> = {
   "<": "\\u003c",
   ">": "\\u003e",

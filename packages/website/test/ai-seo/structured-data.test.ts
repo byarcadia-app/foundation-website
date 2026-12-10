@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { graphIds, landingGraph, serializeJsonLd } from "../../src/ai-seo/structured-data.ts";
+import {
+  aboutGraph,
+  graphIds,
+  landingGraph,
+  serializeJsonLd,
+} from "../../src/ai-seo/structured-data.ts";
 import type { JsonLdNode } from "../../src/ai-seo/structured-data.ts";
 import { parseSiteConfig } from "../../src/site-config.ts";
 import { testConfig } from "../config.ts";
@@ -89,5 +94,35 @@ describe("landingGraph", () => {
   it("writes no FAQPage without questions", () => {
     expect(nodeOf(graphOf(), "FAQPage")).toBeUndefined();
     expect(nodeOf(graphOf({ faq: [] }), "FAQPage")).toBeUndefined();
+  });
+});
+
+describe("aboutGraph", () => {
+  const graph = aboutGraph({
+    config,
+    locale: "de",
+    description: "Beschreibung",
+    title: "Über uns",
+  });
+
+  it("opens with the AboutPage of the Locale, about the app, its main entity the author", () => {
+    expect(graph["@graph"][0]).toEqual({
+      "@type": "AboutPage",
+      "@id": "https://test.example/de/about/#about",
+      url: "https://test.example/de/about/",
+      name: "Über uns",
+      inLanguage: "de",
+      about: { "@id": "https://test.example/de/#app" },
+      mainEntity: { "@id": "https://test.example/#author" },
+    });
+  });
+
+  it("holds the app and its maker, so every id it points at resolves in it", () => {
+    expect(graph["@graph"].map((node) => [node["@type"], node["@id"]])).toEqual([
+      ["AboutPage", "https://test.example/de/about/#about"],
+      ["MobileApplication", "https://test.example/de/#app"],
+      ["Person", "https://test.example/#author"],
+      ["Organization", "https://test.example/#publisher"],
+    ]);
   });
 });

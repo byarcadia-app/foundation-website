@@ -26,7 +26,10 @@ config. What is the site's own is its look, its Landing, its copy and its layout
    `guidePage` and `guidesIndex` name the site's own Guide page article and Guides index content
    (`GuidePageProps`: `guide`, `related`, `locale`, and the text in the default slot;
    `GuidesIndexProps`: `guides`, `locale`, `feedUrl`). `formatGuideDate` and `toIsoDate` write dates
-   as the Package does. The page keeps its head, JSON-LD and `noindex`.
+   as the Package does. The page keeps its head, JSON-LD and `noindex`. `legalPage` and `aboutPage`
+   name the site's own Legal page and About page articles (`LegalPageProps`: `kind`, `locale`,
+   `title`, `updated`, `updatedLabel`, `notice` with `before`, `link`, `href`, `after` on a
+   translation; `AboutPageProps`: `locale`, `title`; the Markdown in the default slot).
 3. `src/layouts/layout.astro` wraps `@byarcadia-app/website/components/layout.astro`, takes its
    `Props`, passes its head slot on (`<slot name="head" slot="head" />`), and puts the header, the
    footer with the contact address, and `<main><slot /></main>` inside it. The integration renders
@@ -40,7 +43,8 @@ config. What is the site's own is its look, its Landing, its copy and its layout
    Legal pages and the About page in every Locale; the integration injects their pages. The layout's
    footer carries `footer-links.astro`, its header may carry `get-app-link.astro` and
    `guides-link.astro`, and the Landing puts `app-store-cta.astro` in its hero (`placement="hero"`)
-   and at its close. Style the Markdown through `.article-body`.
+   and at its close. Style the Markdown through `.article-body`, or render it in `legalPage` and
+   `aboutPage`.
 7. `public/` holds `favicon.svg`, a 180 × 180 `apple-touch-icon.png`, and a 1200 × 630
    `og/<locale>.png` per Locale.
 8. The Landing puts `<LandingStructuredData slot="head" faq={…} />`
@@ -111,7 +115,7 @@ wish:
 | sitemap            | `sitemap-index.xml`, hreflang between Twins, `x-default`               | nothing                                                             |
 | `robots.txt`       | injected, with content signals and the sitemap line                    | its own `src/pages/robots.txt.ts` wins                              |
 | 404                | injected per Locale, in the site's layout, `noindex`                   | the `notFound` strings                                              |
-| Legal and About    | injected pages: date, binding notice, `.article-body`                  | the Markdown per Locale, with `title`, `description`, `updated`     |
+| Legal and About    | injected pages: date check, binding notice, About's AboutPage graph    | the Markdown; `website({ legalPage, aboutPage })` renders articles  |
 | App Store          | `app-store-cta.astro`, `get-app-link.astro`, Campaign links            | where each sits; a badge pair for a Locale beyond `en`, `de`, `pl`  |
 | Guide page         | injected at `/<locale>/guides/<slug>/`: head, JSON-LD, related, CTA    | the Markdown file; `website({ guidePage })` renders the article     |
 | Guides index, feed | injected per Locale; `noindex`, no feed link with no Guide; `rss.xml`  | the `guides` strings; `website({ guidesIndex })` renders the list   |
@@ -123,7 +127,7 @@ wish:
 | Markdown twins     | `index.md` beside each page, `404.md` beside each 404; `llms-full.txt` | its `<main>`; nothing to edit                                       |
 | Pages Function     | `@byarcadia-app/website/middleware`: the twin for `text/markdown`      | `functions/_middleware.ts`, one re-export                           |
 | agent discovery    | the skill, its index and the ARD manifest under `/.well-known/`        | `agentSkill`                                                        |
-| JSON-LD            | `landing-structured-data.astro`; each Guide's Article, by the maker    | the Landing's FAQ questions                                         |
+| JSON-LD            | `landing-structured-data.astro`; each Guide's Article; the AboutPage   | the Landing's FAQ questions                                         |
 | IndexNow           | `/<indexNowKey>.txt`; the bin `byarcadia-website-indexnow`             | the deploy step that runs the bin                                   |
 
 A Legal page's `updated` is an ISO date, the same in every Locale: a build with two dates fails. Every
@@ -154,7 +158,8 @@ alone. A page that is no search result passes `noindex`.
 - a language switcher that misses a Locale;
 - a Legal page or the About page missing, unindexed or without its Twins in a Locale; a Legal page
   with a date that differs across Locales, a translation without the binding notice, Terms without
-  the EULA link, a footer without the About, Legal and contact links;
+  the EULA link, a footer without the About, Legal and contact links; an About page without its
+  AboutPage graph, or one whose `name` is not its `<h1>`;
 - an App Store link that is no Campaign link of its page type, placement and Locale, a Landing
   without the badge CTA in its hero and close, or an address other than the Site config's;
 - a 404 out of place, indexable, or without the link back to its Landing;
@@ -184,8 +189,8 @@ the suite. A check a site needs beyond it goes in the site's own test file, with
 - `The Site config is invalid:` then `→ at <field>` for each problem: fix those fields.
 - `Remove <setting> from astro.config`, for `i18n`, `site`, `base`, `trailingSlash` or `build.format`:
   delete the setting.
-- `the layout <path> does not exist`, or `the guidePage component <path>` or `guidesIndex`: point the
-  option at the file.
+- `the layout <path> does not exist`, or `the <option> component <path>` for `guidePage`,
+  `guidesIndex`, `legalPage` or `aboutPage`: point the option at the file.
 - `<file> does not exist` for `/src/legal/…` or `/src/about/…`: write that Markdown file; `<file>:` then
   `→ at <field>` is its front matter.
 - `The <kind> page needs one last-updated date in every Locale`: give every Locale the same `updated`.

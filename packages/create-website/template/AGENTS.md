@@ -40,6 +40,7 @@ Match this table before researching or coding: read every row that matches.
 | the Privacy Policy, the Terms or the About page                                              | `src/legal/`, `src/about/`, the `byarcadia-app-website-sync` skill                            |
 | a Guide: plan, write, review, publish                                                        | `src/content/guides/<locale>/<slug>.md`, the `byarcadia-app-website-guides` skill             |
 | the look of the Guide page or the Guides index                                               | `website({ guidePage, guidesIndex })` in `astro.config.ts`, the `byarcadia-app-website` skill |
+| the look of a Legal page or the About page                                                   | `website({ legalPage, aboutPage })` in `astro.config.ts`, the `byarcadia-app-website` skill   |
 | a title, a description, Search Console or Bing                                               | the `byarcadia-app-website-seo` skill                                                         |
 | testing what the site serves                                                                 | `tests/site.test.ts`, `tests/global-setup.ts`                                                 |
 | deploying, the Pages project, the secrets, the DNS record                                    | `README.md`, `.github/workflows/deploy.yaml`                                                  |

@@ -1,0 +1,28 @@
+---
+import AboutPage from "virtual:@byarcadia-app/website/about-page";
+import Layout from "virtual:@byarcadia-app/website/layout";
+
+import { aboutGraph } from "../ai-seo/structured-data.js";
+import { getAboutDocument } from "../markdown-content.js";
+import { currentLocale, localeEntry, siteConfig } from "../site.js";
+import JsonLd from "./json-ld.astro";
+
+// The About page, which the integration injects at `/about` of every Locale: the page of the Markdown at
+// `src/about/<locale>.md`. The page owns the layout and the head with its AboutPage graph; the site's
+// `aboutPage`, or the Package's own, renders the article.
+const locale = currentLocale(Astro.currentLocale);
+const { Content, title, description } = getAboutDocument(locale);
+const graph = aboutGraph({
+  config: siteConfig,
+  locale,
+  description: localeEntry(locale).dictionary.site.description,
+  title,
+});
+---
+
+<Layout title={title} description={description}>
+  <JsonLd slot="head" data={graph} />
+  <AboutPage locale={locale} title={title}>
+    <Content />
+  </AboutPage>
+</Layout>
