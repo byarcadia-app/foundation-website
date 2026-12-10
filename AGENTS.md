@@ -68,6 +68,6 @@ judge the tree: `agents-map`, `markdown-refs`, `markdown-budget`, `pinned-action
 - Dependencies are pinned exactly and must be at least 7 days old, `@byarcadia-app/*` and `dw-sdlc`
   aside (`pnpm-workspace.yaml`). Never lower the gate or add an exclusion without asking.
 - The release: a changeset on a Package opens the version pull request, and merging it publishes. A
-  Package stays `private` until its first manual publish ([`.changeset/README.md`](.changeset/README.md#the-first-publish)).
+  Package publishes only once `NPM_TOKEN` is set, and the first publish needs the developer ([`.changeset/README.md`](.changeset/README.md#the-first-publish)).
 - The fixture Consumer Site in `fixtures/consumer-site/` is the seam every later ticket tests through
   ([`fixtures/consumer-site/README.md`](fixtures/consumer-site/README.md)).
