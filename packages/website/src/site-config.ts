@@ -2,6 +2,7 @@ import { z } from "astro/zod";
 
 import { aiSeoConfigSchema } from "./ai-seo/site-config.ts";
 import { appStoreDictionarySchema } from "./app-store.ts";
+import { guidesDictionarySchema } from "./guides/dictionary.ts";
 import { footerDictionarySchema, legalDictionarySchema } from "./legal.ts";
 import { defaultLocale } from "./locales.ts";
 
@@ -32,6 +33,7 @@ const dictionarySchema = z.object({
   appStore: appStoreDictionarySchema,
   footer: footerDictionarySchema,
   legal: legalDictionarySchema,
+  guides: guidesDictionarySchema,
 });
 
 const localeSchema = z.object({

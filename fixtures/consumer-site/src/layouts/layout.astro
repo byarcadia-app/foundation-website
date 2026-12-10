@@ -2,25 +2,29 @@
 import "../styles/global.css";
 import FooterLinks from "@byarcadia-app/website/components/footer-links.astro";
 import GetAppLink from "@byarcadia-app/website/components/get-app-link.astro";
+import GuidesLink from "@byarcadia-app/website/components/guides-link.astro";
 import LanguageSwitcher from "@byarcadia-app/website/components/language-switcher.astro";
 import type { Props as BaseProps } from "@byarcadia-app/website/components/layout.astro";
 import BaseLayout from "@byarcadia-app/website/components/layout.astro";
 
 export type Props = BaseProps;
 
-// The fixture's own look around the Package's shared parts: a header with the App Store link and the
-// language switcher, and a footer with the About, Legal and contact links.
+// The fixture's own look around the Package's shared parts: a header with the App Store link, the
+// Guides link and the language switcher, and a footer with the About, Legal and contact links.
 ---
 
 <BaseLayout {...Astro.props} bodyClass="mx-auto min-h-screen max-w-3xl p-4">
   <slot name="head" slot="head" />
-  <header class="flex items-center justify-between border-b pb-2">
+  <header class="flex items-center justify-between gap-4 border-b pb-2">
     <GetAppLink class="font-semibold underline underline-offset-4" />
-    <LanguageSwitcher
-      class="flex gap-2 text-sm"
-      linkClass="underline underline-offset-4"
-      currentClass="font-semibold"
-    />
+    <div class="flex items-center gap-4">
+      <GuidesLink class="text-sm underline underline-offset-4" />
+      <LanguageSwitcher
+        class="flex gap-2 text-sm"
+        linkClass="underline underline-offset-4"
+        currentClass="font-semibold"
+      />
+    </div>
   </header>
   <main class="py-8">
     <slot />

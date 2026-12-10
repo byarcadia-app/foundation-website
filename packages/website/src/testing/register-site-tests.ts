@@ -24,6 +24,7 @@ import {
   sitemapUrls,
   title,
 } from "./built-site.ts";
+import { registerGuidesTests } from "./guides-tests.ts";
 import { registerLegalTests } from "./legal-tests.ts";
 
 /** What `registerSiteTests` checks a site against. */
@@ -281,6 +282,8 @@ export const registerSiteTests = ({ config: input, siteDir }: SiteTestsOptions):
       }
     });
   });
+
+  registerGuidesTests({ config, site: built, sitemap });
 
   describe("robots.txt", () => {
     it("carries the content signals and the sitemap line", () => {

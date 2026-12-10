@@ -1,12 +1,14 @@
 ---
 import AppStoreCta from "@byarcadia-app/website/components/app-store-cta.astro";
+import GuidesList from "@byarcadia-app/website/components/guides-list.astro";
 import LandingStructuredData from "@byarcadia-app/website/components/landing-structured-data.astro";
 
 import { dictionaryOf } from "../i18n.ts";
 import Layout from "../layouts/layout.astro";
 
 // The Landing of every Locale: the page file of each Locale renders it, with the App Store CTA in its
-// hero and at its close. Its FAQ shows in the page and in the JSON-LD alike.
+// hero and at its close, and the Locale's Guides when it has any. Its FAQ shows in the page and in the
+// JSON-LD alike.
 const { landing } = dictionaryOf(Astro.currentLocale);
 ---
 
@@ -26,5 +28,14 @@ const { landing } = dictionaryOf(Astro.currentLocale);
       ))}
     </dl>
   </section>
+  <GuidesList
+    limit={1}
+    class="mt-8 flex flex-col gap-2"
+    linkClass="underline"
+    allClass="text-sm underline">
+    <h2 id="guides-title" class="text-xl font-semibold">
+      {landing.guides}
+    </h2>
+  </GuidesList>
   <AppStoreCta placement="close" class="my-6 flex flex-col gap-2" lineClass="text-sm" />
 </Layout>

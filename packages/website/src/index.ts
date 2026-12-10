@@ -10,5 +10,8 @@ export type { Alternate, Page } from "./routes.ts";
 export type { PageMeta } from "./head.ts";
 export { serializeJsonLd } from "./ai-seo/structured-data.ts";
 export type { FaqItem, JsonLdGraph, JsonLdNode, JsonLdValue } from "./ai-seo/structured-data.ts";
+export { guideSchema, guidesLoader } from "./guides/schema.ts";
+export type { GuideData } from "./guides/schema.ts";
+export type { Guide } from "./guides/collection.ts";
 
 export default website;

@@ -1,10 +1,11 @@
 import type { Dictionary, FaqItem } from "@byarcadia-app/website";
 
 // Every string the fixture shows, per Locale. The part the Package shows (`site`, `languageSwitcher`,
-// `notFound`) goes to the Site config; the rest is the site's own. The app is made up.
+// `notFound`, `appStore`, `footer`, `legal`, `guides`) goes to the Site config; the rest is the site's
+// own. The app is made up.
 
 export type SiteDictionary = Dictionary & {
-  landing: { title: string; lead: string; faqTitle: string; faq: FaqItem[] };
+  landing: { title: string; lead: string; guides: string; faqTitle: string; faq: FaqItem[] };
 };
 
 export const en: SiteDictionary = {
@@ -18,6 +19,17 @@ export const en: SiteDictionary = {
     title: "Page not found",
     text: "This page does not exist, or it moved.",
     back: "Go to the home page",
+  },
+  guides: {
+    title: "Guides",
+    lead: "Short answers about the light, each with its sources.",
+    published: "Published",
+    updated: "Updated",
+    related: "Related Guides",
+    all: "All Guides",
+    feed: "RSS feed",
+    empty: "There are no Guides in this language yet.",
+    cta: "See the light of any day ahead with Fixture App on your iPhone.",
   },
   landing: {
     title: "A site to test against",
@@ -33,6 +45,7 @@ export const en: SiteDictionary = {
         answer: "Nowhere: its site is built and read by the test suite.",
       },
     ],
+    guides: "Read first",
   },
   appStore: {
     action: "Download on the App Store",
@@ -62,6 +75,17 @@ export const de: SiteDictionary = {
     text: "Diese Seite gibt es nicht, oder sie ist umgezogen.",
     back: "Zur Startseite",
   },
+  guides: {
+    title: "Ratgeber",
+    lead: "Kurze Antworten zum Licht, jede mit ihren Quellen.",
+    published: "Veröffentlicht",
+    updated: "Aktualisiert",
+    related: "Verwandte Ratgeber",
+    all: "Alle Ratgeber",
+    feed: "RSS-Feed",
+    empty: "In dieser Sprache gibt es noch keine Ratgeber.",
+    cta: "Sieh das Licht jedes kommenden Tages mit Fixture App auf deinem iPhone.",
+  },
   landing: {
     title: "Eine Website zum Testen",
     lead: "Jede Seite hier gibt es, damit die Tests des Pakets etwas zu lesen haben.",
@@ -76,6 +100,7 @@ export const de: SiteDictionary = {
         answer: "Nirgends: Ihre Website baut und liest nur die Testsuite.",
       },
     ],
+    guides: "Zuerst lesen",
   },
   appStore: {
     action: "Laden im App Store",
@@ -111,6 +136,17 @@ export const pl: SiteDictionary = {
     text: "Ta strona nie istnieje albo została przeniesiona.",
     back: "Przejdź na stronę główną",
   },
+  guides: {
+    title: "Poradniki",
+    lead: "Krótkie odpowiedzi o świetle, każda ze źródłami.",
+    published: "Opublikowano",
+    updated: "Zaktualizowano",
+    related: "Powiązane poradniki",
+    all: "Wszystkie poradniki",
+    feed: "Kanał RSS",
+    empty: "W tym języku nie ma jeszcze poradników.",
+    cta: "Sprawdzaj światło każdego dnia z Fixture App na swoim iPhonie.",
+  },
   landing: {
     title: "Strona do testów",
     lead: "Każda strona istnieje tu po to, by testy pakietu miały co czytać.",
@@ -125,6 +161,7 @@ export const pl: SiteDictionary = {
         answer: "Nigdzie: jej stronę buduje i czyta tylko zestaw testów.",
       },
     ],
+    guides: "Na początek",
   },
   appStore: {
     action: "Pobierz z App Store",

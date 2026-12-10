@@ -1,0 +1,22 @@
+---
+import { guidesPath } from "../guides/paths.js";
+import { localeUrl } from "../locales.js";
+import { currentLocale, localeEntry, routes } from "../site.js";
+
+export type Props = {
+  /** The classes of the link. */
+  class?: string | undefined;
+};
+
+// The navigation link to the Guides index of the page's Locale. A Locale with no Guide has none: its
+// index is noindex and holds nothing to read.
+const { class: linkClass } = Astro.props;
+const locale = currentLocale(Astro.currentLocale);
+const hasGuides = routes.localesWithPage(guidesPath).includes(locale);
+---
+
+{hasGuides && (
+  <a href={localeUrl(locale, guidesPath)} class={linkClass}>
+    {localeEntry(locale).dictionary.guides.title}
+  </a>
+)}

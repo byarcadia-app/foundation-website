@@ -8,6 +8,8 @@ import type { AstroIntegration } from "astro";
 
 import { aiSeoOutput, injectAiSeoRoutes } from "./ai-seo/integration.ts";
 import { checkAstroConfig, pagePathnames, resolveLayout } from "./astro-config.ts";
+import { guidesArea } from "./guides/area.ts";
+import type { GuidesArea } from "./guides/area.ts";
 import {
   headersFile,
   notFoundMoves,
@@ -32,10 +34,18 @@ export type WebsiteOptions = {
    * `layout.astro`, renders its default slot, and gives the contact address in its footer.
    */
   layout: string;
+  /**
+   * The site's component around a Guide's text, relative to its root, such as
+   * `./src/components/guide-body.astro`: it takes the Guide's `slug` and `locale`, renders the text in
+   * its default slot, and adds what the site's Guides show beside it, such as a figure. Without it the
+   * text renders alone.
+   */
+  guide?: string | undefined;
 };
 
 const configModule = "virtual:@byarcadia-app/website/config";
 const layoutModule = "virtual:@byarcadia-app/website/layout";
+const guideModule = "virtual:@byarcadia-app/website/guide";
 
 /** The declarations of the virtual modules, which the site's `.astro/types.d.ts` references. */
 const virtualTypes = `declare module "${configModule}" {
@@ -45,6 +55,10 @@ const virtualTypes = `declare module "${configModule}" {
 declare module "${layoutModule}" {
   const Layout: typeof import("@byarcadia-app/website/components/layout.astro").default;
   export default Layout;
+}
+declare module "${guideModule}" {
+  const GuideBody: typeof import("@byarcadia-app/website/components/guide-body.astro").default;
+  export default GuideBody;
 }
 `;
 
@@ -97,16 +111,18 @@ const hostingFiles = (config: SiteConfig): AstroIntegration => ({
 /**
  * The Astro integration of a Consumer Site. It parses the Site config, owns `i18n`, `site` and
  * `trailingSlash`, writes the sitemap, injects `robots.txt`, `llms.txt`, the IndexNow key, the 404, the
- * Legal pages and the About page of every Locale, and at the end of the build writes the Markdown twins,
- * `llms-full.txt`, the agent-discovery files and the Cloudflare Pages files.
+ * Legal pages, the About page and the Guides pages and feed of every Locale, and at the end of the build
+ * writes the Markdown twins, `llms-full.txt`, the agent-discovery files and the Cloudflare Pages files.
  */
-export const website = ({ config: input, layout }: WebsiteOptions): AstroIntegration => {
+export const website = ({ config: input, layout, guide }: WebsiteOptions): AstroIntegration => {
   const config = parseSiteConfig(input);
   const locales = Object.keys(config.locales);
   // The site's static pages, which the routes give once Astro resolves them; the dev server reloads
   // the config module when they change.
+  let sitePages: Page[] = [];
   let pages: Page[] = [];
   let invalidate: (() => void) | undefined;
+  let guides: GuidesArea | undefined;
 
   return {
     name: "@byarcadia-app/website",
@@ -114,6 +130,12 @@ export const website = ({ config: input, layout }: WebsiteOptions): AstroIntegra
       "astro:config:setup": ({ config: astro, updateConfig, injectRoute }) => {
         checkAstroConfig(astro, config);
         const layoutPath = resolveLayout(astro.root, layout);
+        const guidePath =
+          guide === undefined
+            ? packageFile("./components/guide-body.astro")
+            : resolveLayout(astro.root, guide, "guide component");
+        const area = guidesArea({ root: astro.root, locales, site: config.url });
+        guides = area;
 
         updateConfig({
           site: config.url,
@@ -133,11 +155,17 @@ export const website = ({ config: input, layout }: WebsiteOptions): AstroIntegra
                 defaultLocale,
                 locales: Object.fromEntries(locales.map((locale) => [locale, locale])),
               },
+              filter: area.inSitemap,
               // The sitemap pairs the Twins of a page as the head does: only with a default-Locale
-              // version, which `x-default` points at.
+              // version, which `x-default` points at. A Guide carries the day it was last modified.
               serialize: ({ links, ...item }) => {
                 const twins = links && sitemapLinks(links);
-                return twins ? { ...item, links: twins } : item;
+                const lastmod = area.lastmod(item.url);
+                return {
+                  ...item,
+                  ...(twins && { links: twins }),
+                  ...(lastmod !== undefined && { lastmod }),
+                };
               },
             }),
             // Astro runs an integration added here after every one the site lists, in this order:
@@ -157,8 +185,17 @@ export const website = ({ config: input, layout }: WebsiteOptions): AstroIntegra
                       server.moduleGraph.invalidateModule(module);
                     }
                   };
+                  // A Guide added or removed in dev changes the pages the switcher and hreflang see.
+                  server.watcher.on("all", (event, file) => {
+                    const added = event === "add" || event === "unlink";
+                    if (added && area.isGuideFile(file) && area.relist()) {
+                      pages = area.withGuidePages(sitePages);
+                      invalidate?.();
+                    }
+                  });
                 },
-                resolveId: (id) => (id === configModule || id === layoutModule ? `\0${id}` : null),
+                resolveId: (id) =>
+                  [configModule, layoutModule, guideModule].includes(id) ? `\0${id}` : null,
                 load: (id) => {
                   if (id === `\0${configModule}`) {
                     return [
@@ -168,6 +205,9 @@ export const website = ({ config: input, layout }: WebsiteOptions): AstroIntegra
                   }
                   if (id === `\0${layoutModule}`) {
                     return `export { default } from ${JSON.stringify(layoutPath)};`;
+                  }
+                  if (id === `\0${guideModule}`) {
+                    return `export { default } from ${JSON.stringify(guidePath)};`;
                   }
                   return null;
                 },
@@ -189,6 +229,9 @@ export const website = ({ config: input, layout }: WebsiteOptions): AstroIntegra
           injectRoute({ pattern, entrypoint: packageFile(`./components/${component}.astro`) });
         }
         injectAiSeoRoutes(injectRoute, config);
+        for (const route of area.routes) {
+          injectRoute(route);
+        }
       },
 
       "astro:config:done": ({ injectTypes }) => {
@@ -196,12 +239,15 @@ export const website = ({ config: input, layout }: WebsiteOptions): AstroIntegra
       },
 
       "astro:routes:resolved": ({ routes }) => {
-        pages = toPages(pagePathnames(routes), locales);
+        sitePages = toPages(pagePathnames(routes), locales);
+        pages = guides ? guides.withGuidePages(sitePages) : sitePages;
         invalidate?.();
       },
 
       "astro:build:done": async ({ dir }) => {
         await moveNotFoundPages(dir, locales);
+        // The sitemap writes after this hook, and its `lastmod` is each Guide page's own date.
+        guides?.readLastmods(dir);
       },
     },
   };

@@ -38,14 +38,15 @@ export const checkAstroConfig = (astro: OwnedSettings, config: SiteConfig): void
 };
 
 /**
- * The absolute path of the site's layout, which the injected pages render in: `layout` is relative to
- * the site's root. A layout that does not exist fails the build.
+ * The absolute path of a site's component the injected pages render, such as its layout: `file` is
+ * relative to the site's root, and `name` says what it is in the error a missing file fails the build
+ * with.
  */
-export const resolveLayout = (root: URL, layout: string): string => {
-  const path = isAbsolute(layout) ? layout : fileURLToPath(new URL(layout, root));
+export const resolveLayout = (root: URL, file: string, name = "layout"): string => {
+  const path = isAbsolute(file) ? file : fileURLToPath(new URL(file, root));
   if (!existsSync(path)) {
     throw new Error(
-      `@byarcadia-app/website: the layout ${relative(fileURLToPath(root), path)} does not exist.`,
+      `@byarcadia-app/website: the ${name} ${relative(fileURLToPath(root), path)} does not exist.`,
     );
   }
   return path;

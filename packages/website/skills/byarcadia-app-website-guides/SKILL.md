@@ -17,7 +17,8 @@ Search Console says. The skill stops at each and goes on only on the developer's
 
 Read, and name in one line each:
 
-- the site's Locales (the Site config) and the slugs of its Guides (`src/content/guides/<locale>/<slug>.md`);
+- the site's Locales (the Site config) and the slugs of its Guides (`src/content/guides/<locale>/<slug>.md`;
+  [how a site adds a Guide](references/writing.md#how-a-site-adds-a-guide));
 - the site's `## Guides` section in `AGENTS.md`: its rules win over this skill;
 - the app's repository, a Reference of the site (`references/<app>/`): its `GLOSSARY.md`, its
   screens and widgets, its keyword research, its dictionary per Locale.

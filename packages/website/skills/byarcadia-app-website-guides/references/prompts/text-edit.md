@@ -55,7 +55,8 @@ a folder of that Locale's code under `{{other_guides_dir}}`.
 - The description is at most 160 characters, counted. It states the answer or what the Guide gives.
 
 - No table has more than four columns. A figure has a caption.
-- `datePublished` and `dateModified` sit on one line each in the front matter.
+- The front matter holds `title`, `description`, `datePublished`, `dateModified` and, when set,
+  `related`, and no other field.
 
 ### Hunt overclaims
 

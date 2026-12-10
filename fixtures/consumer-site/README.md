@@ -18,6 +18,11 @@ which re-exports the Package's Pages Function.
 `curl -H "Accept: text/markdown" http://localhost:8788/de/` answers with the German Landing's
 Markdown twin.
 
+Its Guides are Markdown files in `src/content/guides/`, declared in `src/content.config.ts`: two in
+`en`, two in `de` (one the Twin of an English Guide, one with no Twin) and none in `pl`, so the suite
+sees a Twin, a Guide without one and a Locale with an empty Guides index. One English title holds an
+apostrophe and an ampersand, for the feed.
+
 ## The suite
 
 `pnpm test` runs the suite from the root, or `pnpm --filter @byarcadia-app/fixture-consumer-site test`
