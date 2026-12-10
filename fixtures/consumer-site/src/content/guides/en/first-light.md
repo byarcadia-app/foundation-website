@@ -17,3 +17,5 @@ other end of the day.
 ## Sources
 
 - The Package's tests: [the built-site suite](https://github.com/byarcadia-app/foundation-website).
+- Another app's App Store page, cited as a source: [PhotoPills](https://apps.apple.com/us/app/photopills/id596026805).
+- The app's own listing, cited without a Campaign link: [Fixture App](https://apps.apple.com/app/id1000000000).

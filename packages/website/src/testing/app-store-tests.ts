@@ -13,9 +13,9 @@ import type { SuiteContext } from "./context.ts";
 const placements: readonly Placement[] = ["header", "hero", "close"];
 
 /** One link to the App Store as the page writes it: its URL, what it wraps and the markup after it. */
-type StoreLink = { url: URL; inner: string; after: string };
+export type StoreLink = { url: URL; inner: string; after: string };
 
-const storeLinks = (html: string): StoreLink[] =>
+export const storeLinks = (html: string): StoreLink[] =>
   [...html.matchAll(/<a\b[^>]*\shref="(https?:\/\/(?:apps|itunes)\.apple\.com[^"]*)"[^>]*>/g)].map(
     ({ 0: tag, 1: href = "", index }) => {
       const rest = html.slice(index + tag.length);
@@ -27,6 +27,42 @@ const storeLinks = (html: string): StoreLink[] =>
       };
     },
   );
+
+/** A Campaign link carries `ct`; an App Store link without it is a citation, which no check reads. */
+export const isCampaignLink = ({ url }: StoreLink): boolean => url.searchParams.has("ct");
+
+/** What keeps the Campaign links of one page from being the app's own, named once each. Empty when none does. */
+export const campaignProblems = (
+  campaigns: readonly StoreLink[],
+  {
+    store,
+    providerToken,
+    named,
+  }: { store: string; providerToken: string; named: readonly string[] },
+): string[] => {
+  const problems: string[] = [];
+  const seen = new Set<string>();
+  for (const { url } of campaigns) {
+    const ct = url.searchParams.get("ct") ?? "";
+    if (url.origin + url.pathname !== store) {
+      problems.push(`${ct} points at ${url.origin + url.pathname}, not ${store}`);
+    }
+    if (url.searchParams.get("pt") !== providerToken) {
+      problems.push(`${ct} has pt=${url.searchParams.get("pt")}, not ${providerToken}`);
+    }
+    if (url.searchParams.get("mt") !== "8") {
+      problems.push(`${ct} has mt=${url.searchParams.get("mt")}, not 8`);
+    }
+    if (!named.includes(ct)) {
+      problems.push(`${ct} is no name of this page: ${named.join(", ")}`);
+    }
+    if (seen.has(ct)) {
+      problems.push(`${ct} repeats on the page`);
+    }
+    seen.add(ct);
+  }
+  return problems;
+};
 
 const landingFile = (locale: Locale): string => `${localeUrl(locale, "").slice(1)}index.html`;
 
@@ -66,25 +102,19 @@ export const registerAppStoreTests = ({ config, site }: SuiteContext): void => {
       },
     );
 
-    it("makes every App Store link of the build a Campaign link named by page type, placement and Locale", () => {
+    it("makes every Campaign link of the build the app's own store URL, named by page type, placement and Locale, once per page", () => {
       let count = 0;
       for (const file of files().filter((name) => name.endsWith(".html"))) {
         const pathname = pathnameOf(file);
         const { locale } = splitPathname(pathname, locales);
         const type = pageTypeOf(pathname, locales);
         const named = placements.map((placement) => campaignName(type, placement, locale));
-        const campaigns = storeLinks(read(file)).map(({ url }) => {
-          expect(url.origin + url.pathname, file).toBe(store);
-          expect(url.searchParams.get("pt"), file).toBe(config.providerToken);
-          expect(url.searchParams.get("mt"), file).toBe("8");
-          return url.searchParams.get("ct") ?? "";
-        });
-        for (const campaign of campaigns) {
-          expect(named, file).toContain(campaign);
-        }
-        // Each link of a page counts on its own.
-        expect(new Set(campaigns).size, file).toBe(campaigns.length);
-        count += campaigns.length;
+        const found = storeLinks(read(file)).filter(isCampaignLink);
+        expect(
+          campaignProblems(found, { store, providerToken: config.providerToken, named }),
+          file,
+        ).toEqual([]);
+        count += found.length;
       }
       expect(count).toBeGreaterThan(0);
     });
