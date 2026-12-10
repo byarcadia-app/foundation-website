@@ -11,7 +11,7 @@ import type { SiteConfig } from "../site-config.ts";
 import { agentDiscoveryFiles } from "./agent-discovery.ts";
 import { indexNowKeyFile } from "./indexnow.ts";
 import { buildLlmsFull, notFoundLinks } from "./llms-full.ts";
-import { formatTwin, toTwin } from "./markdown-twin.ts";
+import { formatTwin, isRedirectPage, toTwin } from "./markdown-twin.ts";
 import type { Twin } from "./markdown-twin.ts";
 
 // The AI-SEO layer's part of the build: the text routes it injects, and what it writes once every
@@ -72,8 +72,13 @@ export const aiSeoOutput = (config: SiteConfig): AstroIntegration => ({
       const twins = new Map<string, Twin>();
 
       for (const page of pages) {
+        const html = await readFile(at(page), "utf8");
+        // A redirect Astro writes for its `redirects` option is no page and gets no twin.
+        if (isRedirectPage(html)) {
+          continue;
+        }
         const pageUrl = new URL(page.replace(/(index|404)\.html$/, ""), config.url);
-        const twin = toTwin(await readFile(at(page), "utf8"), pageUrl);
+        const twin = toTwin(html, pageUrl);
         if (basename(page) === "404.html") {
           twin.body = `${twin.body}\n\n${notFoundLinks(config.url)}`;
         } else {
@@ -91,9 +96,7 @@ export const aiSeoOutput = (config: SiteConfig): AstroIntegration => ({
         await write(path, content);
       }
       await appendFile(at("_headers"), `\n${aiSeoHeaders(locales)}`);
-      logger.info(
-        `Wrote ${pages.length} Markdown twins, llms-full.txt and the agent-discovery files`,
-      );
+      logger.info(`Wrote the Markdown twins, llms-full.txt and the agent-discovery files`);
     },
   },
 });

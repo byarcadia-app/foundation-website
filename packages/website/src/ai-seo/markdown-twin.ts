@@ -31,6 +31,24 @@ const attribute = (tag: string | undefined, name: string): string | undefined =>
   return value === undefined ? undefined : decode(value);
 };
 
+/** The rows of a table's part: the part itself when it is a row, or the rows of its section. */
+const rowsOf = (part: Node): Node[] =>
+  part.nodeName === "TR"
+    ? [part]
+    : Array.from(part.childNodes).filter(({ nodeName }) => nodeName === "TR");
+
+/**
+ * The row a GitHub-flavored table puts its separator under: the last row of the table's `<thead>`,
+ * or its first row when it has none, since the format needs one.
+ */
+const headerRow = (row: Node): Node | undefined => {
+  const section = row.parentNode;
+  const table = section?.nodeName === "TABLE" ? section : section?.parentNode;
+  const parts = Array.from(table?.childNodes ?? []);
+  const head = parts.find(({ nodeName }) => nodeName === "THEAD");
+  return head ? rowsOf(head).at(-1) : parts.flatMap(rowsOf)[0];
+};
+
 const createTurndown = (): TurndownService => {
   const turndown = new TurndownService({
     headingStyle: "atx",
@@ -71,7 +89,7 @@ const createTurndown = (): TurndownService => {
     filter: "tr",
     replacement: (content, node) => {
       const row = `\n|${content}`;
-      if (node.parentNode?.nodeName !== "THEAD") {
+      if (node !== headerRow(node)) {
         return row;
       }
       const cells = Array.from(node.childNodes).filter(
@@ -90,6 +108,10 @@ const createTurndown = (): TurndownService => {
 
 const turndown = createTurndown();
 
+/** Whether `html` only sends the reader on with a meta refresh, as Astro's `redirects` pages do. */
+export const isRedirectPage = (html: string): boolean =>
+  /<meta[^>]*\shttp-equiv="refresh"/i.test(html) && !/<main[\s>]/.test(html);
+
 /** The twin of the built page `html`, whose links resolve against `pageUrl`. */
 export const toTwin = (html: string, pageUrl: URL): Twin => {
   const main = /<main[^>]*>([\s\S]*)<\/main>/.exec(html)?.[1];
@@ -97,9 +119,10 @@ export const toTwin = (html: string, pageUrl: URL): Twin => {
     throw new Error(`${pageUrl.pathname} has no <main>`);
   }
 
-  // An agent may read the twin without the page's address, so every link carries its full URL.
+  // An agent may read the twin without the page's address, so every link carries its full URL: any
+  // value without a scheme resolves against the page.
   const absolute = main.replace(
-    /\s(href|src)="([/#?][^"]*)"/g,
+    /\s(href|src)="(?![a-z][a-z\d+.-]*:)([^"]*)"/gi,
     (_match, name: string, link: string) => {
       return ` ${name}="${new URL(decode(link), pageUrl)}"`;
     },

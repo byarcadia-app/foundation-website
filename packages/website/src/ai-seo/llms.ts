@@ -56,7 +56,7 @@ export const buildLlmsTxt = ({
     "",
     llms.detail,
     "",
-    `Every page of this site is also Markdown: request it with \`Accept: text/markdown\`, or add \`index.md\` to its URL. [llms-full.txt](${new URL("llms-full.txt", url).href}) holds the full text of the English pages.`,
+    `Every page of this site is also Markdown: request it with \`Accept: text/markdown\`, or add \`index.md\` to its URL. [llms-full.txt](${new URL("llms-full.txt", url).href}) holds the full text of the English pages listed here.`,
     "",
     `## When to use ${appName}`,
     "",

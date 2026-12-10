@@ -99,7 +99,7 @@ export const onRequest = async ({ request, env, next }: PagesContext): Promise<R
     return next();
   }
 
-  // A twin fetched by its own URL: the HTML page stays the one to index.
+  // A twin fetched by its own URL: the HTML page stays the one to index, and a 404 twin is none.
   if (url.pathname.endsWith(".md")) {
     const twin = await next();
     const page = url.pathname.endsWith("/index.md")
@@ -109,6 +109,7 @@ export const onRequest = async ({ request, env, next }: PagesContext): Promise<R
       ? withHeaders(twin, {
           "Content-Type": markdownType,
           ...(page && { Link: `<${new URL(page, url).href}>; rel="canonical"` }),
+          ...(url.pathname.endsWith("/404.md") && { "X-Robots-Tag": "noindex" }),
         })
       : twin;
   }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatTwin, toTwin } from "../../src/ai-seo/markdown-twin.ts";
+import { formatTwin, isRedirectPage, toTwin } from "../../src/ai-seo/markdown-twin.ts";
 
 const pageUrl = new URL("https://test.example/guides/x/");
 
@@ -70,6 +70,39 @@ describe("toTwin", () => {
     expect(() => toTwin("<html><body><p>No main</p></body></html>", pageUrl)).toThrow(
       /has no <main>/,
     );
+  });
+
+  it("resolves a relative link against the page and keeps a link with a scheme", () => {
+    const { body } = toTwin(
+      page(
+        '<p><a href="../privacy/">Privacy</a> <a href="./y/">Y</a> <a href="mailto:a@test.example">Mail</a></p>',
+      ),
+      pageUrl,
+    );
+
+    expect(body).toBe(
+      "[Privacy](https://test.example/guides/privacy/) [Y](https://test.example/guides/x/y/) [Mail](mailto:a@test.example)",
+    );
+  });
+
+  it("puts the separator under the first row of a table without a <thead>", () => {
+    const { body } = toTwin(
+      page("<table><tr><th>Plan</th><th>Price</th></tr><tr><td>Free</td><td>0</td></tr></table>"),
+      pageUrl,
+    );
+
+    expect(body).toBe("| Plan | Price |\n| --- | --- |\n| Free | 0 |");
+  });
+});
+
+describe("isRedirectPage", () => {
+  it("knows the meta refresh page Astro writes for a redirect, and no page with a <main>", () => {
+    expect(
+      isRedirectPage(
+        '<!doctype html><title>Redirecting to: /new/</title><meta http-equiv="refresh" content="0;url=/new/"><body><a href="/new/">/new/</a></body>',
+      ),
+    ).toBe(true);
+    expect(isRedirectPage(page("<h1>Prompts</h1>"))).toBe(false);
   });
 });
 

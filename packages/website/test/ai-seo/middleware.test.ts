@@ -161,6 +161,14 @@ describe("onRequest", () => {
 
     expect(response.headers.get("Content-Type")).toBe("text/markdown; charset=utf-8");
     expect(response.headers.get("Link")).toBe(`<${site}/privacy/>; rel="canonical"`);
+    expect(response.headers.get("X-Robots-Tag")).toBe(null);
+  });
+
+  it("marks a 404 twin fetched by its URL noindex", async () => {
+    for (const path of ["/404.md", "/pl/404.md"]) {
+      const response = await onRequest({ request: request(path), env, next: rawTwin });
+      expect(response.headers.get("X-Robots-Tag"), path).toBe("noindex");
+    }
   });
 
   it("passes any method but GET and HEAD through", async () => {
