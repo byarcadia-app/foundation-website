@@ -1,0 +1,27 @@
+{
+  "name": "@byarcadia-app/website",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The Astro integration and the agent skills behind the websites of byArcadia's iOS apps.",
+  "keywords": [
+    "astro",
+    "astro-integration",
+    "seo"
+  ],
+  "homepage": "https://github.com/byarcadia-app/foundation-website/tree/main/packages/website#readme",
+  "license": "MIT",
+  "author": "Dominik Woźniak <dominik@byarcadia.app> (github.com/dominikwozniak)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/byarcadia-app/foundation-website.git",
+    "directory": "packages/website"
+  },
+  "files": [
+    "CHANGELOG.md"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./package.json": "./package.json"
+  }
+}

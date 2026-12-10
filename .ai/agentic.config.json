@@ -14,5 +14,46 @@
   },
   "pr": {
     "merge": "auto"
+  },
+  "gate": {
+    "steps": [
+      {
+        "command": "pnpm exec oxlint --type-aware --disable-nested-config",
+        "hint": "`pnpm lint:fix` fixes what it can; the rest is the rule it names."
+      },
+      {
+        "command": "pnpm exec oxfmt --check --disable-nested-config .",
+        "hint": "`pnpm format:fix` writes the format."
+      },
+      {
+        "command": "pnpm references:setup --check",
+        "hint": "`pnpm references:setup` writes the router table from `.ai/references.json`."
+      },
+      {
+        "command": "pnpm typecheck",
+        "hint": "`astro check` names the file and the line of each diagnostic."
+      },
+      {
+        "command": "pnpm test",
+        "hint": "The fixture site builds once and its suite reads that output; the failure names the case and the value it expected."
+      },
+      {
+        "command": "pnpm build",
+        "hint": "Each Package and the fixture site build; the failure names the one that broke."
+      }
+    ],
+    "checks": {
+      "agents-map": true,
+      "markdown-refs": true,
+      "markdown-budget": {
+        "budgets": [
+          { "glob": "docs/agents/*.md", "maxBytes": 6144 },
+          { "glob": "GLOSSARY.md", "maxBytes": 8192 }
+        ]
+      },
+      "pinned-actions": true,
+      "temporal-language": true,
+      "decision-records": true
+    }
   }
 }

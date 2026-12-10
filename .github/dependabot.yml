@@ -1,0 +1,45 @@
+version: 2
+updates:
+  # The cooldown matches the `minimumReleaseAge` that `pnpm-workspace.yaml` sets: Dependabot's
+  # `pnpm install` refuses a version younger than 7 days.
+  - package-ecosystem: npm
+    directories:
+      - /
+      - /packages/*
+      - /fixtures/*
+    schedule:
+      interval: weekly
+      time: "08:00"
+      timezone: Europe/Warsaw
+    cooldown:
+      default-days: 7
+    # Every rebase of the group's pull request runs CI again; `@dependabot rebase` asks for one.
+    rebase-strategy: disabled
+    # A squash-merged pull request keeps the commit convention: `chore(deps): bump ...`.
+    commit-message:
+      prefix: "chore(deps)"
+    # The types track the Node major CI runs on (`node-version` in the workflows); a new major moves
+    # them by hand, with the runtime. TypeScript stays on the major `astro check` supports.
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+    groups:
+      dependencies:
+        patterns: ["*"]
+
+  # Bumps the SHA-pinned external actions in .github/workflows/.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      time: "08:00"
+      timezone: Europe/Warsaw
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "ci(deps)"
+    groups:
+      actions:
+        patterns: ["*"]

@@ -26,6 +26,9 @@ Match this table before researching or coding: read every row that matches.
 | why this repository exists apart from Foundation, or any rule or constraint it holds        | `docs/adr/*.md`                                                 |
 | extracting a module, writing a Package skill, or building the Scaffold from the Source Site | `references/AGENTS.md`, then `references/daylight-arc-website/` |
 | a Gate, release, changeset or Package layout convention                                     | `references/foundation/docs/contributing/`                      |
+| run a command, read a Gate failure, what a Step or a Check judges                           | [Commands](#commands)                                           |
+| write a changeset, open a version pull request, publish a Package for the first time        | `.changeset/README.md`                                          |
+| build, run or test a site against a Package                                                 | `fixtures/consumer-site/README.md`                              |
 | how an agent skill files issues, applies triage labels or reads the domain docs             | `docs/agents/*.md`                                              |
 
 ## Agent skills
@@ -41,3 +44,30 @@ The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready
 ### Domain docs
 
 Single-context: `GLOSSARY.md` and `docs/adr/` at the root. See `docs/agents/domain.md`.
+
+## Commands
+
+Node 24.11 or later and pnpm 12 (pinned in `packageManager`). `pnpm install` once, then `pnpm check`.
+
+`pnpm check` is the **Gate**: `dw-sdlc gate`, and CI runs it on every pull request. Its Steps run in
+order and the first failure stops it: lint (`oxlint`, type-aware, with anti-slop's website subset),
+format check (`oxfmt`), `references:setup --check`, `astro check`, the tests, the build. Its Checks then
+judge the tree: `agents-map`, `markdown-refs`, `markdown-budget`, `pinned-actions`,
+`temporal-language`, `decision-records`.
+
+| command                                          | what it does                                                   |
+| ------------------------------------------------ | -------------------------------------------------------------- |
+| `pnpm lint` / `pnpm lint:fix`                    | type-aware lint; the fix writes what it can                    |
+| `pnpm format` / `pnpm format:fix`                | format check; the fix writes the format                        |
+| `pnpm typecheck`                                 | `astro check` in every workspace that has it                   |
+| `pnpm test`                                      | builds the fixture site once and runs its suite on that output |
+| `pnpm build`                                     | builds every Package and the fixture site                      |
+| `pnpm changeset`                                 | records a change a Consumer Site can observe                   |
+| `pnpm references:sync` / `pnpm references:setup` | brings the References to their ref; writes the router table    |
+
+- Dependencies are pinned exactly and must be at least 7 days old, `@byarcadia-app/*` and `dw-sdlc`
+  aside (`pnpm-workspace.yaml`). Never lower the gate or add an exclusion without asking.
+- The release: a changeset on a Package opens the version pull request, and merging it publishes. A
+  Package stays `private` until its first manual publish ([`.changeset/README.md`](.changeset/README.md#the-first-publish)).
+- The fixture Consumer Site in `fixtures/consumer-site/` is the seam every later ticket tests through
+  ([`fixtures/consumer-site/README.md`](fixtures/consumer-site/README.md)).
