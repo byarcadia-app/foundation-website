@@ -85,7 +85,7 @@ export const registerLegalTests = ({ config, site }: SuiteContext): void => {
         const english = absolute(localeUrl(defaultLocale, c.kind));
         const [before = "", after = ""] = (notice?.text ?? "").split("{{link}}");
         // The site's `legalPage` places the notice and may style its link; its words stay the same.
-        const words = (value: string): string => regexEscape(value.trim());
+        const words = (value: string): string => regexEscape(value.replaceAll(/\s+/g, " ").trim());
         const link = `<a [^>]*href="${regexEscape(english)}"[^>]*> ?${words(notice?.link ?? "")} ?</a>`;
         const html = decodeHtml(htmlOf(c)).replaceAll(/\s+/g, " ");
         expect(html).toMatch(new RegExp(`${words(before)} ?${link} ?${words(after)}`));
@@ -140,7 +140,9 @@ export const registerLegalTests = ({ config, site }: SuiteContext): void => {
         const url = absolute(localeUrl(locale, aboutPath));
         const ids = graphIds(config.url, locale);
         const nodes = jsonLd(html).flatMap((graph) => graph["@graph"]);
-        const heading = /<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? "";
+        // The page's own heading, in `<main>`: the layout's header may hold an `<h1>` of its own.
+        const main = /<main\b[^>]*>([\s\S]*)<\/main>/.exec(html)?.[1] ?? "";
+        const heading = /<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(main)?.[1] ?? "";
         const title = decodeHtml(heading.replaceAll(/<[^>]*>/g, ""))
           .replaceAll(/\s+/g, " ")
           .trim();

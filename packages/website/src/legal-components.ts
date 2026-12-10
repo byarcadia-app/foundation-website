@@ -35,7 +35,7 @@ export type LegalPageProps = {
   updated: string;
   /** `updated` as the Locale writes it, such as `December 2, 2026`: the text of that `<time>`. */
   updatedLabel: string;
-  /** The binding notice, on a translation only: the page opens with it. */
+  /** The binding notice, on a translation only: the component shows it before the Markdown. */
   notice?: BindingNotice | undefined;
 };
 
