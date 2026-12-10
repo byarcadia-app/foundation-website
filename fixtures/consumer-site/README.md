@@ -8,7 +8,8 @@ It builds with Astro and Tailwind 4. A Package under test is a workspace depende
 which sets only its Site config: `src/site.config.ts`, for a made-up app in `en`, `de` and `pl`.
 `astro.config.ts` passes it to `@byarcadia-app/website` with `src/layouts/layout.astro`, and never sets
 `site` or `i18n`. The site's own part is its Landing per Locale, its layout, its dictionaries in
-`src/i18n.ts`, and the icons and Open Graph images in `public/`.
+`src/i18n.ts`, the icons and Open Graph images in `public/`, and the Markdown of its Legal pages
+(`src/legal/<locale>/`) and About page (`src/about/`), from which the integration builds their pages.
 
 ## The suite
 

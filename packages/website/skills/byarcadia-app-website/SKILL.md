@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-website
-description: "The @byarcadia-app/website Package in a byArcadia Consumer Site: its Site config, what the Astro integration owns and writes (Locales, the head, the sitemap, robots.txt, the 404s, the Cloudflare Pages files), the components a site imports, and the quality bar registerSiteTests holds. Use when a site sets up or changes site.config.ts or astro.config.ts, adds a Locale, changes a title, description, theme colour or the head, adds a page or a layout, reads a build or registerSiteTests failure, or upgrades the Package."
+description: "The @byarcadia-app/website Package in a byArcadia Consumer Site: its Site config, what the Astro integration owns and writes (Locales, the head, the sitemap, robots.txt, the 404s, the Legal pages and the About page, the Cloudflare Pages files), the App Store CTA and Campaign links, the components a site imports, and the quality bar registerSiteTests holds. Use when a site sets up or changes site.config.ts or astro.config.ts, adds a Locale, changes a title, description, theme colour or the head, adds a page or a layout, writes the Privacy Policy, Terms or About page, places an App Store link, reads a build or registerSiteTests failure, or upgrades the Package."
 ---
 
 # byarcadia-app-website
@@ -26,9 +26,14 @@ config. What is the site's own is its look, its Landing, its copy and its layout
    `Props`, and puts the header, the footer with the contact address, and `<slot />` inside it. The
    integration renders the 404s in it.
 4. The Tailwind entry imports `@byarcadia-app/website/styles.css` after `tailwindcss`.
-5. `public/` holds `favicon.svg`, a 180 × 180 `apple-touch-icon.png`, and a 1200 × 630
+5. `src/legal/<locale>/privacy.md`, `src/legal/<locale>/terms.md` and `src/about/<locale>.md` hold the
+   Legal pages and the About page in every Locale; the integration injects their pages. The layout's
+   footer carries `footer-links.astro`, its header may carry `get-app-link.astro`, and the Landing
+   puts `app-store-cta.astro` in its hero (`placement="hero"`) and at its close. Style the Markdown
+   through `.article-body`.
+6. `public/` holds `favicon.svg`, a 180 × 180 `apple-touch-icon.png`, and a 1200 × 630
    `og/<locale>.png` per Locale.
-6. `tests/site.test.ts` calls `registerSiteTests({ config: siteConfig, siteDir: () => inject("siteDir") })`,
+7. `tests/site.test.ts` calls `registerSiteTests({ config: siteConfig, siteDir: () => inject("siteDir") })`,
    with a global setup that builds the site once and provides `siteDir`.
 
 ## The Site config
@@ -49,7 +54,12 @@ form (`de_DE`). The site's Locales are its app's Locales: read them from the app
 
 `dictionary` holds the strings the Package shows: `site.title.default` (the Landing's title, at most
 60 characters), `site.title.template` (with `%s` for a page's title), `site.description` (at most 160),
-`site.imageAlt`, `languageSwitcher.label`, and `notFound.title`, `notFound.text`, `notFound.back`. The
+`site.imageAlt`, `languageSwitcher.label`, `notFound.title`, `notFound.text`, `notFound.back`,
+`appStore.action` (the badge's alt text, as Apple words it), `appStore.getApp`, and optional
+`appStore.purchase` and `appStore.price` (as the App Store writes it in that Locale); `footer.label`,
+`footer.about`, `footer.privacy`, `footer.terms`, `footer.contact`; and `legal.lastUpdated` plus, in
+every Locale but `en`, `legal.bindingNotice` (`text` with `{{link}}` where the link to the English
+version goes, and `link`). The
 site's own dictionary per Locale is typed `Dictionary & { … }` and passed whole: the Package reads its
 part and ignores the rest.
 
@@ -64,9 +74,19 @@ part and ignores the rest.
 | sitemap            | `sitemap-index.xml`, hreflang between Twins, `x-default`             | nothing                                                             |
 | `robots.txt`       | injected, with content signals and the sitemap line                  | its own `src/pages/robots.txt.ts` wins                              |
 | 404                | injected per Locale, in the site's layout, `noindex`                 | the `notFound` strings                                              |
+| Legal and About    | injected pages: date, binding notice, `.article-body`                | the Markdown per Locale, with `title`, `description`, `updated`     |
+| App Store          | `app-store-cta.astro`, `get-app-link.astro`, Campaign links          | where each sits; a badge pair for a Locale beyond `en`, `de`, `pl`  |
 | `_headers`         | `/_astro/*` cached for a year                                        | `public/_headers`, appended; never a `Cache-Control` on `/_astro/*` |
 | `_redirects`       | `/get` → the App Store as Campaign link `site-get`, 302              | `public/_redirects`, placed first                                   |
 | `_routes.json`     | written from the build: every static file excluded                   | `public/_routes.json` replaces it                                   |
+
+A Legal page's `updated` is an ISO date, the same in every Locale: a build with two dates fails. Every
+App Store link is a Campaign link `site-<page type>-<placement>-<locale>`, with `providerToken`; never
+write an `apps.apple.com` link by hand. The Terms link Apple's standard EULA
+(`https://www.apple.com/legal/internet-services/itunes/dev/stdeula/`) in their text. The contact
+address appears in the Markdown as a `mailto:` link and is the only address the build gives. A badge
+for another Locale is Apple's official one, saved as `src/assets/badges/<locale>-black.svg` and
+`<locale>-white.svg`.
 
 A page gives the head only what is its own: `<Layout title="About" description="…">`. The title goes
 into the template; a Guide passes `article={{ publishedTime, modifiedTime }}` and its title stands
@@ -86,6 +106,11 @@ alone. A page that is no search result passes `noindex`.
 - a missing favicon or touch icon;
 - a page whose contact address is missing from inside `email_off`, or shows outside it;
 - a language switcher that misses a Locale;
+- a Legal page or the About page missing, unindexed or without its Twins in a Locale; a Legal page
+  with a date that differs across Locales, a translation without the binding notice, Terms without
+  the EULA link, a footer without the About, Legal and contact links;
+- an App Store link that is no Campaign link of its page type, placement and Locale, a Landing
+  without the badge CTA in its hero and close, or an address other than the Site config's;
 - a 404 out of place, indexable, or without the link back to its Landing;
 - a sitemap, `robots.txt`, `_headers`, `_redirects` or `_routes.json` that breaks the rules above.
 
@@ -99,6 +124,10 @@ the suite. A check a site needs beyond it goes in the site's own test file, with
 - `Remove <setting> from astro.config`, for `i18n`, `site`, `base`, `trailingSlash` or `build.format`:
   delete the setting.
 - `the layout <path> does not exist`: point `layout` at the file.
+- `<file> does not exist` for `/src/legal/…` or `/src/about/…`: write that Markdown file; `<file>:` then
+  `→ at <field>` is its front matter.
+- `The <kind> page needs one last-updated date in every Locale`: give every Locale the same `updated`.
+- `No <black or white> App Store badge for <locale>`: add the Locale's badge to `src/assets/badges/`.
 - `_routes.json would hold <n> rules`: move the static files that sit beside pages into one folder.
 
 ## Upgrading

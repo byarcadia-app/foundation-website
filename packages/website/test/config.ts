@@ -17,6 +17,27 @@ const dictionary = (lang: "en" | "de") => ({
     text: lang === "en" ? "This page does not exist." : "Diese Seite gibt es nicht.",
     back: lang === "en" ? "Go home" : "Zur Startseite",
   },
+  appStore: {
+    action: lang === "en" ? "Download on the App Store" : "Laden im App Store",
+    getApp: lang === "en" ? "Get the app" : "App laden",
+  },
+  footer: {
+    label: lang === "en" ? "About, legal and contact" : "Über uns, Rechtliches und Kontakt",
+    about: lang === "en" ? "About" : "Über uns",
+    privacy: lang === "en" ? "Privacy Policy" : "Datenschutz",
+    terms: lang === "en" ? "Terms" : "Nutzungsbedingungen",
+    contact: lang === "en" ? "Contact" : "Kontakt",
+  },
+  legal:
+    lang === "en"
+      ? { lastUpdated: "Last updated" }
+      : {
+          lastUpdated: "Zuletzt aktualisiert",
+          bindingNotice: {
+            text: "Dies ist eine Übersetzung. Verbindlich ist die {{link}}.",
+            link: "englische Fassung",
+          },
+        },
 });
 
 export const testConfig = {

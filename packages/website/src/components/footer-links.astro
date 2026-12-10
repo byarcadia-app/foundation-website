@@ -1,0 +1,44 @@
+---
+import { aboutPath } from "../legal.js";
+import { localeUrl } from "../locales.js";
+import { currentLocale, localeEntry, siteConfig } from "../site.js";
+
+export type Props = {
+  /** The classes of the list. */
+  class?: string | undefined;
+  /** The classes of each link. */
+  linkClass?: string | undefined;
+};
+
+// The links a footer carries on every page: About, the Privacy Policy, the Terms and the contact
+// address. Put it inside the site's layout, which sits inside the Package's `email_off` markers, so
+// Cloudflare leaves the address readable.
+const { class: listClass, linkClass } = Astro.props;
+const locale = currentLocale(Astro.currentLocale);
+const { footer } = localeEntry(locale).dictionary;
+---
+
+<nav aria-label={footer.label}>
+  <ul class={listClass}>
+    <li>
+      <a href={localeUrl(locale, aboutPath)} class={linkClass}>
+        {footer.about}
+      </a>
+    </li>
+    <li>
+      <a href={localeUrl(locale, "privacy")} class={linkClass}>
+        {footer.privacy}
+      </a>
+    </li>
+    <li>
+      <a href={localeUrl(locale, "terms")} class={linkClass}>
+        {footer.terms}
+      </a>
+    </li>
+    <li>
+      <a href={`mailto:${siteConfig.contact}`} class={linkClass}>
+        {footer.contact}
+      </a>
+    </li>
+  </ul>
+</nav>

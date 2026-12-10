@@ -5,7 +5,6 @@ import type { Dictionary } from "@byarcadia-app/website";
 
 export type SiteDictionary = Dictionary & {
   landing: { title: string; lead: string };
-  footer: { contact: string };
 };
 
 export const en: SiteDictionary = {
@@ -24,7 +23,20 @@ export const en: SiteDictionary = {
     title: "A site to test against",
     lead: "Every page here exists so the Package's suite has something to read.",
   },
-  footer: { contact: "Contact" },
+  appStore: {
+    action: "Download on the App Store",
+    getApp: "Get the app",
+    purchase: "One purchase, no subscription",
+    price: "$4.99",
+  },
+  footer: {
+    label: "About, legal and contact",
+    about: "About",
+    privacy: "Privacy Policy",
+    terms: "Terms",
+    contact: "Contact",
+  },
+  legal: { lastUpdated: "Last updated" },
 };
 
 export const de: SiteDictionary = {
@@ -43,7 +55,26 @@ export const de: SiteDictionary = {
     title: "Eine Website zum Testen",
     lead: "Jede Seite hier gibt es, damit die Tests des Pakets etwas zu lesen haben.",
   },
-  footer: { contact: "Kontakt" },
+  appStore: {
+    action: "Laden im App Store",
+    getApp: "App laden",
+    purchase: "Einmal kaufen, kein Abo",
+    price: "4,99 €",
+  },
+  footer: {
+    label: "Über uns, Rechtliches und Kontakt",
+    about: "Über uns",
+    privacy: "Datenschutz",
+    terms: "Nutzungsbedingungen",
+    contact: "Kontakt",
+  },
+  legal: {
+    lastUpdated: "Zuletzt aktualisiert",
+    bindingNotice: {
+      text: "Dies ist eine Übersetzung. Verbindlich ist die {{link}}.",
+      link: "englische Fassung",
+    },
+  },
 };
 
 export const pl: SiteDictionary = {
@@ -62,7 +93,23 @@ export const pl: SiteDictionary = {
     title: "Strona do testów",
     lead: "Każda strona istnieje tu po to, by testy pakietu miały co czytać.",
   },
-  footer: { contact: "Kontakt" },
+  appStore: {
+    action: "Pobierz z App Store",
+    getApp: "Pobierz aplikację",
+    purchase: "Jednorazowy zakup, bez subskrypcji",
+    price: "19,99 zł",
+  },
+  footer: {
+    label: "O nas, prawo i kontakt",
+    about: "O nas",
+    privacy: "Polityka prywatności",
+    terms: "Regulamin",
+    contact: "Kontakt",
+  },
+  legal: {
+    lastUpdated: "Ostatnia aktualizacja",
+    bindingNotice: { text: "To tłumaczenie. Wiążąca jest {{link}}.", link: "wersja angielska" },
+  },
 };
 
 const dictionaries: Record<string, SiteDictionary> = { en, de, pl };

@@ -1,12 +1,17 @@
 ---
+import AppStoreCta from "@byarcadia-app/website/components/app-store-cta.astro";
+
 import { dictionaryOf } from "../i18n.ts";
 import Layout from "../layouts/layout.astro";
 
-// The Landing of every Locale: the page file of each Locale renders it.
+// The Landing of every Locale: the page file of each Locale renders it, with the App Store CTA in its
+// hero and at its close.
 const { landing } = dictionaryOf(Astro.currentLocale);
 ---
 
 <Layout>
   <h1 class="text-2xl font-bold">{landing.title}</h1>
   <p>{landing.lead}</p>
+  <AppStoreCta placement="hero" class="my-6 flex flex-col gap-2" lineClass="text-sm" />
+  <AppStoreCta placement="close" class="my-6 flex flex-col gap-2" lineClass="text-sm" />
 </Layout>
