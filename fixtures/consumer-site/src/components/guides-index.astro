@@ -1,0 +1,46 @@
+---
+import { formatGuideDate, toIsoDate } from "@byarcadia-app/website";
+import type { GuidesIndexProps } from "@byarcadia-app/website";
+
+import { dictionaryOf } from "../i18n.ts";
+
+export type Props = GuidesIndexProps;
+
+// The fixture's own content of the Guides index, which `website({ guidesIndex })` names: each Guide
+// with its thumbnail, the whole entry its link's target, then the feed; or the line for a Locale with
+// none yet.
+const { guides, locale, feedUrl } = Astro.props;
+const { guides: text } = dictionaryOf(locale);
+---
+
+<section data-guides-index class="flex flex-col gap-6 py-6">
+  <h1 class="text-3xl font-bold">{text.title}</h1>
+  <p>{text.lead}</p>
+  {guides.length > 0 ? (
+    <Fragment>
+      <ul class="flex flex-col gap-6">
+        {guides.map(({ slug, url, title, description, datePublished }) => (
+          <li class="relative flex gap-4">
+            <span data-thumbnail={slug} aria-hidden="true" class="size-12 shrink-0 bg-current" />
+            <div>
+              <h2 class="text-xl font-semibold">
+                <a href={url} class="underline after:absolute after:inset-0">
+                  {title}
+                </a>
+              </h2>
+              <p>{description}</p>
+              <time datetime={toIsoDate(datePublished)} class="text-sm">
+                {formatGuideDate(datePublished, locale)}
+              </time>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <a href={feedUrl} class="text-sm underline">
+        {text.feed}
+      </a>
+    </Fragment>
+  ) : (
+    <p>{text.empty}</p>
+  )}
+</section>

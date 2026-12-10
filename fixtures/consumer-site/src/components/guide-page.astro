@@ -1,0 +1,56 @@
+---
+import { formatGuideDate, localeUrl, toIsoDate } from "@byarcadia-app/website";
+import type { GuidePageProps } from "@byarcadia-app/website";
+import AppStoreCta from "@byarcadia-app/website/components/app-store-cta.astro";
+
+import { dictionaryOf } from "../i18n.ts";
+import { siteConfig } from "../site.config.ts";
+
+export type Props = GuidePageProps;
+
+// The fixture's own article of a Guide page, which `website({ guidePage })` names: a byline to the About
+// page, the text inside the site's wrapper, the related Guides and the App Store CTA at the close.
+const { guide, related, locale } = Astro.props;
+const { guides: text } = dictionaryOf(locale);
+---
+
+<article data-guide-page={guide.slug} class="flex flex-col gap-8 py-6">
+  <header class="flex flex-col gap-3">
+    <a href={localeUrl(locale, "/guides")} class="text-sm underline">
+      {text.all}
+    </a>
+    <h1 class="text-3xl font-bold">{guide.title}</h1>
+    <p class="text-sm">
+      <a href={localeUrl(locale, "/about")} rel="author" class="underline">
+        {siteConfig.maker.author.name}
+      </a>
+      {" · "}
+      <time datetime={toIsoDate(guide.dateModified)}>
+        {formatGuideDate(guide.dateModified, locale)}
+      </time>
+    </p>
+  </header>
+  <div class="guide-text max-w-prose">
+    <slot />
+  </div>
+  {related.length > 0 && (
+    <nav aria-labelledby="related-guides">
+      <h2 id="related-guides" class="text-xl font-semibold">
+        {text.related}
+      </h2>
+      <ul>
+        {related.map(({ url, title }) => (
+          <li>
+            <a href={url} class="underline">
+              {title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
+  <aside class="flex flex-col gap-3">
+    <p class="font-semibold">{text.cta}</p>
+    <AppStoreCta placement="close" class="flex flex-col gap-2" lineClass="text-sm" />
+  </aside>
+</article>

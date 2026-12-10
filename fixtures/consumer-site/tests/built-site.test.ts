@@ -49,3 +49,39 @@ describe("the fixture's Guides", () => {
     );
   });
 });
+
+// The fixture names its own `guidePage` and `guidesIndex`; the Package keeps the head around them.
+describe("the fixture's Guide page and Guides index components", () => {
+  it("renders each Guide page's article with the site's component, the Guide's text inside it", () => {
+    const html = read("de/guides/first-light/index.html");
+    expect(html).toContain(`data-guide-page="first-light"`);
+    expect(html).toMatch(/<a href="\/de\/about\/" rel="author"[^>]*>\s*Fixture Maker\s*<\/a>/);
+    expect(html).toMatch(/<div class="guide-text max-w-prose">\s*<p>/);
+    expect(read("guides/first-light/index.html")).toContain(
+      `<time datetime="2026-11-20">November 20, 2026</time>`,
+    );
+  });
+
+  it("keeps the Package's head on a Guide page: the Article JSON-LD and the feed link", () => {
+    const html = read("guides/first-light/index.html");
+    expect(html).toContain(`"@type":"Article"`);
+    expect(html).toContain(`<link rel="alternate" type="application/rss+xml"`);
+  });
+
+  it("renders each Locale's index with the site's component, a thumbnail per Guide", () => {
+    const html = read("guides/index.html");
+    expect(html).toContain("data-guides-index");
+    expect([...html.matchAll(/data-thumbnail="([^"]+)"/g)].map(([, slug]) => slug)).toEqual([
+      "short-days",
+      "first-light",
+    ]);
+    expect(html).toContain(`href="/guides/rss.xml"`);
+  });
+
+  it("renders the index of a Locale with no Guide with the site's component, still noindex", () => {
+    const html = read("pl/guides/index.html");
+    expect(html).toContain("data-guides-index");
+    expect(html).not.toContain("data-thumbnail");
+    expect(html).toContain(`<meta name="robots" content="noindex"`);
+  });
+});

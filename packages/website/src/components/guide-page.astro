@@ -1,0 +1,58 @@
+---
+import type { GuidePageProps } from "../guides/components.js";
+import { formatGuideDate, toIsoDate } from "../guides/dates.js";
+import { guidesPath } from "../guides/paths.js";
+import { localeUrl } from "../locales.js";
+import { localeEntry } from "../site.js";
+import AppStoreCta from "./app-store-cta.astro";
+
+export type Props = GuidePageProps;
+
+// The article of a Guide page when the site gives no `guidePage` of its own: the link to the index, the
+// title, the two dates, the text, the related Guides and the App Store CTA.
+const { guide, related, locale } = Astro.props;
+const { guides: text } = localeEntry(locale).dictionary;
+---
+
+<article class="flex flex-col gap-10 py-8">
+  <header class="flex flex-col items-start gap-4">
+    <a href={localeUrl(locale, guidesPath)} class="text-sm underline underline-offset-4">
+      {text.all}
+    </a>
+    <h1 class="text-4xl leading-tight font-bold">{guide.title}</h1>
+    <p class="text-sm">
+      {text.published}{" "}
+      <time datetime={toIsoDate(guide.datePublished)}>
+        {formatGuideDate(guide.datePublished, locale)}
+      </time>
+      {" · "}
+      {text.updated}{" "}
+      <time datetime={toIsoDate(guide.dateModified)}>
+        {formatGuideDate(guide.dateModified, locale)}
+      </time>
+    </p>
+  </header>
+  <div class="flex max-w-prose flex-col gap-4 text-lg leading-relaxed">
+    <slot />
+  </div>
+  {related.length > 0 && (
+    <nav aria-labelledby="related-guides" class="flex flex-col gap-3 border-t pt-8">
+      <h2 id="related-guides" class="text-xl font-semibold">
+        {text.related}
+      </h2>
+      <ul class="flex flex-col gap-2">
+        {related.map((other) => (
+          <li>
+            <a href={other.url} class="underline underline-offset-4">
+              {other.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
+  <aside class="flex flex-col items-start gap-4 border-t pt-8">
+    <p class="text-xl font-semibold">{text.cta}</p>
+    <AppStoreCta placement="close" class="flex flex-col items-start gap-2" lineClass="text-sm" />
+  </aside>
+</article>

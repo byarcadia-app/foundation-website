@@ -46,7 +46,7 @@ export default defineConfig({
 ```
 
 The site never sets `site`, `base`, `i18n` or `trailingSlash`: the integration derives them from the
-Site config. `layout` is required: the injected pages render in it. `public/` holds `favicon.svg`, a 180 × 180 `apple-touch-icon.png` and a 1200 × 630
+Site config. `layout` is required: the injected pages render in it. `guidePage` and `guidesIndex` are optional ([a site's own Guide page and Guides index](#a-sites-own-guide-page-and-guides-index)). `public/` holds `favicon.svg`, a 180 × 180 `apple-touch-icon.png` and a 1200 × 630
 `og/<locale>.png` for every Locale. `functions/_middleware.ts` re-exports the Pages Function
 ([AI-SEO](#ai-seo)). `src/env.d.ts` holds `/// <reference types="astro/client" />`, so a lint that runs
 before `astro sync` writes `.astro/` still finds Astro's module types, such as `astro:content`. The Tailwind entry imports the Package's stylesheet, so Tailwind
@@ -186,10 +186,34 @@ No other field is accepted. From the files the integration injects, in every Loc
 - **the sitemap `lastmod`** of each Guide: its `dateModified`, read from the built page.
 
 A link in a Guide's text to `/guides/<slug>/` or `/<locale>/guides/<slug>/`, and each `related` slug,
-must name a Guide that exists; the build fails on one that does not. The Guide page renders the text
-inside the site's `guide` component when `website({ guide: "./src/components/guide-body.astro" })`
-names one: it takes the Guide's `slug` and `locale`, renders the text in its default slot, and adds
-what the site's Guides share, such as a figure.
+must name a Guide that exists; the build fails on one that does not.
+
+### A site's own Guide page and Guides index
+
+A site with its own Guide look renders the visible part of both pages with its own components. The
+Package keeps the routes, the layout, the head (the Article JSON-LD, the feed link, `noindex` for a
+Locale with no Guide), the Markdown twins, the feeds and the built-site checks.
+
+```ts
+website({
+  config: siteConfig,
+  layout: "./src/layouts/layout.astro",
+  guidePage: "./src/components/guide-page.astro",
+  guidesIndex: "./src/components/guides-index.astro",
+});
+```
+
+| option        | the component renders                                          | its props, exported as                                              |
+| ------------- | -------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `guidePage`   | the Guide page's article; the Guide's text in its default slot | `GuidePageProps`: `guide`, `related` (in the same Locale), `locale` |
+| `guidesIndex` | the Guides index's content, from its `<h1>` to its list        | `GuidesIndexProps`: `guides` (newest first), `locale`, `feedUrl`    |
+
+A component declares `export type Props = GuidePageProps`, so `astro check` holds it to them. It
+formats a date as the Package does with `formatGuideDate(date, locale)` and writes `datetime` with
+`toIsoDate(date)`, both from `@byarcadia-app/website`. The checks still read its output: the Guide
+page's `<h1>` is the Guide's title, it closes with `app-store-cta.astro` at `placement="close"`, and
+the index links every Guide of its Locale. Without either option the page renders the Package's own
+`guide-page.astro` or `guides-index.astro`.
 
 ## Components
 
@@ -328,7 +352,7 @@ Each one fails the build with its message; the site fixes its own config.
 | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | `The Site config is invalid:` and `→ at <field>` per problem                                      | fix each field it names                                |
 | `Remove <setting> from astro.config`, for `i18n`, `site`, `base`, `trailingSlash`, `build.format` | delete the setting: the integration owns it            |
-| `the layout <path> does not exist`, `the guide component <path> does not exist`                   | point the option at the site's file                    |
+| `the layout <path> does not exist`, or the `guidePage component` or `guidesIndex component`       | point the option at the site's file                    |
 | `<file> does not exist`, for `/src/legal/…` or `/src/about/…`                                     | write that Markdown file                               |
 | `<file>:` and `→ at <field>`, for a Markdown file's front matter                                  | fix each field it names                                |
 | `The <kind> page needs one last-updated date in every Locale`                                     | give every Locale the same `updated`                   |

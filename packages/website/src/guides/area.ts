@@ -51,8 +51,14 @@ export const guidesArea = ({
   const routes = locales.flatMap((locale) => {
     const prefix = locale === defaultLocale ? "" : `/${locale}`;
     return [
-      { pattern: `${prefix}/guides`, entrypoint: packageFile("../components/guides-index.astro") },
-      { pattern: `${prefix}/guides/[slug]`, entrypoint: packageFile("../components/guide.astro") },
+      {
+        pattern: `${prefix}/guides`,
+        entrypoint: packageFile("../components/guides-index-route.astro"),
+      },
+      {
+        pattern: `${prefix}/guides/[slug]`,
+        entrypoint: packageFile("../components/guide-route.astro"),
+      },
       { pattern: `${prefix}/guides/rss.xml`, entrypoint: packageFile("./rss.xml.js") },
     ];
   });

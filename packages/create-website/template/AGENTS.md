@@ -30,20 +30,21 @@ supply-chain rules.
 
 Match this table before researching or coding: read every row that matches.
 
-| task                                                                                         | read                                                                              |
-| -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| what comes next for this site, from the brief to its first Guides                            | the `byarcadia-app-website-new` skill                                             |
-| the Site config, a Package component, a build or `registerSiteTests` failure, an upgrade     | the `byarcadia-app-website` skill, `src/site.config.ts`                           |
-| any design or copy work: a page, a section, the look, a claim; before the `impeccable` skill | `PRODUCT.md`, `DESIGN.md`, the `byarcadia-app-website-design` skill               |
-| colour and type tokens, the favicon, touch icon and Open Graph images                        | `src/styles/global.css`, `public/`                                                |
-| a Landing section, or a string in every Locale                                               | `src/components/landing/`, `src/i18n/`, its shape in `src/i18n/dictionary.ts`     |
-| the Privacy Policy, the Terms or the About page                                              | `src/legal/`, `src/about/`, the `byarcadia-app-website-sync` skill                |
-| a Guide: plan, write, review, publish                                                        | `src/content/guides/<locale>/<slug>.md`, the `byarcadia-app-website-guides` skill |
-| a title, a description, Search Console or Bing                                               | the `byarcadia-app-website-seo` skill                                             |
-| testing what the site serves                                                                 | `tests/site.test.ts`, `tests/global-setup.ts`                                     |
-| deploying, the Pages project, the secrets, the DNS record                                    | `README.md`, `.github/workflows/deploy.yaml`                                      |
-| the app's features, copy, translations, Locales, tokens or design boards                     | `references/AGENTS.md`, then the app's clone                                      |
-| a decision the site made, or one to record                                                   | `docs/adr/README.md`                                                              |
+| task                                                                                         | read                                                                                          |
+| -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| what comes next for this site, from the brief to its first Guides                            | the `byarcadia-app-website-new` skill                                                         |
+| the Site config, a Package component, a build or `registerSiteTests` failure, an upgrade     | the `byarcadia-app-website` skill, `src/site.config.ts`                                       |
+| any design or copy work: a page, a section, the look, a claim; before the `impeccable` skill | `PRODUCT.md`, `DESIGN.md`, the `byarcadia-app-website-design` skill                           |
+| colour and type tokens, the favicon, touch icon and Open Graph images                        | `src/styles/global.css`, `public/`                                                            |
+| a Landing section, or a string in every Locale                                               | `src/components/landing/`, `src/i18n/`, its shape in `src/i18n/dictionary.ts`                 |
+| the Privacy Policy, the Terms or the About page                                              | `src/legal/`, `src/about/`, the `byarcadia-app-website-sync` skill                            |
+| a Guide: plan, write, review, publish                                                        | `src/content/guides/<locale>/<slug>.md`, the `byarcadia-app-website-guides` skill             |
+| the look of the Guide page or the Guides index                                               | `website({ guidePage, guidesIndex })` in `astro.config.ts`, the `byarcadia-app-website` skill |
+| a title, a description, Search Console or Bing                                               | the `byarcadia-app-website-seo` skill                                                         |
+| testing what the site serves                                                                 | `tests/site.test.ts`, `tests/global-setup.ts`                                                 |
+| deploying, the Pages project, the secrets, the DNS record                                    | `README.md`, `.github/workflows/deploy.yaml`                                                  |
+| the app's features, copy, translations, Locales, tokens or design boards                     | `references/AGENTS.md`, then the app's clone                                                  |
+| a decision the site made, or one to record                                                   | `docs/adr/README.md`                                                                          |
 
 ## Agent skills
 
