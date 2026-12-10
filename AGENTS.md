@@ -20,16 +20,16 @@ in that site.
 
 Match this table before researching or coding: read every row that matches.
 
-| task                                                                                        | read                                                            |
-| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| what a Consumer Site, Source Site, Site config, Scaffold, Guide, Locale or Twin means       | `GLOSSARY.md`                                                   |
-| why this repository exists apart from Foundation, or any rule or constraint it holds        | `docs/adr/*.md`                                                 |
-| extracting a module, writing a Package skill, or building the Scaffold from the Source Site | `references/AGENTS.md`, then `references/daylight-arc-website/` |
-| a Gate, release, changeset or Package layout convention                                     | `references/foundation/docs/contributing/`                      |
-| run a command, read a Gate failure, what a Step or a Check judges                           | [Commands](#commands)                                           |
-| write a changeset, open a version pull request, publish a Package for the first time        | `.changeset/README.md`                                          |
-| build, run or test a site against a Package                                                 | `fixtures/consumer-site/README.md`                              |
-| how an agent skill files issues, applies triage labels or reads the domain docs             | `docs/agents/*.md`                                              |
+| task                                                                                        | read                                                              |
+| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| what a Consumer Site, Source Site, Site config, Scaffold, Guide, Locale or Twin means       | `GLOSSARY.md`                                                     |
+| why this repository exists apart from Foundation, or any rule or constraint it holds        | `docs/adr/*.md`                                                   |
+| extracting a module, writing a Package skill, or building the Scaffold from the Source Site | `references/AGENTS.md`, then the `daylight-arc-website` Reference |
+| a Gate, release, changeset or Package layout convention                                     | `references/AGENTS.md`, then the `foundation` Reference's docs    |
+| run a command, read a Gate failure, what a Step or a Check judges                           | [Commands](#commands)                                             |
+| write a changeset, open a version pull request, publish a Package for the first time        | `.changeset/README.md`                                            |
+| build, run or test a site against a Package                                                 | `fixtures/consumer-site/README.md`                                |
+| how an agent skill files issues, applies triage labels or reads the domain docs             | `docs/agents/*.md`                                                |
 
 ## Agent skills
 
