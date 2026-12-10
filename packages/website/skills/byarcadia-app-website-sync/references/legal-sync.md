@@ -1,0 +1,79 @@
+# The Legal sync
+
+App Review checks the Privacy Policy under guideline 5.1.1, so it must say what the app does and no
+more. The Source Site's policy and terms went out with a claims table: every claim and the app file
+that backs it (`byarcadia-app/daylight-arc-website#11`). A Legal sync rebuilds that table against the
+app as it is, and edits the pages until each row holds.
+
+The English version is binding. A German or Polish page opens with an italic notice that says so,
+and the Terms and Privacy Policy exist in every Locale of the site.
+
+## When to run it
+
+Run it when a change in the app touches one of:
+
+- data the app collects, sends or keeps, and the services that receive it (analytics, crash
+  reports, any SDK in `package.json`);
+- a permission (`app.config.ts`, `infoPlist`) and how the app asks for it;
+- a setting that turns data on or off;
+- the purchase model, a subscription, an in-app purchase or an ad;
+- the contact address, the maker or the app's name.
+
+A change in one of those is a Legal change, whatever the change's size. When none applies, write
+"no Legal change" and the search that showed it into the pull request.
+
+## Steps
+
+1. **Read the policy and the terms in English.** Split each into statements of what the app does
+   or does not do: one row per statement. A sentence with two statements is two rows.
+2. **Back each row with the app.** For each statement, find the file of the app's repository, at the sha
+   the pull request names, that makes it true: a spec file
+   (`docs/product/spec/`), a docs file (`docs/agents/`), the config (`app.config.ts`), the code
+   (`src/modules/…`) or the Locale's copy (`translation.json`). Name the section or the line, not
+   only the file. Done when every row names its file.
+3. **Mark each row.** `holds`, `changed` (the app now does otherwise), `unbacked` (no file shows
+   it) or `new` (the app does something the page does not say yet).
+4. **Write the changes in English.** A `changed` or `unbacked` row is edited or removed. A `new`
+   row is added where the page groups such things. Never write a claim from the app's issue tracker or
+   from memory. Done when each row is `holds` again.
+5. **Write the other Locales natively,** with the binding notice kept, and the same rows and
+   numbers as English.
+6. **Set the date.** The `updated` front matter is the day the change merges, the same in every
+   Locale. The page shows it as "Last updated" in each Locale's format.
+7. **Stop** for the developer. The developer reads the Legal change before it merges, and reads the
+   claims table. Some statements rest on what only a console shows, such as how long an analytics
+   or crash-report service keeps data (read from its dashboard, #12), the answers in App Store
+   Connect's App Privacy section, and any legal advice. The skill asks for each by name and writes
+   "not read" into the table until the developer pastes it.
+
+## The claims table
+
+The table goes into the pull request body:
+
+```markdown
+App at `<sha>`.
+
+| Claim in the policy                          | Backed by                                                | Locales  | State |
+| -------------------------------------------- | -------------------------------------------------------- | -------- | ----- |
+| Usage counts go to PostHog, hosted in the EU | `src/modules/analytics/analytics.ts` (`POSTHOG_EU_HOST`) | en de pl | holds |
+```
+
+Paths are under `references/<app>/`. A claim whose file does not show it stays out of the table
+and out of the page. The Source Site's rule: if the pinned app docs do not show a detail ("one
+opt-out event"), the policy does not say it.
+
+## What the pages carry
+
+- The Privacy Policy: what stays on the phone, each permission and how the app asks, what leaves
+  the phone and to which service, what the app does not do, third-party services with their
+  policies, the person's questions, changes to the policy. The Source Site added the GDPR Art. 13
+  items (controller, legal basis, retention, rights, supervisory authority) in its #12.
+- The Terms: the purchase through Apple and Apple's standard EULA, sun times (or the app's main output) as estimates, licence, privacy, termination, liability, disclaimer, governing law, changes and the contact.
+- Both: the maker's name as the App Store sells the app, the one contact address that the app's
+  settings also give (`SUPPORT_EMAIL` in the Source Site's app), and the footer links on every page.
+
+## Done
+
+Every row `holds` or is waiting on a developer read marked "not read", both pages exist in every
+Locale, the date is the same in each, `pnpm check` is green, and the claims table is in the pull
+request.

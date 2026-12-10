@@ -8,11 +8,11 @@ approves it before any ticket exists.
 
 Read three sources for every candidate question. Write the date of each read into the plan.
 
-| source             | what it gives                                | how to read it                                                                                                                                                                               |
-| ------------------ | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| search suggestions | the questions people type, per Locale        | Type the seed into Google and read the autocomplete in each Locale's country. Use a browser tool, or ask the developer to paste the list. Keep the exact wording, as people type it.        |
-| Google Trends      | the order of the questions and their season  | Compare the candidate questions in one chart, five years, one country per Locale. Trends shows proportions, not volumes: the plan says so. Note each question's yearly peak and its month. |
-| the app's keyword research | what the app's own audience searches in the stores | Read the app's keyword research (Daylight Arc keeps it in `store/research/` and `store/listing/tracked-keywords.json`). A phrase at the floor of its scale has no measurable search.         |
+| source                     | what it gives                                      | how to read it                                                                                                                                                                             |
+| -------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| search suggestions         | the questions people type, per Locale              | Type the seed into Google and read the autocomplete in each Locale's country. Use a browser tool, or ask the developer to paste the list. Keep the exact wording, as people type it.       |
+| Google Trends              | the order of the questions and their season        | Compare the candidate questions in one chart, five years, one country per Locale. Trends shows proportions, not volumes: the plan says so. Note each question's yearly peak and its month. |
+| the app's keyword research | what the app's own audience searches in the stores | Read the app's keyword research (Daylight Arc keeps it in `store/research/` and `store/listing/tracked-keywords.json`). A phrase at the floor of its scale has no measurable search.       |
 
 A source that cannot be read in this session is a question for the developer. The plan never
 holds a number the session did not read or receive.
