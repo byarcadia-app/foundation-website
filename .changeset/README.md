@@ -23,8 +23,8 @@ publishing.
 
 ## The first publish
 
-`@byarcadia-app/website` is `private` until the extraction that gives it code lands, so a push to
-`main` publishes nothing. The first publish needs the developer:
+`@byarcadia-app/website` is `private` until its first publish, so a push to `main` publishes nothing.
+The first publish needs the developer:
 
 1. On npmjs.com, create a granular access token with read and write on the `@byarcadia-app` scope and
    "Bypass two-factor authentication" checked. Save it with

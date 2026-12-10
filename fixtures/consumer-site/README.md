@@ -4,8 +4,8 @@ A **Consumer Site** that lives in this repository, never published. The Packages
 against it, so a change to a Package is judged on the output a visitor, a search engine and an agent
 would see.
 
-It builds with Astro and Tailwind 4. As each Package arrives, this site installs it as a workspace
-dependency and sets only its Site config.
+It builds with Astro and Tailwind 4. A Package under test is a workspace dependency of this site,
+which sets only its Site config.
 
 ## The suite
 

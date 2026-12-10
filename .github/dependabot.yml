@@ -13,6 +13,10 @@ updates:
       timezone: Europe/Warsaw
     cooldown:
       default-days: 7
+      # The first-party tooling `minimumReleaseAgeExclude` lets through on release day.
+      exclude:
+        - "@byarcadia-app/*"
+        - dw-sdlc
     # Every rebase of the group's pull request runs CI again; `@dependabot rebase` asks for one.
     rebase-strategy: disabled
     # A squash-merged pull request keeps the commit convention: `chore(deps): bump ...`.

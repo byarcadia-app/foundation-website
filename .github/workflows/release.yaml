@@ -27,6 +27,8 @@ env:
 jobs:
   select-mode:
     name: Select mode
+    # `workflow_dispatch` offers every branch; only `main` has been reviewed and merged.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
