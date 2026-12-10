@@ -6,9 +6,10 @@ import { describe, expect, it } from "vitest";
 import { ardPaths, skillPath, skillsIndexPath } from "../ai-seo/agent-discovery.ts";
 import { indexNowBodyOfBuild, indexNowKeyFile } from "../ai-seo/indexnow.ts";
 import { notFoundTwinFile } from "../ai-seo/integration.ts";
-import { aboutPath, llmsCampaign } from "../ai-seo/llms.ts";
+import { llmsCampaign } from "../ai-seo/llms.ts";
 import { onRequest } from "../ai-seo/middleware.ts";
 import { appStoreUrl, withCampaign } from "../campaigns.ts";
+import { aboutPath } from "../legal.ts";
 import { defaultLocale, localeUrl, splitPathname } from "../locales.ts";
 import type { Locale } from "../locales.ts";
 import type { SiteConfig } from "../site-config.ts";
@@ -93,10 +94,10 @@ export const registerAiSeoTests = ({
       expect(text).toContain(`- [App Store](${store})`);
     });
 
-    it("links the About page when the site has one", () => {
-      const about = absolute(localeUrl(defaultLocale, aboutPath));
-      const hasAbout = exists(`${localeUrl(defaultLocale, aboutPath).slice(1)}index.html`);
-      expect(read("llms.txt").includes(`- [About](${about})`)).toBe(hasAbout);
+    it("links the About page", () => {
+      expect(read("llms.txt")).toContain(
+        `- [About](${absolute(localeUrl(defaultLocale, aboutPath))}`,
+      );
     });
   });
 

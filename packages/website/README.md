@@ -205,8 +205,8 @@ What an assistant, an agent and a search engine read beyond the pages, all from 
 - **`llms.txt`** follows [llmstxt.org](https://llmstxt.org): the app's name, the default Locale's
   `site.description` as the summary, `llms.detail`, then `When to use <app>` from `llms.fits`,
   `When <app> does not fit` from `llms.doesNotFit`, and the links: the Landing of every Locale, the
-  App Store as the Campaign link `llms-txt`, and the About page at `/about/` when the site has one,
-  followed by `llms.about`.
+  App Store as the Campaign link `llms-txt`, and the About page at `/about/`, followed by
+  `llms.about`.
 - **Markdown twins.** The build writes `index.md` beside every `index.html`, and `404.md` beside every
   404, from the page's `<main>`, its title, description and canonical. Every indexable page links its
   twin as `<link rel="alternate" type="text/markdown">`. `llms-full.txt` holds the twin of each
@@ -229,7 +229,7 @@ What an assistant, an agent and a search engine read beyond the pages, all from 
 - **JSON-LD.** The Landing puts `landing-structured-data.astro` in its layout's head slot:
   `<LandingStructuredData slot="head" faq={faq} />`. Its graph holds the WebSite, the
   MobileApplication with `applicationCategory` and the App Store page as `installUrl`, the author as
-  a Person (pointing at the About page when there is one), the publisher as an Organization with its
+  a Person (pointing at the About page), the publisher as an Organization with its
   logo and `sameAs`, and the FAQPage from the questions the Landing shows. `@id`s are stable, so
   another page's graph points at the same nodes.
 - **IndexNow.** The build serves the key at `/<indexNowKey>.txt`. The deploy runs the Package's bin

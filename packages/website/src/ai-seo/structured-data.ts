@@ -1,4 +1,5 @@
 import { appStoreUrl } from "../campaigns.ts";
+import { aboutPath } from "../legal.ts";
 import { defaultLocale, localeUrl } from "../locales.ts";
 import type { Locale } from "../locales.ts";
 import type { SiteConfig } from "../site-config.ts";
@@ -27,8 +28,6 @@ export type GraphOptions = {
   locale: Locale;
   /** The one-line description of the app in the Locale. */
   description: string;
-  /** The About page in the default Locale, which the author's node points at; none without one. */
-  aboutPath?: string | undefined;
 };
 
 /** The `@id`s of the nodes every page shares. The maker is one person and studio in every Locale. */
@@ -59,14 +58,15 @@ const appNode = (ids: Ids, { config, description }: GraphOptions): JsonLdNode =>
   publisher: { "@id": ids.publisher },
 });
 
-const authorNode = (ids: Ids, { config, aboutPath }: GraphOptions): JsonLdNode => {
+const authorNode = (ids: Ids, { config }: GraphOptions): JsonLdNode => {
   const { name, jobTitle, sameAs } = config.maker.author;
   return {
     "@type": "Person",
     "@id": ids.author,
     name,
     jobTitle,
-    ...(aboutPath !== undefined && { url: new URL(aboutPath, config.url).href }),
+    // Every site has an About page: the default Locale's tells who makes the app.
+    url: new URL(localeUrl(defaultLocale, aboutPath), config.url).href,
     sameAs,
   };
 };

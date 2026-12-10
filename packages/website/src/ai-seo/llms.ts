@@ -1,6 +1,6 @@
+import { aboutPath } from "../legal.ts";
 import { defaultLocale, localeUrl } from "../locales.ts";
 import type { Locale } from "../locales.ts";
-import type { Page } from "../routes.ts";
 import type { SiteConfig } from "../site-config.ts";
 
 // `llms.txt` follows llmstxt.org: an H1, a blockquote summary, detail without headings, then H2 link
@@ -8,15 +8,6 @@ import type { SiteConfig } from "../site-config.ts";
 
 /** The campaign of the App Store link in `llms.txt`: agents that recommend the app link there. */
 export const llmsCampaign = "llms-txt";
-
-/** The About page's path within a Locale. */
-export const aboutPath = "about";
-
-/** The default Locale's About page, when the site has one. */
-export const aboutPage = (pages: readonly Page[]): string | undefined =>
-  pages.some(({ locale, path }) => locale === defaultLocale && path === aboutPath)
-    ? localeUrl(defaultLocale, aboutPath)
-    : undefined;
 
 /** One page `llms.txt` lists under a heading of its own, such as a Guide. */
 export type LlmsEntry = { title: string; description: string; path: string };
@@ -28,8 +19,6 @@ export type LlmsOptions = {
   summary: string;
   /** The App Store link with its Campaign. */
   storeLink: string;
-  /** The About page, when the site has one. */
-  aboutPath?: string | undefined;
   /** The Guides, in the order to list them. With none, no Guides heading is written. */
   guides?: readonly LlmsEntry[] | undefined;
 };
@@ -43,7 +32,6 @@ export const buildLlmsTxt = ({
   locales,
   summary,
   storeLink,
-  aboutPath: about,
   guides = [],
 }: LlmsOptions): string => {
   const link = (text: string, href: string): string => `- [${text}](${new URL(href, url).href})`;
@@ -73,9 +61,7 @@ export const buildLlmsTxt = ({
       link(`Website in ${languageNames.of(locale) ?? locale}`, localeUrl(locale, "")),
     ),
     link("App Store", storeLink),
-    ...(about === undefined
-      ? []
-      : [`${link("About", about)}${llms.about === undefined ? "" : `: ${llms.about}`}`]),
+    `${link("About", localeUrl(defaultLocale, aboutPath))}${llms.about === undefined ? "" : `: ${llms.about}`}`,
     ...(guides.length > 0
       ? [
           "",

@@ -59,9 +59,8 @@ describe("landingGraph", () => {
     });
   });
 
-  it("points the author at the About page only when the site has one", () => {
-    expect(nodeOf(graphOf(), "Person")).not.toHaveProperty("url");
-    expect(nodeOf(graphOf({ aboutPath: "/about/" }), "Person")).toMatchObject({
+  it("points the author at the default Locale's About page in every Locale", () => {
+    expect(nodeOf(graphOf({ locale: "de" }), "Person")).toMatchObject({
       name: "Test Maker",
       url: "https://test.example/about/",
       sameAs: ["https://github.com/test-maker"],

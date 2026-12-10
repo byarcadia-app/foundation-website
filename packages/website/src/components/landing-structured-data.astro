@@ -1,7 +1,4 @@
 ---
-import { pages } from "virtual:@byarcadia-app/website/config";
-
-import { aboutPage } from "../ai-seo/llms.js";
 import { landingGraph } from "../ai-seo/structured-data.js";
 import type { FaqItem } from "../ai-seo/structured-data.js";
 import { currentLocale, localeEntry, siteConfig } from "../site.js";
@@ -19,7 +16,6 @@ const data = landingGraph({
   config: siteConfig,
   locale,
   description: localeEntry(locale).dictionary.site.description,
-  aboutPath: aboutPage(pages),
   faq: Astro.props.faq,
 });
 ---

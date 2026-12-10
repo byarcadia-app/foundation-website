@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { buildLlmsFull, notFoundLinks } from "../../src/ai-seo/llms-full.ts";
-import { aboutPage, buildLlmsTxt } from "../../src/ai-seo/llms.ts";
+import { buildLlmsTxt } from "../../src/ai-seo/llms.ts";
 import type { LlmsOptions } from "../../src/ai-seo/llms.ts";
 import { parseSiteConfig } from "../../src/site-config.ts";
 import { testConfig } from "../config.ts";
@@ -35,9 +35,8 @@ describe("buildLlmsTxt", () => {
     expect(buildLlmsTxt(options)).toContain("- [App Store](https://apps.apple.com/app/id1?ct=x)");
   });
 
-  it("links the About page with the Site config's words only when the site has one", () => {
-    expect(buildLlmsTxt(options)).not.toContain("[About]");
-    expect(buildLlmsTxt({ ...options, aboutPath: "/about/" })).toContain(
+  it("links the default Locale's About page with the Site config's words", () => {
+    expect(buildLlmsTxt(options)).toContain(
       "- [About](https://test.example/about/): who makes the app.",
     );
   });
@@ -51,15 +50,8 @@ describe("buildLlmsTxt", () => {
   });
 });
 
-describe("aboutPage", () => {
-  it("is the default Locale's About page when the site has one", () => {
-    expect(aboutPage([{ locale: "de", path: "about" }])).toBeUndefined();
-    expect(aboutPage([{ locale: "en", path: "about" }])).toBe("/about/");
-  });
-});
-
 describe("buildLlmsFull", () => {
-  const llmsTxt = buildLlmsTxt({ ...options, aboutPath: "/about/" });
+  const llmsTxt = buildLlmsTxt(options);
   const twins = new Map([
     ["/", { title: "Home", url: "https://test.example/", body: "# Home" }],
     ["/de/", { title: "Start", url: "https://test.example/de/", body: "# Start" }],

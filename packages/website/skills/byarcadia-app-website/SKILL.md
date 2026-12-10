@@ -144,7 +144,7 @@ alone. A page that is no search result passes `noindex`.
 - a 404 out of place, indexable, or without the link back to its Landing;
 - a sitemap, `robots.txt`, `_headers`, `_redirects` or `_routes.json` that breaks the rules above;
 - `llms.txt` without the Site config's summary, detail, fits and misfits, a Landing, the App Store
-  Campaign link `llms-txt`, or the About page the site has; `llms-full.txt` without the twins it
+  Campaign link `llms-txt`, or the About page; `llms-full.txt` without the twins it
   links, or indexable;
 - a page of the sitemap without its twin or its `rel=alternate` link to it, or a 404 twin missing
   or indexable; a Pages Function that answers a Markdown client or a browser otherwise;
