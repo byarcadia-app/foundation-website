@@ -28,7 +28,7 @@
     "node_modules",
     "dist",
     ".astro",
-    "references",
+    "/references",
     ".agents",
     ".claude",
     ".ai/references.json",

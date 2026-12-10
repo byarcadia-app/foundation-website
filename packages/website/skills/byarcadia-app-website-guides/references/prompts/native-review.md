@@ -3,18 +3,18 @@
 Fill each placeholder, then send everything under `## Prompt` as the whole prompt of a fresh,
 read-only subagent. Give it nothing else. Run it once for each Twin, with that Twin's Locale.
 
-| placeholder           | value                                                                                                  |
-| --------------------- | ------------------------------------------------------------------------------------------------------ |
-| `{{language}}`        | the Locale's language in English, such as `Polish` or `German`                                         |
-| `{{locale}}`          | the Locale code, such as `pl`                                                                          |
-| `{{twin_path}}`       | the Twin's file, such as `src/content/guides/pl/<slug>.md`                                              |
-| `{{english_path}}`    | the English Guide it pairs with, `src/content/guides/en/<slug>.md`                                      |
-| `{{question}}`        | the search question in `{{language}}`, as people type it                                                |
-| `{{queries}}`         | the autocomplete phrases of that Locale the plan recorded, comma separated                              |
-| `{{app_name}}`        | the app's name                                                                                         |
-| `{{dictionary_path}}` | the app's dictionary file for the Locale, with the app's own words for its screens and terms            |
-| `{{address_form}}`    | the form of address the site uses in the Locale, such as `informal du` or `Pan/Pani`, or `none given`  |
-| `{{changed_lines}}`   | empty for a full review; for a second pass, the changed lines with their line numbers                   |
+| placeholder           | value                                                                                                 |
+| --------------------- | ----------------------------------------------------------------------------------------------------- |
+| `{{language}}`        | the Locale's language in English, such as `Polish` or `German`                                        |
+| `{{locale}}`          | the Locale code, such as `pl`                                                                         |
+| `{{twin_path}}`       | the Twin's file, such as `src/content/guides/pl/<slug>.md`                                            |
+| `{{english_path}}`    | the English Guide it pairs with, `src/content/guides/en/<slug>.md`                                    |
+| `{{question}}`        | the search question in `{{language}}`, as people type it                                              |
+| `{{queries}}`         | the autocomplete phrases of that Locale the plan recorded, comma separated                            |
+| `{{app_name}}`        | the app's name                                                                                        |
+| `{{dictionary_path}}` | the app's dictionary file for the Locale, with the app's own words for its screens and terms          |
+| `{{address_form}}`    | the form of address the site uses in the Locale, such as `informal du` or `Pan/Pani`, or `none given` |
+| `{{changed_lines}}`   | empty for a full review; for a second pass, the changed lines with their line numbers                 |
 
 ## Prompt
 
@@ -89,7 +89,7 @@ holds and the Twin leaves out, or the reverse, is a finding too. Do not fix a nu
   clock time is the clock this Locale uses, with its daylight-saving rule.
 - Primary sources in {{language}} where they exist: a national authority, a law or a directive in
   the Locale's language. Where a source in {{language}} exists for a fact, search for it and report it as a finding marked
-`suggestion`.
+  `suggestion`.
 
 ### Check the app's words
 

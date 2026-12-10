@@ -3,16 +3,16 @@
 Fill each placeholder, then send everything under `## Prompt` as the whole prompt of a fresh,
 read-only subagent. Give it nothing else.
 
-| placeholder           | value                                                                                              |
-| --------------------- | -------------------------------------------------------------------------------------------------- |
-| `{{guide_path}}`      | the Guide's file, such as `src/content/guides/en/<slug>.md`                                        |
-| `{{locale}}`          | the Guide's Locale code, such as `en`                                                              |
-| `{{question}}`        | the search question the Guide answers, as people type it                                           |
-| `{{publication_date}}` | the day the Guide is merged and published, `YYYY-MM-DD`                                           |
-| `{{app_repo}}`        | the path to the app's repository, such as `references/<app>/`                                       |
-| `{{app_name}}`        | the app's name                                                                                     |
-| `{{other_guides_dir}}` | the folder that holds the site's Guides, `src/content/guides/`                                    |
-| `{{changed_lines}}`   | empty for a full check; for a second pass, the changed lines with their line numbers               |
+| placeholder            | value                                                                                |
+| ---------------------- | ------------------------------------------------------------------------------------ |
+| `{{guide_path}}`       | the Guide's file, such as `src/content/guides/en/<slug>.md`                          |
+| `{{locale}}`           | the Guide's Locale code, such as `en`                                                |
+| `{{question}}`         | the search question the Guide answers, as people type it                             |
+| `{{publication_date}}` | the day the Guide is merged and published, `YYYY-MM-DD`                              |
+| `{{app_repo}}`         | the path to the app's repository, such as `references/<app>/`                        |
+| `{{app_name}}`         | the app's name                                                                       |
+| `{{other_guides_dir}}` | the folder that holds the site's Guides, `src/content/guides/`                       |
+| `{{changed_lines}}`    | empty for a full check; for a second pass, the changed lines with their line numbers |
 
 ## Prompt
 

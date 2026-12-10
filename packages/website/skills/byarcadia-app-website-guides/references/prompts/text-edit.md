@@ -3,16 +3,16 @@
 Fill each placeholder, then send everything under `## Prompt` as the whole prompt of a fresh,
 read-only subagent. Give it nothing else.
 
-| placeholder            | value                                                                                    |
-| ---------------------- | ---------------------------------------------------------------------------------------- |
-| `{{guide_path}}`       | the Guide's file, such as `src/content/guides/en/<slug>.md`                              |
-| `{{locale}}`           | the Guide's Locale code                                                                  |
-| `{{question}}`         | the search question the Guide answers, as people type it                                 |
-| `{{variants}}`         | the variants of the question the ticket names, comma separated                           |
-| `{{app_name}}`         | the app's name                                                                           |
-| `{{other_guides_dir}}` | the folder that holds the site's Guides, `src/content/guides/`                           |
-| `{{related}}`          | the slugs the Guide lists as related                                                     |
-| `{{changed_lines}}`    | empty for a full edit; for a second pass, the changed lines with their line numbers      |
+| placeholder            | value                                                                               |
+| ---------------------- | ----------------------------------------------------------------------------------- |
+| `{{guide_path}}`       | the Guide's file, such as `src/content/guides/en/<slug>.md`                         |
+| `{{locale}}`           | the Guide's Locale code                                                             |
+| `{{question}}`         | the search question the Guide answers, as people type it                            |
+| `{{variants}}`         | the variants of the question the ticket names, comma separated                      |
+| `{{app_name}}`         | the app's name                                                                      |
+| `{{other_guides_dir}}` | the folder that holds the site's Guides, `src/content/guides/`                      |
+| `{{related}}`          | the slugs the Guide lists as related                                                |
+| `{{changed_lines}}`    | empty for a full edit; for a second pass, the changed lines with their line numbers |
 
 ## Prompt
 
