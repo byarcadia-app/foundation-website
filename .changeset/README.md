@@ -23,17 +23,18 @@ publishing.
 
 ## The first publish
 
-`@byarcadia-app/website` is `private` until its first publish, so a push to `main` publishes nothing.
-The first publish needs the developer:
+`@byarcadia-app/website` is not `private`. A push to `main` with pending changesets only opens or
+updates the version pull request, and merging that pull request publishes the `0.x` version. The first
+publish needs the developer:
 
 1. On npmjs.com, create a granular access token with read and write on the `@byarcadia-app` scope and
    "Bypass two-factor authentication" checked. Save it with
    `gh secret set NPM_TOKEN --repo byarcadia-app/foundation-website`. The organization's `NPM_TOKEN`
    reaches the repository too, and a repository secret of the same name overrides it. Without either,
    the run ends with a notice and publishes nothing.
-2. Remove `"private": true` from the Package's `package.json`, add a `files` entry for what ships, and
-   merge. The workflow then publishes the version npm does not have. `workflow_dispatch` starts the
-   same run without a push.
+2. Merge the version pull request. The workflow then publishes the version npm does not have.
+   `workflow_dispatch` starts the same run without a push. A Package ships what its `files` entry lists;
+   `pnpm pack --dry-run` in the Package shows it.
 3. Switch to trusted publishing once the Package exists on npm: add a trusted publisher in its npm
    settings (GitHub Actions, organization `byarcadia-app`, repository `foundation-website`, workflow
    `release.yaml`), add `id-token: write` to the `publish` job, remove `NODE_AUTH_TOKEN`, `registry-url`
