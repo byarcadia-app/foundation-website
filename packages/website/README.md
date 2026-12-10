@@ -363,7 +363,9 @@ Graph and its 1200 × 630 images, the theme colours, the Smart App Banner, the S
 icons, the contact address inside `email_off`, the language switcher, the 404s, the sitemap,
 `robots.txt` and the Cloudflare Pages files; the Legal pages and the About page in every Locale with
 their dates, the binding notice, the EULA link and the footer links; the App Store badge and every
-App Store link as a Campaign link; and the one contact address. For AI-SEO it asserts the sections and
+Campaign link, the App Store link with `ct`, as the app's own store URL with the right `pt` and `mt`
+and a `ct` named by its page, once per page (an App Store link without `ct` is a citation, of the app
+or of another app, and the check leaves it alone); and the one contact address. For AI-SEO it asserts the sections and
 links of `llms.txt`, `llms-full.txt`, a twin for every page of the sitemap with its `rel=alternate`
 link, the 404 twins and their `X-Robots-Tag: noindex`, what the Pages Function answers a Markdown
 client and a browser from the build, the agent skill, its index and digest and the ARD manifest, the
