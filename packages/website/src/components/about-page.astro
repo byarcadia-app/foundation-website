@@ -1,19 +1,16 @@
 ---
-import Layout from "virtual:@byarcadia-app/website/layout";
+import type { AboutPageProps } from "../legal-components.js";
 
-import { getAboutDocument } from "../markdown-content.js";
-import { currentLocale } from "../site.js";
+export type Props = AboutPageProps;
 
-// The About page, which the integration injects at `/about` of every Locale: the page of the Markdown at
-// `src/about/<locale>.md`. The Markdown renders in `.article-body`, which the site styles.
-const { Content, title, description } = getAboutDocument(currentLocale(Astro.currentLocale));
+// The article of the About page when the site gives no `aboutPage` of its own: the title, then the
+// Markdown in `.article-body`, which the site styles.
+const { title } = Astro.props;
 ---
 
-<Layout title={title} description={description}>
-  <article class="py-12">
-    <h1 class="text-4xl leading-tight font-bold">{title}</h1>
-    <div class="article-body">
-      <Content />
-    </div>
-  </article>
-</Layout>
+<article class="py-12">
+  <h1 class="text-4xl leading-tight font-bold">{title}</h1>
+  <div class="article-body">
+    <slot />
+  </div>
+</article>

@@ -141,12 +141,12 @@ describe("isLegalKind", () => {
 describe("legalRoutes", () => {
   it("injects both Legal pages and the About page in every Locale, the default one at the root", () => {
     expect(legalRoutes(["en", "de"])).toEqual([
-      { pattern: "/privacy", component: "legal-page" },
-      { pattern: "/terms", component: "legal-page" },
-      { pattern: "/about", component: "about-page" },
-      { pattern: "/de/privacy", component: "legal-page" },
-      { pattern: "/de/terms", component: "legal-page" },
-      { pattern: "/de/about", component: "about-page" },
+      { pattern: "/privacy", component: "legal-route" },
+      { pattern: "/terms", component: "legal-route" },
+      { pattern: "/about", component: "about-route" },
+      { pattern: "/de/privacy", component: "legal-route" },
+      { pattern: "/de/terms", component: "legal-route" },
+      { pattern: "/de/about", component: "about-route" },
     ]);
   });
 });

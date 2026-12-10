@@ -158,6 +158,7 @@ Write the Privacy Policy and the Terms in every Locale with the Legal sync of
 from the app at the sha the pull request names. **Stop**: the developer reads the Legal pages and
 their claims table before the merge. After the deploy, the developer gives
 `https://<domain>/privacy/` as the Privacy Policy URL in App Store Connect: App Review needs it live.
+A site whose `DESIGN.md` sets the Legal page apart renders its article with `website({ legalPage })`.
 
 **Done when** the Legal sync's own Done holds, the live `https://<domain>/privacy/` shows the merged
 text with its `updated` date in every Locale (the Scaffold's placeholder answers `200` from phase 3,
@@ -168,7 +169,9 @@ so a status proves nothing), and the developer confirms the URL in App Store Con
 Write the About page in every Locale with `byarcadia-app-website`: who makes the app, by the brief's
 maker; what byArcadia is; where the app's facts come from; how Guides are written; the contact. No
 photo and no story the developer has not given. The Source Site added it only once its Landing
-contradicted its structured data (#54). **Stop**: the developer approves the maker line.
+contradicted its structured data (#54). The Package writes the page's AboutPage graph; a site whose
+`DESIGN.md` sets the page apart renders its article with `website({ aboutPage })`. **Stop**: the
+developer approves the maker line.
 
 **Done when** the About page is live in every Locale and names the maker exactly as the Legal pages
 and the Landing's closing line do.

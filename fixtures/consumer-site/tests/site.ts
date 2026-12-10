@@ -13,6 +13,6 @@ export const exists = (path: string): boolean => existsSync(join(siteDir(), path
 /** The text of the file at `path` in the build output. */
 export const read = (path: string): string => readFileSync(join(siteDir(), path), "utf8");
 
-/** The text of the file at `path` in the build with the Package's own Guide components. */
-export const readPackageGuides = (path: string): string =>
-  readFileSync(join(inject("packageGuidesDir"), path), "utf8");
+/** The text of the file at `path` in the build with the Package's own page components. */
+export const readPackageComponents = (path: string): string =>
+  readFileSync(join(inject("packageComponentsDir"), path), "utf8");

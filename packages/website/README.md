@@ -46,7 +46,7 @@ export default defineConfig({
 ```
 
 The site never sets `site`, `base`, `i18n` or `trailingSlash`: the integration derives them from the
-Site config. `layout` is required: the injected pages render in it. `guidePage` and `guidesIndex` are optional ([a site's own Guide page and Guides index](#a-sites-own-guide-page-and-guides-index)). `public/` holds `favicon.svg`, a 180 × 180 `apple-touch-icon.png` and a 1200 × 630
+Site config. `layout` is required: the injected pages render in it. `guidePage` and `guidesIndex` are optional ([a site's own Guide page and Guides index](#a-sites-own-guide-page-and-guides-index)), and so are `legalPage` and `aboutPage` ([a site's own Legal page and About page](#a-sites-own-legal-page-and-about-page)). `public/` holds `favicon.svg`, a 180 × 180 `apple-touch-icon.png` and a 1200 × 630
 `og/<locale>.png` for every Locale. `functions/_middleware.ts` re-exports the Pages Function
 ([AI-SEO](#ai-seo)). `src/env.d.ts` holds `/// <reference types="astro/client" />`, so a lint that runs
 before `astro sync` writes `.astro/` still finds Astro's module types, such as `astro:content`. The Tailwind entry imports the Package's stylesheet, so Tailwind
@@ -280,13 +280,43 @@ A Legal page's front matter holds `title`, `description` and `updated`, an ISO d
 Legal page carries the same `updated`: a build with two dates fails. A translation opens with the
 notice that the English version is binding, from `legal.bindingNotice` in the Locale's dictionary:
 `This is a translation. The {{link}} is binding.` with `link` as the words of the link. The About page's
-front matter holds `title` and `description`. The Markdown renders inside `<div class="article-body">`,
-which the site styles.
+front matter holds `title` and `description`, and its head carries an AboutPage graph: about the app,
+its main entity the author. Without `legalPage` or `aboutPage` the Markdown renders inside
+`<div class="article-body">`, which the site styles.
 
 The Terms link Apple's standard
 [Licensed Application End User License Agreement](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/)
 in their own text, and every page gives the contact address of the Site config once, inside
 `email_off`: write it as a `mailto:` link in the Markdown.
+
+### A site's own Legal page and About page
+
+A site with its own look renders the article of both pages with its own components. The Package keeps
+the routes, the layout, the head (the About page's AboutPage graph among it), the one-date check of a
+Legal page and the binding notice's text.
+
+```ts
+website({
+  config: siteConfig,
+  layout: "./src/layouts/layout.astro",
+  legalPage: "./src/components/legal-page.astro",
+  aboutPage: "./src/components/about-page.astro",
+});
+```
+
+| option      | the component renders                                      | its props, exported as                                                                          |
+| ----------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `legalPage` | a Legal page's article; the Markdown in its default slot   | `LegalPageProps`: `kind`, `locale`, `title`, `updated`, `updatedLabel`, `notice` (translations) |
+| `aboutPage` | the About page's article; the Markdown in its default slot | `AboutPageProps`: `locale`, `title`                                                             |
+
+A component declares `export type Props = LegalPageProps`, so `astro check` holds it to it. `updated`
+is the ISO date and `updatedLabel` the same date as the Locale writes it; the words before it are the
+dictionary's `legal.lastUpdated`. `notice`, a `BindingNotice`, is the binding notice split around its
+link: `before`, then `link` as the words of a link to `href`, the English page, then `after`. The
+checks still read the output: the `<h1>` is the title, the date reads
+`<lastUpdated>: <time datetime="<updated>"><updatedLabel></time>`, and a translation gives the
+notice's words with its link. Without either option the page renders the Package's own
+`legal-page.astro` or `about-page.astro`.
 
 ## App Store
 
@@ -330,7 +360,8 @@ What an assistant, an agent and a search engine read beyond the pages, all from 
   MobileApplication with `applicationCategory` and the App Store page as `installUrl`, the author as
   a Person (pointing at the About page), the publisher as an Organization with its
   logo and `sameAs`, and the FAQPage from the questions the Landing shows. `@id`s are stable, so
-  another page's graph points at the same nodes.
+  another page's graph points at the same nodes: each Guide's Article, and the About page's
+  AboutPage, which the integration writes itself.
 - **IndexNow.** The build serves the key at `/<indexNowKey>.txt`. The deploy runs the Package's bin
   after the upload, which sends every URL of the built sitemap with that key; `--dry-run` prints the
   request and sends nothing:
@@ -352,7 +383,7 @@ Each one fails the build with its message; the site fixes its own config.
 | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | `The Site config is invalid:` and `→ at <field>` per problem                                      | fix each field it names                                |
 | `Remove <setting> from astro.config`, for `i18n`, `site`, `base`, `trailingSlash`, `build.format` | delete the setting: the integration owns it            |
-| `the layout <path> does not exist`, or the `guidePage component` or `guidesIndex component`       | point the option at the site's file                    |
+| `the layout <path> does not exist`, or the `<option> component`, such as `legalPage component`    | point the option at the site's file                    |
 | `<file> does not exist`, for `/src/legal/…` or `/src/about/…`                                     | write that Markdown file                               |
 | `<file>:` and `→ at <field>`, for a Markdown file's front matter                                  | fix each field it names                                |
 | `The <kind> page needs one last-updated date in every Locale`                                     | give every Locale the same `updated`                   |
@@ -386,7 +417,7 @@ at most 60 characters and descriptions of at most 160, canonical, hreflang again
 Graph and its 1200 × 630 images, the theme colours, the Smart App Banner, the Search Console tag, the
 icons, the contact address inside `email_off`, the language switcher, the 404s, the sitemap,
 `robots.txt` and the Cloudflare Pages files; the Legal pages and the About page in every Locale with
-their dates, the binding notice, the EULA link and the footer links; the App Store badge and every
+their dates, the binding notice, the EULA link, the footer links and the About page's AboutPage graph; the App Store badge and every
 Campaign link, the App Store link with `ct`, as the app's own store URL with the right `pt` and `mt`
 and a `ct` named by its page, once per page (an App Store link without `ct` is a citation, of the app
 or of another app, and the check leaves it alone); and the one contact address. For AI-SEO it asserts the sections and

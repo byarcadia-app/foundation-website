@@ -47,12 +47,27 @@ export type WebsiteOptions = {
    * Package's index renders.
    */
   guidesIndex?: string | undefined;
+  /**
+   * The site's component that renders a Legal page's article, relative to its root, such as
+   * `./src/components/legal-page.astro`. It takes `LegalPageProps` and renders the Markdown from its
+   * default slot. The page keeps its layout and head. Without it the Package's article renders.
+   */
+  legalPage?: string | undefined;
+  /**
+   * The site's component that renders the About page's article, relative to its root, such as
+   * `./src/components/about-page.astro`. It takes `AboutPageProps` and renders the Markdown from its
+   * default slot. The page keeps its layout and its head with the AboutPage graph. Without it the
+   * Package's article renders.
+   */
+  aboutPage?: string | undefined;
 };
 
 const configModule = "virtual:@byarcadia-app/website/config";
 const layoutModule = "virtual:@byarcadia-app/website/layout";
 const guidePageModule = "virtual:@byarcadia-app/website/guide-page";
 const guidesIndexModule = "virtual:@byarcadia-app/website/guides-index";
+const legalPageModule = "virtual:@byarcadia-app/website/legal-page";
+const aboutPageModule = "virtual:@byarcadia-app/website/about-page";
 
 /** The declarations of the virtual modules, which the site's `.astro/types.d.ts` references. */
 const virtualTypes = `declare module "${configModule}" {
@@ -70,6 +85,14 @@ declare module "${guidePageModule}" {
 declare module "${guidesIndexModule}" {
   const GuidesIndex: typeof import("@byarcadia-app/website/components/guides-index.astro").default;
   export default GuidesIndex;
+}
+declare module "${legalPageModule}" {
+  const LegalPage: typeof import("@byarcadia-app/website/components/legal-page.astro").default;
+  export default LegalPage;
+}
+declare module "${aboutPageModule}" {
+  const AboutPage: typeof import("@byarcadia-app/website/components/about-page.astro").default;
+  export default AboutPage;
 }
 `;
 
@@ -130,6 +153,8 @@ export const website = ({
   layout,
   guidePage,
   guidesIndex,
+  legalPage,
+  aboutPage,
 }: WebsiteOptions): AstroIntegration => {
   const config = parseSiteConfig(input);
   const locales = Object.keys(config.locales);
@@ -154,6 +179,8 @@ export const website = ({
           [layoutModule, resolveLayout(astro.root, layout)],
           [guidePageModule, resolveComponent(guidePage, "guidePage", "guide-page.astro")],
           [guidesIndexModule, resolveComponent(guidesIndex, "guidesIndex", "guides-index.astro")],
+          [legalPageModule, resolveComponent(legalPage, "legalPage", "legal-page.astro")],
+          [aboutPageModule, resolveComponent(aboutPage, "aboutPage", "about-page.astro")],
         ]);
         const area = guidesArea({ root: astro.root, locales, site: config.url });
         guides = area;

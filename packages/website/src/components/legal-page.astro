@@ -1,43 +1,30 @@
 ---
-import Layout from "virtual:@byarcadia-app/website/layout";
+import type { LegalPageProps } from "../legal-components.js";
+import { localeEntry } from "../site.js";
 
-import { englishVersionUrl, isLegalKind, splitBindingNotice, updatedLabel } from "../legal.js";
-import { defaultLocale, splitPathname } from "../locales.js";
-import { getLegalDocument } from "../markdown-content.js";
-import { currentLocale, localeEntry, locales, siteConfig } from "../site.js";
+export type Props = LegalPageProps;
 
-// A Legal page, which the integration injects at `/privacy` and `/terms` of every Locale: the page of
-// the Markdown at `src/legal/<locale>/<kind>.md`. The kind comes from the URL. A translation opens with
-// the notice that the English version is binding. The Markdown renders in `.article-body`, which the
-// site styles.
-const locale = currentLocale(Astro.currentLocale);
-const { path } = splitPathname(Astro.url.pathname, locales);
-if (!isLegalKind(path)) {
-  throw new Error(`${Astro.url.pathname} is no Legal page`);
-}
+// The article of a Legal page when the site gives no `legalPage` of its own: the title, the date, and
+// the Markdown in `.article-body`, which the site styles, a translation's binding notice first.
+const { locale, title, updated, updatedLabel, notice } = Astro.props;
 const { legal } = localeEntry(locale).dictionary;
-const { Content, title, description, updated } = getLegalDocument(locale, path, locales);
-const notice = locale === defaultLocale ? undefined : legal.bindingNotice;
-const [before, after] = splitBindingNotice(notice?.text ?? "");
 ---
 
-<Layout title={title} description={description}>
-  <article class="py-12">
-    <h1 class="text-4xl leading-tight font-bold">{title}</h1>
-    <p>
-      {legal.lastUpdated}: <time datetime={updated}>{updatedLabel(locale, updated)}</time>
-    </p>
-    <div class="article-body">
-      {notice && (
-        <p>
-          <em>
-            {before}
-            <a href={englishVersionUrl(siteConfig.url, path)}>{notice.link}</a>
-            {after}
-          </em>
-        </p>
-      )}
-      <Content />
-    </div>
-  </article>
-</Layout>
+<article class="py-12">
+  <h1 class="text-4xl leading-tight font-bold">{title}</h1>
+  <p>
+    {legal.lastUpdated}: <time datetime={updated}>{updatedLabel}</time>
+  </p>
+  <div class="article-body">
+    {notice && (
+      <p>
+        <em>
+          {notice.before}
+          <a href={notice.href}>{notice.link}</a>
+          {notice.after}
+        </em>
+      </p>
+    )}
+    <slot />
+  </div>
+</article>
