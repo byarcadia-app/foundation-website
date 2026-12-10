@@ -1,6 +1,6 @@
 {
   "name": "@byarcadia-app/website",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "The Astro integration and the agent skills behind the websites of byArcadia's iOS apps.",
   "keywords": [
     "astro",
