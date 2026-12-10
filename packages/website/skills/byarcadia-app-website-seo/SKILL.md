@@ -19,7 +19,8 @@ reads](#what-only-the-developer-reads).
 
 Read, and name in one line each:
 
-- the site's Locales and domain (the Site config) and its Search Console and IndexNow keys;
+- the site's `locales` and `url` and its `searchConsoleVerification` (the Site config), and its
+  IndexNow key;
 - the site's `AGENTS.md`: its rules win over this skill;
 - whether the site is deployed, and the date of its first deploy. A review of a site that is
   not live reads nothing.

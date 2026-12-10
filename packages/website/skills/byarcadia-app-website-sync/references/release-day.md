@@ -13,8 +13,8 @@ the app is live, ticks each item with its evidence and stops at the items that n
 | #   | item                            | who reads or decides               | done when                                                                                                                     |
 | --- | ------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | 1   | **Live links**                  | skill checks, developer confirms   | `/get` and every Campaign link open the live App Store page                                                                   |
-| 2   | **Provider token**              | developer reads App Store Connect  | the Site config's provider token equals the one App Analytics shows                                                           |
-| 3   | **Price**                       | developer gives it                 | each Locale's price is in the Site config as the App Store writes it                                                          |
+| 2   | **Provider token**              | developer reads App Store Connect  | `providerToken` in the Site config equals the one App Analytics shows                                                         |
+| 3   | **Price**                       | developer gives it                 | each Locale's `dictionary.appStore.price` in the Site config is the price as the App Store writes it                          |
 | 4   | **Offers in structured data**   | skill                              | the `MobileApplication` JSON-LD of each Locale carries `offers` with that price                                               |
 | 5   | **Rating**                      | developer reads the App Store      | `aggregateRating` appears only when the App Store shows a real rating                                                         |
 | 6   | **Comparison Guides**           | skill and developer                | every Guide that compares apps is checked again, on one day                                                                   |
@@ -39,14 +39,15 @@ link (`curl -sI`). A link that still answers 404 is a failure: report it with it
 The provider token (`pt`) of every Campaign link is the one of the developer account that owns the
 app. A site that copies the token of another app of the same account keeps it unconfirmed until
 release (#16, #56). **Stop**: ask the developer to read the provider token in App Store Connect,
-App Analytics, and paste it. Compare it with the Site config's token and change the Site config only
-to the pasted value. App Store Connect then counts first-time downloads per campaign.
+App Analytics, and paste it. Compare it with `providerToken` in the Site config and change it only to
+the pasted value. App Store Connect then counts first-time downloads per campaign.
 
 ### 3 and 4. Price and offers
 
 **Stop**: ask the developer for the price per Locale, written as the App Store writes it in that
 Locale (`4,99 €`). The app's `store/pricing/` holds the planned base price and per-territory prices
-for the developer to check against; the developer's word is the price. Put each in the Site config.
+for the developer to check against; the developer's word is the price. Put each in that Locale's
+`dictionary.appStore.price` in the Site config.
 The CTA's purchase line, the FAQ's price answer, the Guides that state the price and `llms.txt` change
 with it, so run [the places list](places.md) for the row "the price or the purchase model".
 

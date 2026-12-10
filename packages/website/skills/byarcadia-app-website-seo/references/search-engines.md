@@ -13,7 +13,7 @@ This file holds the search engines' part.
 | step                                                                                                                   | who       |
 | ---------------------------------------------------------------------------------------------------------------------- | --------- |
 | Add the property in Search Console: **URL prefix**, `https://<domain>/`, method **HTML tag**; copy the tag's `content` | developer |
-| Put the `content` value in the Site config's Search Console key; open the pull request                                 | skill     |
+| Put the `content` value in the Site config's `searchConsoleVerification`; open the pull request                        | skill     |
 | Deploy, then check the live Landing for `google-site-verification`                                                     | skill     |
 | Click **Verify**                                                                                                       | developer |
 | Submit `sitemap-index.xml` under Sitemaps                                                                              | developer |
@@ -31,7 +31,7 @@ Each check reads the live site with `curl` and reports the line it read.
    developer gave. Done when the value is identical.
 2. **The sitemap:** `curl -sI https://<domain>/sitemap-index.xml` answers `200`, and `robots.txt`
    holds the `Sitemap:` line with the same URL.
-3. **IndexNow:** the Site config holds the key, `curl -s https://<domain>/<key>.txt` answers the
+3. **IndexNow:** the site holds its key, `curl -s https://<domain>/<key>.txt` answers the
    key, and the deploy log's IndexNow step prints `IndexNow 200` or `IndexNow 202`. A refusal prints
    a warning and leaves the deploy green, so read the log, not the colour. The refusal text goes to
    the developer.
