@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { exists, read } from "./site.ts";
+import { exists, read, readPackageGuides } from "./site.ts";
 
 // The seam every later ticket tests through: the suite reads the built output, never the source.
 describe("the built fixture site", () => {
@@ -16,7 +16,8 @@ describe("the built fixture site", () => {
   });
 });
 
-// The fixture writes no Guide page of its own: each comes from a Markdown file in src/content/guides/.
+// Each Guide page comes from a Markdown file in src/content/guides/, its article rendered by the
+// fixture's `guidePage`.
 describe("the fixture's Guides", () => {
   it("builds a page for each Guide file, in its own Locale only", () => {
     for (const page of [
@@ -83,5 +84,36 @@ describe("the fixture's Guide page and Guides index components", () => {
     expect(html).toContain("data-guides-index");
     expect(html).not.toContain("data-thumbnail");
     expect(html).toContain(`<meta name="robots" content="noindex"`);
+  });
+});
+
+// The second build names neither option, so the Package's own components render both pages.
+describe("the Package's own Guide page and Guides index components", () => {
+  it("renders each Guide page's article: the index link, the two dates, the text, the related Guides", () => {
+    const html = readPackageGuides("guides/first-light/index.html");
+    expect(html).not.toContain("data-guide-page");
+    expect(html).toContain(`<a href="/guides/" class="text-sm underline underline-offset-4">`);
+    expect(html).toMatch(/Published <time datetime="2026-11-02">November 2, 2026<\/time>/);
+    expect(html).toMatch(/Updated <time datetime="2026-11-20">November 20, 2026<\/time>/);
+    expect(html).toMatch(
+      /<div class="flex max-w-prose flex-col gap-4 text-lg leading-relaxed">\s*<p>First light/,
+    );
+    expect(html).toMatch(/aria-labelledby="related-guides"[\s\S]*href="\/guides\/short-days\/"/);
+  });
+
+  it("renders each Locale's index: every Guide newest first and the feed, or the empty line", () => {
+    const html = readPackageGuides("guides/index.html");
+    expect(html).not.toContain("data-guides-index");
+    expect(
+      [...html.matchAll(/<h2 class="text-2xl font-semibold"><a href="([^"]+)"/g)].map(
+        ([, href]) => href,
+      ),
+    ).toEqual(["/guides/short-days/", "/guides/first-light/"]);
+    expect(html).toContain(
+      `<a href="/guides/rss.xml" class="text-sm underline underline-offset-4">`,
+    );
+    expect(readPackageGuides("pl/guides/index.html")).toContain(
+      `<p class="max-w-prose text-lg">W tym języku nie ma jeszcze poradników.</p>`,
+    );
   });
 });

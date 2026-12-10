@@ -29,12 +29,14 @@ apostrophe and an ampersand, for the feed.
 `pnpm test` runs the suite from the root, or `pnpm --filter @byarcadia-app/fixture-consumer-site test`
 from anywhere.
 
-- `tests/global-setup.ts` builds the site once per run, to a temporary directory, before any test file
-  starts. No suite builds twice and none touches `dist/`.
-- `tests/site.test.ts` registers the Package's built-site suite, `registerSiteTests`, against that
+- `tests/global-setup.ts` builds the site twice per run, each to a temporary directory, before any
+  test file starts: as it is, and with `FIXTURE_GUIDES=package`, which leaves out `guidePage` and
+  `guidesIndex` so the Package's own components render the Guide pages and indexes. No suite builds
+  again and none touches `dist/`.
+- `tests/site.test.ts` registers the Package's built-site suite, `registerSiteTests`, against each
   build and the Site config.
 - `tests/built-site.test.ts` holds the checks of the fixture's own: `tests/site.ts` reads the output
-  with `exists(path)` and `read(path)`.
+  with `exists(path)` and `read(path)`, and the second build with `readPackageGuides(path)`.
 - A test asserts what the build wrote, never how a page is made.
 
 The site's build reads the Package's `dist/`, which `pnpm install` builds and `pnpm build` rebuilds.
