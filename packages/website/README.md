@@ -243,8 +243,8 @@ Read from the Daylight Arc website at
 
 ## Release
 
-The Package is `private` until its first release, so no run publishes it. The first publish needs the
-developer: see [the first publish](../../.changeset/README.md#the-first-publish).
+Merging the version pull request publishes the Package once `NPM_TOKEN` is set. The first publish needs
+the developer: see [the first publish](../../.changeset/README.md#the-first-publish).
 
 ## License
 
