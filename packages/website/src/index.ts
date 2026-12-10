@@ -13,5 +13,7 @@ export type { FaqItem, JsonLdGraph, JsonLdNode, JsonLdValue } from "./ai-seo/str
 export { guideSchema, guidesLoader } from "./guides/schema.ts";
 export type { GuideData } from "./guides/schema.ts";
 export type { Guide } from "./guides/collection.ts";
+export type { GuidePageProps, GuidesIndexProps } from "./guides/components.ts";
+export { formatGuideDate, toIsoDate } from "./guides/dates.ts";
 
 export default website;

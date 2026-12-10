@@ -16,8 +16,14 @@ declare module "virtual:@byarcadia-app/website/layout" {
   export default Layout;
 }
 
-declare module "virtual:@byarcadia-app/website/guide" {
-  /** The site's component around a Guide's text, or the Package's plain one. */
-  const GuideBody: typeof import("./components/guide-body.astro").default;
-  export default GuideBody;
+declare module "virtual:@byarcadia-app/website/guide-page" {
+  /** The site's `guidePage`, or the Package's article of a Guide page. */
+  const GuidePage: typeof import("./components/guide-page.astro").default;
+  export default GuidePage;
+}
+
+declare module "virtual:@byarcadia-app/website/guides-index" {
+  /** The site's `guidesIndex`, or the Package's content of the Guides index. */
+  const GuidesIndex: typeof import("./components/guides-index.astro").default;
+  export default GuidesIndex;
 }

@@ -35,17 +35,24 @@ export type WebsiteOptions = {
    */
   layout: string;
   /**
-   * The site's component around a Guide's text, relative to its root, such as
-   * `./src/components/guide-body.astro`: it takes the Guide's `slug` and `locale`, renders the text in
-   * its default slot, and adds what the site's Guides show beside it, such as a figure. Without it the
-   * text renders alone.
+   * The site's component that renders a Guide page's article, relative to its root, such as
+   * `./src/components/guide-page.astro`. It takes `GuidePageProps` and renders the Guide's text from
+   * its default slot. The page keeps its layout and head. Without it the Package's article renders.
    */
-  guide?: string | undefined;
+  guidePage?: string | undefined;
+  /**
+   * The site's component that renders the Guides index's content, from its heading to its list,
+   * relative to its root, such as `./src/components/guides-index.astro`. It takes `GuidesIndexProps`.
+   * The page keeps its layout, its head and `noindex` for a Locale with no Guide. Without it the
+   * Package's index renders.
+   */
+  guidesIndex?: string | undefined;
 };
 
 const configModule = "virtual:@byarcadia-app/website/config";
 const layoutModule = "virtual:@byarcadia-app/website/layout";
-const guideModule = "virtual:@byarcadia-app/website/guide";
+const guidePageModule = "virtual:@byarcadia-app/website/guide-page";
+const guidesIndexModule = "virtual:@byarcadia-app/website/guides-index";
 
 /** The declarations of the virtual modules, which the site's `.astro/types.d.ts` references. */
 const virtualTypes = `declare module "${configModule}" {
@@ -56,9 +63,13 @@ declare module "${layoutModule}" {
   const Layout: typeof import("@byarcadia-app/website/components/layout.astro").default;
   export default Layout;
 }
-declare module "${guideModule}" {
-  const GuideBody: typeof import("@byarcadia-app/website/components/guide-body.astro").default;
-  export default GuideBody;
+declare module "${guidePageModule}" {
+  const GuidePage: typeof import("@byarcadia-app/website/components/guide-page.astro").default;
+  export default GuidePage;
+}
+declare module "${guidesIndexModule}" {
+  const GuidesIndex: typeof import("@byarcadia-app/website/components/guides-index.astro").default;
+  export default GuidesIndex;
 }
 `;
 
@@ -114,7 +125,12 @@ const hostingFiles = (config: SiteConfig): AstroIntegration => ({
  * Legal pages, the About page and the Guides pages and feed of every Locale, and at the end of the build
  * writes the Markdown twins, `llms-full.txt`, the agent-discovery files and the Cloudflare Pages files.
  */
-export const website = ({ config: input, layout, guide }: WebsiteOptions): AstroIntegration => {
+export const website = ({
+  config: input,
+  layout,
+  guidePage,
+  guidesIndex,
+}: WebsiteOptions): AstroIntegration => {
   const config = parseSiteConfig(input);
   const locales = Object.keys(config.locales);
   // The site's static pages, which the routes give once Astro resolves them; the dev server reloads
@@ -129,11 +145,16 @@ export const website = ({ config: input, layout, guide }: WebsiteOptions): Astro
     hooks: {
       "astro:config:setup": ({ config: astro, updateConfig, injectRoute }) => {
         checkAstroConfig(astro, config);
-        const layoutPath = resolveLayout(astro.root, layout);
-        const guidePath =
-          guide === undefined
-            ? packageFile("./components/guide-body.astro")
-            : resolveLayout(astro.root, guide, "guide component");
+        // The component each virtual module re-exports: the site's, or the Package's own.
+        const resolveComponent = (file: string | undefined, option: string, own: string): string =>
+          file === undefined
+            ? packageFile(`./components/${own}`)
+            : resolveLayout(astro.root, file, `${option} component`);
+        const components = new Map([
+          [layoutModule, resolveLayout(astro.root, layout)],
+          [guidePageModule, resolveComponent(guidePage, "guidePage", "guide-page.astro")],
+          [guidesIndexModule, resolveComponent(guidesIndex, "guidesIndex", "guides-index.astro")],
+        ]);
         const area = guidesArea({ root: astro.root, locales, site: config.url });
         guides = area;
 
@@ -204,8 +225,7 @@ export const website = ({ config: input, layout, guide }: WebsiteOptions): Astro
                     }
                   });
                 },
-                resolveId: (id) =>
-                  [configModule, layoutModule, guideModule].includes(id) ? `\0${id}` : null,
+                resolveId: (id) => (id === configModule || components.has(id) ? `\0${id}` : null),
                 load: (id) => {
                   if (id === `\0${configModule}`) {
                     return [
@@ -213,13 +233,10 @@ export const website = ({ config: input, layout, guide }: WebsiteOptions): Astro
                       `export const pages = ${JSON.stringify(pages)};`,
                     ].join("\n");
                   }
-                  if (id === `\0${layoutModule}`) {
-                    return `export { default } from ${JSON.stringify(layoutPath)};`;
-                  }
-                  if (id === `\0${guideModule}`) {
-                    return `export { default } from ${JSON.stringify(guidePath)};`;
-                  }
-                  return null;
+                  const path = id.startsWith("\0") ? components.get(id.slice(1)) : undefined;
+                  return path === undefined
+                    ? null
+                    : `export { default } from ${JSON.stringify(path)};`;
                 },
               },
             ],

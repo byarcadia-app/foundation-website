@@ -22,7 +22,11 @@ config. What is the site's own is its look, its Landing, its copy and its layout
 
 1. `src/site.config.ts` exports `defineSiteConfig({ … })` (fields below).
 2. `astro.config.ts` adds `website({ config: siteConfig, layout: "./src/layouts/layout.astro" })` to
-   `integrations`, and sets no `site`, `base`, `i18n` or `trailingSlash`. `layout` is required.
+   `integrations`, and sets no `site`, `base`, `i18n` or `trailingSlash`. `layout` is required;
+   `guidePage` and `guidesIndex` name the site's own Guide page article and Guides index content
+   (`GuidePageProps`: `guide`, `related`, `locale`, and the text in the default slot;
+   `GuidesIndexProps`: `guides`, `locale`, `feedUrl`). `formatGuideDate` and `toIsoDate` write dates
+   as the Package does. The page keeps its head, JSON-LD and `noindex`.
 3. `src/layouts/layout.astro` wraps `@byarcadia-app/website/components/layout.astro`, takes its
    `Props`, passes its head slot on (`<slot name="head" slot="head" />`), and puts the header, the
    footer with the contact address, and `<main><slot /></main>` inside it. The integration renders
@@ -109,8 +113,8 @@ wish:
 | 404                | injected per Locale, in the site's layout, `noindex`                   | the `notFound` strings                                              |
 | Legal and About    | injected pages: date, binding notice, `.article-body`                  | the Markdown per Locale, with `title`, `description`, `updated`     |
 | App Store          | `app-store-cta.astro`, `get-app-link.astro`, Campaign links            | where each sits; a badge pair for a Locale beyond `en`, `de`, `pl`  |
-| Guide page         | injected at `/<locale>/guides/<slug>/`: head, JSON-LD, related, CTA    | the Markdown file; `website({ guide })` wraps the text with its own |
-| Guides index, feed | injected per Locale; `noindex`, no feed link with no Guide; `rss.xml`  | the `guides` strings                                                |
+| Guide page         | injected at `/<locale>/guides/<slug>/`: head, JSON-LD, related, CTA    | the Markdown file; `website({ guidePage })` renders the article     |
+| Guides index, feed | injected per Locale; `noindex`, no feed link with no Guide; `rss.xml`  | the `guides` strings; `website({ guidesIndex })` renders the list   |
 | Guides on a page   | `guides-list.astro` (a Landing's short list), `guides-link.astro`      | where each sits, the list's heading, `limit`, `sort` and classes    |
 | `_headers`         | `/_astro/*` cached for a year                                          | `public/_headers`, appended; never a `Cache-Control` on `/_astro/*` |
 | `_redirects`       | `/get` → the App Store as Campaign link `site-get`, 302                | `public/_redirects`, placed first                                   |
@@ -180,7 +184,8 @@ the suite. A check a site needs beyond it goes in the site's own test file, with
 - `The Site config is invalid:` then `→ at <field>` for each problem: fix those fields.
 - `Remove <setting> from astro.config`, for `i18n`, `site`, `base`, `trailingSlash` or `build.format`:
   delete the setting.
-- `the layout <path> does not exist`, or `the guide component <path>`: point the option at the file.
+- `the layout <path> does not exist`, or `the guidePage component <path>` or `guidesIndex`: point the
+  option at the file.
 - `<file> does not exist` for `/src/legal/…` or `/src/about/…`: write that Markdown file; `<file>:` then
   `→ at <field>` is its front matter.
 - `The <kind> page needs one last-updated date in every Locale`: give every Locale the same `updated`.

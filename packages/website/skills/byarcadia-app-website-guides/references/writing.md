@@ -17,9 +17,14 @@ where the site differs.
 - The Package injects the page at `/guides/<slug>/` (`/<locale>/guides/<slug>/` outside `en`), lists
   it on the Locale's index `/guides/` and in its feed `/guides/rss.xml`, and gives it its hreflang,
   its language switcher links and its sitemap `lastmod`.
-- A figure or typesetting the site's Guides share is the site's component, passed as
-  `website({ guide: "./src/components/<name>.astro" })`: it gets the Guide's `slug` and `locale` and
-  renders the text in its default slot.
+- A byline, figure or typesetting the site's Guides share lives in the site's own components, passed
+  as `website({ guidePage: "./src/components/guide-page.astro", guidesIndex:
+  "./src/components/guides-index.astro" })`. `guidePage` renders the article: it gets `guide`,
+  `related` and `locale` (`GuidePageProps`) and the text in its default slot. `guidesIndex` renders
+  the index from its heading to its list, such as a thumbnail per Guide: it gets `guides`, `locale` and
+  `feedUrl` (`GuidesIndexProps`). The article keeps the Guide's title as its `<h1>` and closes with
+  the App Store CTA at `placement="close"`, and the index links every Guide: the site's tests check
+  both.
 - The build fails on a missing, empty or unknown front matter field, a title past 60 characters, a
   description past 160, a `dateModified` before `datePublished`, an unknown or self `related` slug,
   and an in-text link to a Guide that does not exist.

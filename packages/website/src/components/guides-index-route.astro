@@ -1,0 +1,30 @@
+---
+import GuidesIndex from "virtual:@byarcadia-app/website/guides-index";
+import Layout from "virtual:@byarcadia-app/website/layout";
+
+import { getGuides } from "../guides/collection.js";
+import { feedUrl } from "../guides/paths.js";
+import { currentLocale, localeEntry, siteConfig } from "../site.js";
+
+// The Guides index of every Locale, which the integration injects at `/guides` and
+// `/<locale>/guides`. A Locale with no Guide yet keeps its index out of search: noindex, no hreflang, no
+// sitemap entry, no feed link. The page owns the layout and the head; the site's `guidesIndex`, or the
+// Package's own, renders the content.
+const locale = currentLocale(Astro.currentLocale);
+const { guides: text } = localeEntry(locale).dictionary;
+const guides = await getGuides(locale);
+const hasGuides = guides.length > 0;
+---
+
+<Layout title={text.title} description={text.lead} noindex={!hasGuides}>
+  {hasGuides && (
+    <link
+      slot="head"
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${siteConfig.appName}: ${text.title}`}
+      href={feedUrl(locale)}
+    />
+  )}
+  <GuidesIndex guides={guides} locale={locale} feedUrl={feedUrl(locale)} />
+</Layout>

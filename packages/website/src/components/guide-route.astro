@@ -1,22 +1,22 @@
 ---
 import type { GetStaticPaths } from "astro";
 import { render } from "astro:content";
-import GuideBody from "virtual:@byarcadia-app/website/guide";
+import GuidePage from "virtual:@byarcadia-app/website/guide-page";
 import Layout from "virtual:@byarcadia-app/website/layout";
 
 import { guideGraph } from "../guides/article.js";
 import { getGuides, relatedGuides } from "../guides/collection.js";
 import type { Guide } from "../guides/collection.js";
-import { formatGuideDate, toIsoDate } from "../guides/dates.js";
-import { feedUrl, guidesPath } from "../guides/paths.js";
+import { toIsoDate } from "../guides/dates.js";
+import { feedUrl } from "../guides/paths.js";
 import { ogImageUrl } from "../head.js";
-import { localeUrl, splitPathname } from "../locales.js";
+import { splitPathname } from "../locales.js";
 import { currentLocale, localeEntry, locales, siteConfig } from "../site.js";
-import AppStoreCta from "./app-store-cta.astro";
 import JsonLd from "./json-ld.astro";
 
 // The page of one Guide, which the integration injects at `/guides/[slug]` and
-// `/<locale>/guides/[slug]`. Each route builds the Guides written in its own Locale.
+// `/<locale>/guides/[slug]`. Each route builds the Guides written in its own Locale. The page owns the
+// layout and the head; the site's `guidePage`, or the Package's own, renders the article.
 export const getStaticPaths = (async ({ routePattern }) => {
   const { locale } = splitPathname(routePattern, locales);
   return (await getGuides(locale)).map((guide) => ({
@@ -62,42 +62,7 @@ const graph = guideGraph({
       href={feedUrl(locale)}
     />
   </Fragment>
-  <article class="flex flex-col gap-10 py-8">
-    <header class="flex flex-col items-start gap-4">
-      <a href={localeUrl(locale, guidesPath)} class="text-sm underline underline-offset-4">
-        {text.all}
-      </a>
-      <h1 class="text-4xl leading-tight font-bold">{guide.title}</h1>
-      <p class="text-sm">
-        {text.published}{" "}
-        <time datetime={published}>{formatGuideDate(guide.datePublished, locale)}</time>
-        {" · "}
-        {text.updated}{" "}
-        <time datetime={modified}>{formatGuideDate(guide.dateModified, locale)}</time>
-      </p>
-    </header>
-    <GuideBody slug={guide.slug} locale={locale}>
-      <Content />
-    </GuideBody>
-    {related.length > 0 && (
-      <nav aria-labelledby="related-guides" class="flex flex-col gap-3 border-t pt-8">
-        <h2 id="related-guides" class="text-xl font-semibold">
-          {text.related}
-        </h2>
-        <ul class="flex flex-col gap-2">
-          {related.map((other) => (
-            <li>
-              <a href={other.url} class="underline underline-offset-4">
-                {other.title}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    )}
-    <aside class="flex flex-col items-start gap-4 border-t pt-8">
-      <p class="text-xl font-semibold">{text.cta}</p>
-      <AppStoreCta placement="close" class="flex flex-col items-start gap-2" lineClass="text-sm" />
-    </aside>
-  </article>
+  <GuidePage guide={guide} related={related} locale={locale}>
+    <Content />
+  </GuidePage>
 </Layout>

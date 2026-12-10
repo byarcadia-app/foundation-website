@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { exists, read } from "./site.ts";
+import { exists, read, readPackageGuides } from "./site.ts";
 
 // The seam every later ticket tests through: the suite reads the built output, never the source.
 describe("the built fixture site", () => {
@@ -16,7 +16,8 @@ describe("the built fixture site", () => {
   });
 });
 
-// The fixture writes no Guide page of its own: each comes from a Markdown file in src/content/guides/.
+// Each Guide page comes from a Markdown file in src/content/guides/, its article rendered by the
+// fixture's `guidePage`.
 describe("the fixture's Guides", () => {
   it("builds a page for each Guide file, in its own Locale only", () => {
     for (const page of [
@@ -46,6 +47,73 @@ describe("the fixture's Guides", () => {
   it("links a Guide to its related Guides", () => {
     expect(read("guides/first-light/index.html")).toMatch(
       /aria-labelledby="related-guides"[\s\S]*href="\/guides\/short-days\/"/,
+    );
+  });
+});
+
+// The fixture names its own `guidePage` and `guidesIndex`; the Package keeps the head around them.
+describe("the fixture's Guide page and Guides index components", () => {
+  it("renders each Guide page's article with the site's component, the Guide's text inside it", () => {
+    const html = read("de/guides/first-light/index.html");
+    expect(html).toContain(`data-guide-page="first-light"`);
+    expect(html).toMatch(/<a href="\/de\/about\/" rel="author"[^>]*>\s*Fixture Maker\s*<\/a>/);
+    expect(html).toMatch(/<div class="guide-text max-w-prose">\s*<p>/);
+    expect(read("guides/first-light/index.html")).toContain(
+      `<time datetime="2026-11-20">November 20, 2026</time>`,
+    );
+  });
+
+  it("keeps the Package's head on a Guide page: the Article JSON-LD and the feed link", () => {
+    const html = read("guides/first-light/index.html");
+    expect(html).toContain(`"@type":"Article"`);
+    expect(html).toContain(`<link rel="alternate" type="application/rss+xml"`);
+  });
+
+  it("renders each Locale's index with the site's component, a thumbnail per Guide", () => {
+    const html = read("guides/index.html");
+    expect(html).toContain("data-guides-index");
+    expect([...html.matchAll(/data-thumbnail="([^"]+)"/g)].map(([, slug]) => slug)).toEqual([
+      "short-days",
+      "first-light",
+    ]);
+    expect(html).toContain(`href="/guides/rss.xml"`);
+  });
+
+  it("renders the index of a Locale with no Guide with the site's component, still noindex", () => {
+    const html = read("pl/guides/index.html");
+    expect(html).toContain("data-guides-index");
+    expect(html).not.toContain("data-thumbnail");
+    expect(html).toContain(`<meta name="robots" content="noindex"`);
+  });
+});
+
+// The second build names neither option, so the Package's own components render both pages.
+describe("the Package's own Guide page and Guides index components", () => {
+  it("renders each Guide page's article: the index link, the two dates, the text, the related Guides", () => {
+    const html = readPackageGuides("guides/first-light/index.html");
+    expect(html).not.toContain("data-guide-page");
+    expect(html).toContain(`<a href="/guides/" class="text-sm underline underline-offset-4">`);
+    expect(html).toMatch(/Published <time datetime="2026-11-02">November 2, 2026<\/time>/);
+    expect(html).toMatch(/Updated <time datetime="2026-11-20">November 20, 2026<\/time>/);
+    expect(html).toMatch(
+      /<div class="flex max-w-prose flex-col gap-4 text-lg leading-relaxed">\s*<p>First light/,
+    );
+    expect(html).toMatch(/aria-labelledby="related-guides"[\s\S]*href="\/guides\/short-days\/"/);
+  });
+
+  it("renders each Locale's index: every Guide newest first and the feed, or the empty line", () => {
+    const html = readPackageGuides("guides/index.html");
+    expect(html).not.toContain("data-guides-index");
+    expect(
+      [...html.matchAll(/<h2 class="text-2xl font-semibold"><a href="([^"]+)"/g)].map(
+        ([, href]) => href,
+      ),
+    ).toEqual(["/guides/short-days/", "/guides/first-light/"]);
+    expect(html).toContain(
+      `<a href="/guides/rss.xml" class="text-sm underline underline-offset-4">`,
+    );
+    expect(readPackageGuides("pl/guides/index.html")).toContain(
+      `<p class="max-w-prose text-lg">W tym języku nie ma jeszcze poradników.</p>`,
     );
   });
 });
