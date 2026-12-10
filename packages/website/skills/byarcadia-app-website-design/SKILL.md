@@ -22,7 +22,7 @@ A `#n` in this skill and its references is an issue or pull request of the Sourc
 ## Where it stands in a new site
 
 The order is the one `byarcadia-app-website-new` runs: brief → Scaffold → first deploy →
-**`PRODUCT.md` → `DESIGN.md`** → copy grill → Landing → **critique** → Legal → first Guides. This skill
+**`PRODUCT.md` → `DESIGN.md`** → copy grill → Landing → **critique** → Legal → About → first Guides. This skill
 owns the steps in bold. A page is built only once both files stand.
 
 ## Steps

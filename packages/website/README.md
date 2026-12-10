@@ -48,7 +48,8 @@ export default defineConfig({
 The site never sets `site`, `base`, `i18n` or `trailingSlash`: the integration derives them from the
 Site config. `layout` is required: the injected pages render in it. `public/` holds `favicon.svg`, a 180 × 180 `apple-touch-icon.png` and a 1200 × 630
 `og/<locale>.png` for every Locale. `functions/_middleware.ts` re-exports the Pages Function
-([AI-SEO](#ai-seo)). The Tailwind entry imports the Package's stylesheet, so Tailwind
+([AI-SEO](#ai-seo)). `src/env.d.ts` holds `/// <reference types="astro/client" />`, so a lint that runs
+before `astro sync` writes `.astro/` still finds Astro's module types, such as `astro:content`. The Tailwind entry imports the Package's stylesheet, so Tailwind
 sees the classes of its components:
 
 ```css
@@ -375,9 +376,25 @@ Locale's index kept out of search and navigation. The entry also exports the rea
 
 ## Agent skill
 
-The tarball ships `skills/byarcadia-app-website`, which describes the Site config, the areas and the
-quality bar, beside the process skills `byarcadia-app-website-*`. A site links them with
-`pnpm dlx skills@1.10.0 sync -a claude-code -y`.
+The Package ships its Package skills for the Consumer Site's coding agent under `skills/`, for the
+version installed:
+
+| skill                          | what it carries                                                                  |
+| ------------------------------ | -------------------------------------------------------------------------------- |
+| `byarcadia-app-website`        | the Site config, where each thing lives, the quality bar, the errors, upgrading  |
+| `byarcadia-app-website-new`    | a new site from its brief to its first Guides, phase by phase                    |
+| `byarcadia-app-website-design` | `PRODUCT.md`, `DESIGN.md`, the Taste baseline and the critique loop              |
+| `byarcadia-app-website-guides` | planning, writing, reviewing and publishing Guides                               |
+| `byarcadia-app-website-seo`    | titles and descriptions, Search Console and Bing, the review of what they report |
+| `byarcadia-app-website-sync`   | the claims a site makes about its app, kept true when the app changes            |
+
+Link them into the site's `.agents/skills/` and `.claude/skills/` once:
+
+```bash
+pnpm dlx skills@1.10.0 sync -a claude-code -y
+```
+
+The link points into `node_modules`, so each later install of the Package brings its own skills.
 
 ## Source
 

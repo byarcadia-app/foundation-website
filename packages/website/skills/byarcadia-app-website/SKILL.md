@@ -44,7 +44,9 @@ config. What is the site's own is its look, its Landing, its copy and its layout
    questions the Landing shows, or none.
 9. `functions/_middleware.ts` is one line: `export { onRequest } from "@byarcadia-app/website/middleware";`.
 10. The deploy runs `pnpm exec byarcadia-website-indexnow dist` after the upload.
-11. `tests/site.test.ts` calls `registerSiteTests({ config: siteConfig, siteDir: () => inject("siteDir") })`,
+11. `src/env.d.ts` holds `/// <reference types="astro/client" />`, so a lint that runs before `astro sync`
+    writes `.astro/` still finds Astro's module types, such as `astro:content`.
+12. `tests/site.test.ts` calls `registerSiteTests({ config: siteConfig, siteDir: () => inject("siteDir") })`,
     with a global setup that builds the site once and provides `siteDir`.
 
 ## The Site config
