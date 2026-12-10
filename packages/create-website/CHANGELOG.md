@@ -1,5 +1,12 @@
 # @byarcadia-app/create-website
 
+## 0.3.0
+
+### Patch Changes
+
+- 3442021: A new site's `astro.config.ts` and `AGENTS.md` name `website({ legalPage, aboutPage })`, where the
+  site's own Legal page and About page components go.
+
 ## 0.2.0
 
 ### Patch Changes
