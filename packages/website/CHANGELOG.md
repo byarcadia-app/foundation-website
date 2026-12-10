@@ -1,0 +1,45 @@
+# @byarcadia-app/website
+
+## 0.1.0
+
+### Minor Changes
+
+- 3a30e9a: Add the Package skill `byarcadia-app-website-guides`: it plans Guides from search evidence, writes one from primary sources, has it fact-checked, edited and reviewed natively per Locale with prompts a subagent runs alone, and stops for the developer's read and merge on the publication date.
+- 0a4228e: Add the Package skills `byarcadia-app-website-seo` and `byarcadia-app-website-sync`. The first fits titles and descriptions to a result, sets up and verifies Search Console, Bing and IndexNow, and turns the data the developer pastes into tickets. The second finds every claim a change in the app makes untrue, corrects it in English and then natively in each Locale, runs the Legal sync with its claims table and carries the App Store release day.
+- 9795eb8: **Breaking:** the Site config needs five more fields: `maker` (the author and the publisher with its
+  logo), `applicationCategory`, `llms` (what the app is, when it fits, when it does not), `agentSkill`
+  (name, description, two to five queries) and `indexNowKey`. A site's layout passes its `head` slot on
+  to `layout.astro` and holds the page's content in `<main>`.
+
+  The AI-SEO layer. The integration injects `llms.txt` and the IndexNow key at `/<key>.txt`, and at the
+  end of the build writes a Markdown twin beside every page and 404, `llms-full.txt`, the site's agent
+  skill under `/.well-known/agent-skills/` with its index and digest, and the ARD manifest; `_headers`
+  keeps `llms-full.txt` and the 404 twins out of the index. Every indexable page links its twin as
+  `rel=alternate`. `@byarcadia-app/website/middleware` is the Pages Function a site re-exports from
+  `functions/_middleware.ts`: it serves the twin to a client that asks for `text/markdown`, and
+  `_routes.json` keeps every static file out of it. `landing-structured-data.astro` writes the
+  Landing's JSON-LD (WebSite, MobileApplication, Person, Organization with its logo and `sameAs`,
+  FAQPage). The bin `byarcadia-website-indexnow` sends the built sitemap's URLs to IndexNow on deploy.
+  `registerSiteTests` checks all of it against the build.
+
+- f7e7cd4: The first slice of the integration. A Consumer Site adds `website({ config, layout })` to
+  `astro.config.ts` with its Site config, which the integration parses with zod and refuses with the
+  path of each missing or malformed field. The integration owns `i18n`, `site` and `trailingSlash` and
+  refuses a site that sets them. It writes the sitemap with hreflang and `x-default`, injects
+  `robots.txt` with content signals and the 404 of every Locale in the site's layout, and writes
+  `_headers`, `_redirects` with the `/get` Campaign link, and `_routes.json`. The components
+  `layout.astro`, `metadata.astro` and `language-switcher.astro` give every page its head: title
+  template, canonical, hreflang, Open Graph per Locale, the Twitter card, theme colours, the Smart App
+  Banner and the Search Console tag. `registerSiteTests` in the `testing` entry checks all of it against
+  a site's build, titles at most 60 characters and descriptions at most 160. The Package skill
+  `byarcadia-app-website` describes the Site config, the areas and the quality bar.
+- 913a204: The Package skill `byarcadia-app-website-design` carries an agent from a Consumer Site's app to the
+  site's `PRODUCT.md` and `DESIGN.md`. It takes the app's tokens into the site's palette with every
+  difference named, keeps the Taste baseline, and runs the critique loop until its score rises over the
+  last run on the same heuristics, across phone, tablet and desktop widths, both themes and every Locale.
+- ca5b863: **Breaking:** every Locale's `dictionary` in the Site config needs the `guides` strings (`title`, `lead`, `published`, `updated`, `related`, `all`, `feed`, `empty`, `cta`), and `src/content.config.ts` declares `guides: defineCollection({ loader: guidesLoader(), schema: guideSchema })`.
+
+  Add Guides: a site adds one Markdown file per Locale at `src/content/guides/<locale>/<slug>.md` and gets the Guide page with `og:type` `article`, an Article JSON-LD by the app's maker and the App Store CTA at its close, the Guides index and the RSS feed of every Locale, related Guides, hreflang between real Twins only, the sitemap `lastmod`, and the default Locale's Guides in `llms.txt`. A Locale with no Guide gets a `noindex` index outside the sitemap. A missing or unknown front matter field, an unknown or self `related` slug, or a link to a Guide that does not exist fails the build. `website({ guide })` takes the site's component around a Guide's text; `guides-list.astro` and `guides-link.astro` give a Landing its list and a header its link. `registerSiteTests` checks every Guide the build wrote.
+
+- 2de1fc2: Legal pages, the About page and the App Store. A Consumer Site writes `src/legal/<locale>/privacy.md`, `src/legal/<locale>/terms.md` and `src/about/<locale>.md`, and the integration injects their pages in every Locale: a typed last-updated date that every Locale shares, the notice that the English version is binding on a translation, and the footer links through `footer-links.astro`. `app-store-cta.astro` renders Apple's official badge in the page's Locale, `get-app-link.astro` the text link, and every App Store link is a Campaign link `site-<page type>-<placement>-<locale>` with the provider token of the Site config. The Site config's dictionary gains `appStore`, `footer` and `legal`. `registerSiteTests` checks the pages, their dates and notice, the EULA link of the Terms, the footer links, every Campaign link and the one contact address.
+- 5d2adc9: Add the Package skill `byarcadia-app-website-new`: it carries a new site from its brief to its first Guides, phase by phase, hands each phase to the skill that owns it, and holds the infrastructure playbook (Cloudflare Pages, the GitHub secrets, the DNS record in `byarcadia-infra`, email obfuscation, IndexNow, Search Console and Bing) and the day-one checklist. The skills `byarcadia-app-website-seo` and `byarcadia-app-website-sync` name the Site config fields by their keys.

@@ -1,0 +1,16 @@
+# @byarcadia-app/create-website
+
+## 0.1.0
+
+### Minor Changes
+
+- 8bd7afb: The Scaffold. `pnpm create @byarcadia-app/website` asks for the Site config (the app's name, the
+  domain, the App Store ID, the provider token, the Locales, the contact, the maker, the app's
+  repository and the Pages project), each one a flag as well, and writes a Consumer Site from the
+  template in its own tarball. The site builds, passes its Gate and deploys: `astro.config.ts` with the
+  integration, the Site config, the English dictionary and one per Locale, the token block of
+  `global.css`, Landing section stubs, Legal and About Markdown stubs in every Locale, `AGENTS.md` with
+  its Task Router, `PRODUCT.md` and `DESIGN.md` stubs, the Gate in `.ai/agentic.config.json`,
+  `references.json` pointing at the app, the skills sync that links the Package skills and fetches the
+  pinned third-party skills on install, the deploy workflow with IndexNow, and a test file that calls
+  `registerSiteTests`. Its README points at the infrastructure playbook of `byarcadia-app-website-new`.
