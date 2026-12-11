@@ -75,12 +75,12 @@ export const aiSeoOutput = (config: SiteConfig): AstroIntegration => ({
 
       for (const page of pages) {
         const html = await readFile(at(page), "utf8");
+        if (isNoindexPage(html)) {
+          noindexPaths.push(pageUrlPath(page));
+        }
         // A redirect Astro writes for its `redirects` option is no page and gets no twin.
         if (isRedirectPage(html)) {
           continue;
-        }
-        if (isNoindexPage(html)) {
-          noindexPaths.push(pageUrlPath(page));
         }
         const pageUrl = new URL(page.replace(/(index|404)\.html$/, ""), config.url);
         const twin = toTwin(html, pageUrl);

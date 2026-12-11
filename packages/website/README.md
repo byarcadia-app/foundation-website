@@ -339,11 +339,12 @@ What an assistant, an agent and a search engine read beyond the pages, all from 
 - **Markdown twins.** The build writes `index.md` beside every `index.html`, and `404.md` beside every
   404, from the page's `<main>`, its title, description and canonical. Every indexable page links its
   twin as `<link rel="alternate" type="text/markdown">`. `llms-full.txt` holds the twin of each
-  default-Locale page `llms.txt` links. `_headers` keeps `llms-full.txt` and the 404 twins out of the
-  index with `X-Robots-Tag: noindex`.
+  default-Locale page `llms.txt` links. `noindex-paths.json` lists the URL path of every `noindex`
+  page. `_headers` keeps `llms-full.txt`, that list and the 404 twins out of the index with
+  `X-Robots-Tag: noindex`.
 - **The Pages Function** answers a request that prefers `text/markdown` with the page's twin, and a
   missing page with its Locale's Markdown 404; a browser gets the HTML page with `Link` headers to its
-  twin, `llms.txt` and the ARD manifest. It reads only the request and the build output, so the site
+  twin, `llms.txt` and the ARD manifest; a page on `noindex-paths.json` gets no twin header. It reads only the request and the build output, so the site
   re-exports it in one line, and `_routes.json` keeps every static file out of it:
 
   ```ts

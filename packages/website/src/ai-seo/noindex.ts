@@ -10,9 +10,12 @@ export const isNoindexPage = (html: string): boolean =>
     ([tag]) => /\sname="robots"/i.test(tag) && /\scontent="[^"]*\bnoindex\b/i.test(tag),
   );
 
-/** The URL path of the built page `file`: `x/index.html` → `/x/`, and `x/404.html` → `/x/404/`. */
+/**
+ * The URL path of the built page `file`, percent-encoded as a request's path is: `x/index.html` →
+ * `/x/`, and `x/404.html` → `/x/404/`.
+ */
 export const pageUrlPath = (file: string): string =>
-  `/${file.replace(/index\.html$/, "").replace(/404\.html$/, "404/")}`;
+  encodeURI(`/${file.replace(/index\.html$/, "").replace(/404\.html$/, "404/")}`);
 
 /** The paths in the list's JSON `text`; a text that is no list of strings gives none. */
 export const parseNoindexList = (text: string): string[] => {
