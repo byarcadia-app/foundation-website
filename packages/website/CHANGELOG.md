@@ -1,5 +1,11 @@
 # @byarcadia-app/website
 
+## 0.3.3
+
+### Patch Changes
+
+- 5f60054: `pnpm create @byarcadia-app/website --help` gives the start command with `--config.minimumReleaseAgeExclude='@byarcadia-app/*'`, as the Scaffold's README does, and says what the flag is for. Both Packages publish through npm trusted publishing, with no npm token, so each version carries provenance.
+
 ## 0.3.2
 
 ### Patch Changes
