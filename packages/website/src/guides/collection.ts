@@ -62,8 +62,12 @@ const collectionMismatch = (listed: readonly string[], loaded: readonly string[]
 };
 
 const readAllGuides = async (): Promise<Guide[]> => {
-  const entries = z.array(entrySchema).parse(await getCollection("guides"));
   const listed = listedIds().toSorted();
+  // Astro warns when it reads a collection with no entry, and a site with no Guide has none to read.
+  if (listed.length === 0) {
+    return [];
+  }
+  const entries = z.array(entrySchema).parse(await getCollection("guides"));
   const loaded = entries.map(({ id }) => id).toSorted();
   if (listed.join("\n") !== loaded.join("\n")) {
     throw collectionMismatch(listed, loaded);

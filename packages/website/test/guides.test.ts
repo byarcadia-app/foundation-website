@@ -3,7 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { afterEach, describe, expect, it } from "vitest";
+import type { LoaderContext } from "astro/loaders";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { guidesArea } from "../src/guides/area.ts";
 import { guideGraph } from "../src/guides/article.ts";
@@ -20,7 +21,7 @@ import {
   splitGuideId,
   toGuidePages,
 } from "../src/guides/paths.ts";
-import { guideSchema } from "../src/guides/schema.ts";
+import { guideSchema, guidesLoader } from "../src/guides/schema.ts";
 import { parseSiteConfig } from "../src/site-config.ts";
 import { xmlProblems, xmlTexts } from "../src/testing/xml.ts";
 import { testConfig } from "./config.ts";
@@ -360,6 +361,58 @@ describe("listGuideIds", () => {
 
   it("lists nothing when the folder does not exist", () => {
     expect(listGuideIds(join(tempDir(), "missing"))).toEqual([]);
+  });
+});
+
+// Astro's glob loader reads the store and the logger first, so a context whose every other member
+// throws shows whether the loader went on to the glob: it did if `load` rejects.
+// A member that throws on any read shows whether the loader went on to Astro's glob loader.
+const untouched = (): object =>
+  new Proxy(
+    {},
+    {
+      get: () => {
+        throw new Error("glob ran");
+      },
+    },
+  );
+
+const loaderContext = (
+  root: string,
+  options: { watcher?: object; store?: object } = {},
+): LoaderContext =>
+  // SAFETY: a test double; the loader reads `config.root`, `watcher` and `store.clear`, and the glob loader throws on the rest.
+  ({
+    config: { root: pathToFileURL(`${root}/`) },
+    logger: untouched(),
+    store: options.store ?? untouched(),
+    watcher: options.watcher,
+  }) as LoaderContext;
+
+describe("guidesLoader", () => {
+  it("loads nothing from a build of a site with no Guides folder or an empty one, and empties the store", async () => {
+    const dir = tempDir();
+    const clear = vi.fn();
+    await expect(
+      guidesLoader().load(loaderContext(dir, { store: { clear } })),
+    ).resolves.toBeUndefined();
+    mkdirSync(join(dir, "src/content/guides"), { recursive: true });
+    await expect(
+      guidesLoader().load(loaderContext(dir, { store: { clear } })),
+    ).resolves.toBeUndefined();
+    expect(clear).toHaveBeenCalledTimes(2);
+  });
+
+  it("hands a site with a Guide to Astro's glob loader", async () => {
+    const dir = tempDir();
+    write(dir, "src/content/guides/en/a.md", "");
+    await expect(guidesLoader().load(loaderContext(dir))).rejects.toThrow("glob ran");
+  });
+
+  it("hands the dev server to the glob loader even with no Guide, so a first Guide shows", async () => {
+    await expect(guidesLoader().load(loaderContext(tempDir(), { watcher: {} }))).rejects.toThrow(
+      "glob ran",
+    );
   });
 });
 
