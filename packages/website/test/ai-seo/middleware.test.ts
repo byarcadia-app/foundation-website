@@ -53,6 +53,7 @@ describe("onRequest", () => {
     "/privacy/index.md": "# Privacy",
     "/404.md": "# Not found",
     "/pl/404.md": "# Nie znaleziono",
+    "/noindex-paths.json": JSON.stringify(["/404/", "/pl/guides/"]),
   };
   const env = {
     ASSETS: {
@@ -86,6 +87,34 @@ describe("onRequest", () => {
     );
     expect(response.headers.get("Link") ?? "").toMatch(/<\/llms\.txt>; rel="describedby"/);
     expect(response.headers.get("Link") ?? "").toMatch(/<\/\.well-known\/ard\.json>; rel="ard"/);
+  });
+
+  it("leaves the twin link off a noindex page and keeps its other links", async () => {
+    for (const path of ["/pl/guides/", "/404/"]) {
+      const response = await onRequest({ request: request(path, browser), env, next: html() });
+      const link = response.headers.get("Link") ?? "";
+      expect(link, path).not.toContain('rel="alternate"');
+      expect(link, path).toMatch(/<\/llms\.txt>; rel="describedby"/);
+    }
+  });
+
+  it("keeps the twin link on a page the list does not name", async () => {
+    const response = await onRequest({ request: request("/guides/", browser), env, next: html() });
+
+    expect(response.headers.get("Link") ?? "").toContain(
+      '</guides/index.md>; rel="alternate"; type="text/markdown"',
+    );
+  });
+
+  it("keeps the twin link when the build wrote no list", async () => {
+    const bare = { ASSETS: { fetch: async () => new Response("missing", { status: 404 }) } };
+    const response = await onRequest({
+      request: request("/pl/guides/", browser),
+      env: bare,
+      next: html(),
+    });
+
+    expect(response.headers.get("Link") ?? "").toContain('rel="alternate"');
   });
 
   it("answers a missing page with the Markdown 404 of its language", async () => {

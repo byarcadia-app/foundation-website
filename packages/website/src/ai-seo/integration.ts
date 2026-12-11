@@ -13,6 +13,7 @@ import { indexNowKeyFile } from "./indexnow.ts";
 import { buildLlmsFull, notFoundLinks } from "./llms-full.ts";
 import { formatTwin, isRedirectPage, toTwin } from "./markdown-twin.ts";
 import type { Twin } from "./markdown-twin.ts";
+import { isNoindexPage, noindexListPath, pageUrlPath } from "./noindex.ts";
 
 // The AI-SEO layer's part of the build: the text routes it injects, and what it writes once every
 // page is built: the Markdown twins, `llms-full.txt`, the agent-discovery files and their headers.
@@ -36,11 +37,11 @@ export const notFoundTwinFile = (locale: Locale): string =>
   locale === defaultLocale ? "404.md" : `${locale}/404.md`;
 
 /**
- * The `_headers` rules of the AI-SEO files: `llms-full.txt` and the 404 twins are no search results.
+ * The `_headers` rules of the AI-SEO files: `llms-full.txt`, the list of noindex pages and the 404 twins are no search results.
  * The Pages Function marks a 404 twin it serves the same way.
  */
 export const aiSeoHeaders = (locales: readonly Locale[]): string =>
-  ["/llms-full.txt", ...locales.map((locale) => `/${notFoundTwinFile(locale)}`)]
+  ["/llms-full.txt", noindexListPath, ...locales.map((locale) => `/${notFoundTwinFile(locale)}`)]
     .map((path) => `${path}\n  X-Robots-Tag: noindex\n`)
     .join("\n");
 
@@ -70,12 +71,16 @@ export const aiSeoOutput = (config: SiteConfig): AstroIntegration => ({
       const locales = Object.keys(config.locales);
       const pages = await builtPages(dir);
       const twins = new Map<string, Twin>();
+      const noindexPaths: string[] = [];
 
       for (const page of pages) {
         const html = await readFile(at(page), "utf8");
         // A redirect Astro writes for its `redirects` option is no page and gets no twin.
         if (isRedirectPage(html)) {
           continue;
+        }
+        if (isNoindexPage(html)) {
+          noindexPaths.push(pageUrlPath(page));
         }
         const pageUrl = new URL(page.replace(/(index|404)\.html$/, ""), config.url);
         const twin = toTwin(html, pageUrl);
@@ -91,12 +96,15 @@ export const aiSeoOutput = (config: SiteConfig): AstroIntegration => ({
         throw new Error("@byarcadia-app/website: the build wrote no llms.txt to read.");
       }
       const llmsTxt = await readFile(at("llms.txt"), "utf8");
+      await write(noindexListPath.slice(1), `${JSON.stringify(noindexPaths.toSorted())}\n`);
       await write("llms-full.txt", buildLlmsFull({ llmsTxt, site: config.url, locales, twins }));
       for (const { path, content } of agentDiscoveryFiles(config, llmsTxt)) {
         await write(path, content);
       }
       await appendFile(at("_headers"), `\n${aiSeoHeaders(locales)}`);
-      logger.info(`Wrote the Markdown twins, llms-full.txt and the agent-discovery files`);
+      logger.info(
+        `Wrote the Markdown twins, the noindex list, llms-full.txt and the agent-discovery files`,
+      );
     },
   },
 });
