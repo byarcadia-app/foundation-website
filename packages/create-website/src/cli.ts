@@ -12,7 +12,10 @@ import { collectAnswers, type Ask } from "./collect.ts";
 import { createSite } from "./create-site.ts";
 import { badgeLocales } from "./locales.ts";
 
-const usage = `Usage: pnpm create @byarcadia-app/website [directory] [options]
+const usage = `Usage: pnpm --config.minimumReleaseAgeExclude='@byarcadia-app/*' create @byarcadia-app/website [directory] [options]
+
+The --config flag exempts @byarcadia-app/* from a global minimumReleaseAge, which rejects a release
+of the Scaffold in its first week.
 
 Options, each answering one question:
 ${questions.map(({ flag, prompt }) => `  --${flag.padEnd(16)} ${prompt}`).join("\n")}
