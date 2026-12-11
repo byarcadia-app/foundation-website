@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import type { LoaderContext } from "astro/loaders";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { guidesArea } from "../src/guides/area.ts";
@@ -20,7 +21,7 @@ import {
   splitGuideId,
   toGuidePages,
 } from "../src/guides/paths.ts";
-import { guideSchema } from "../src/guides/schema.ts";
+import { guideSchema, guidesLoader } from "../src/guides/schema.ts";
 import { parseSiteConfig } from "../src/site-config.ts";
 import { xmlProblems, xmlTexts } from "../src/testing/xml.ts";
 import { testConfig } from "./config.ts";
@@ -360,6 +361,45 @@ describe("listGuideIds", () => {
 
   it("lists nothing when the folder does not exist", () => {
     expect(listGuideIds(join(tempDir(), "missing"))).toEqual([]);
+  });
+});
+
+// Astro's glob loader reads the store and the logger first, so a context whose every other member
+// throws shows whether the loader went on to the glob: it did if `load` rejects.
+const loaderContext = (root: string, watcher?: object): LoaderContext => {
+  const untouched = new Proxy(
+    {},
+    {
+      get: () => {
+        throw new Error("glob ran");
+      },
+    },
+  );
+  // SAFETY: a test double; the loader reads `config.root` and `watcher`, and the glob loader throws on the rest.
+  return {
+    config: { root: pathToFileURL(`${root}/`) },
+    logger: untouched,
+    store: untouched,
+    watcher,
+  } as LoaderContext;
+};
+
+describe("guidesLoader", () => {
+  it("loads nothing from a build of a site with no Guides folder or an empty one", async () => {
+    const dir = tempDir();
+    await expect(guidesLoader().load(loaderContext(dir))).resolves.toBeUndefined();
+    mkdirSync(join(dir, "src/content/guides"), { recursive: true });
+    await expect(guidesLoader().load(loaderContext(dir))).resolves.toBeUndefined();
+  });
+
+  it("hands a site with a Guide to Astro's glob loader", async () => {
+    const dir = tempDir();
+    write(dir, "src/content/guides/en/a.md", "");
+    await expect(guidesLoader().load(loaderContext(dir))).rejects.toThrow();
+  });
+
+  it("hands the dev server to the glob loader even with no Guide, so a first Guide shows", async () => {
+    await expect(guidesLoader().load(loaderContext(tempDir(), {}))).rejects.toThrow();
   });
 });
 

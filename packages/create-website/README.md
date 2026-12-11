@@ -5,8 +5,12 @@ builds, passes its Gate and deploys to Cloudflare Pages, built on
 [`@byarcadia-app/website`](../website/README.md). The site owns every file it writes from then on.
 
 ```sh
-pnpm create @byarcadia-app/website
+pnpm --config.minimumReleaseAgeExclude='@byarcadia-app/*' create @byarcadia-app/website
 ```
+
+The flag exempts the first-party scope from a global `minimumReleaseAge`, which otherwise rejects a
+release of the Scaffold for its first week: `pnpm create` runs in a folder with no
+`pnpm-workspace.yaml` to carry the exclusion, and the site it writes does carry it.
 
 The `byarcadia-app-website-new` skill runs it as phase 2 of a new site, with the answers from the
 site's brief.

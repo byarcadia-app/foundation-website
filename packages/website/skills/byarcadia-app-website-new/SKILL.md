@@ -71,8 +71,10 @@ in `src/site.config.ts`.
 
 ### 2. Scaffold
 
-`pnpm create @byarcadia-app/website` writes the site; answer its questions from the brief. Then,
-with `byarcadia-app-website`:
+`pnpm --config.minimumReleaseAgeExclude='@byarcadia-app/*' create @byarcadia-app/website` writes the
+site; answer its questions from the brief. The flag exempts the first-party scope from a global
+`minimumReleaseAge`, which rejects a release of the Scaffold for its first week; the site it writes
+carries the exclusion itself. Then, with `byarcadia-app-website`:
 
 - Check `src/site.config.ts` against the brief, row by row.
 - Point the site's References at the app's repository and sync them: `references/<app>/` holds the

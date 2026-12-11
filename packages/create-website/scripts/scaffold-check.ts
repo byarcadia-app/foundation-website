@@ -1,4 +1,4 @@
-import { execFileSync, type ExecFileSyncOptions } from "node:child_process";
+import { execFileSync, spawnSync, type ExecFileSyncOptions } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -17,7 +17,8 @@ import lock from "../template/skills-lock.json" with { type: "json" };
 // `pnpm --filter @byarcadia-app/create-website scaffold:check [--keep]`: proves the Scaffold as a
 // developer meets it. It packs both Packages, runs the bin of the packed create-website, so the
 // template comes from the tarball, installs the site against the packed website, checks that every
-// Package skill and pinned third-party skill is linked, commits, and runs the site's own Gate. The
+// Package skill and pinned third-party skill is linked, commits, builds the site and checks that the
+// build of a site with no Guide prints no warning about them, and runs the site's own Gate. The
 // website Package is not on npm before its first publish, so the site installs its tarball.
 
 const repository = fileURLToPath(new URL("../../../", import.meta.url));
@@ -42,6 +43,24 @@ const pack = (name: string): string => {
     throw new Error(`pnpm pack wrote no tarball for ${name} to ${packs}`);
   }
   return join(packs, tarball);
+};
+
+// What Astro prints for a `guides` collection with no folder and no entry.
+const guideWarnings = [
+  /The base directory ".*guides.*" does not exist/,
+  /The collection "guides" does not exist or is empty/,
+];
+
+/** Runs a command in `cwd`, prints what it wrote to stdout and stderr, and returns both together. */
+const capture = (command: string, args: readonly string[], cwd: string): string => {
+  console.log(`\n$ ${command} ${args.join(" ")}`);
+  const result = spawnSync(command, args, { cwd, encoding: "utf8" });
+  const output = `${result.stdout}${result.stderr}`;
+  process.stdout.write(output);
+  if (result.status !== 0) {
+    throw new Error(`${command} ${args.join(" ")} exited with ${String(result.status)}`);
+  }
+  return output;
 };
 
 /** The names of the skills under `dir`: each folder that holds a SKILL.md. */
@@ -127,6 +146,17 @@ try {
     ],
     inSite,
   );
+
+  // A site fresh from the Scaffold has no Guide: its first build is quiet about them.
+  const build = capture("pnpm", ["build"], site);
+  const warned = guideWarnings.filter((warning) => warning.test(build));
+  if (warned.length > 0) {
+    throw new Error(
+      `The build of a site with no Guide warns about them: ${warned.map(String).join(", ")}`,
+    );
+  }
+  console.log(`\nThe first build of the fresh site prints no warning about the Guides.`);
+
   run("pnpm", ["check"], inSite);
   console.log(`\nThe site the Scaffold writes passes its Gate.`);
 } finally {

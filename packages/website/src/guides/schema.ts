@@ -1,6 +1,10 @@
+import { fileURLToPath } from "node:url";
+
 import { glob } from "astro/loaders";
+import type { Loader } from "astro/loaders";
 import { z } from "astro/zod";
 
+import { listGuideIds } from "./files.ts";
 import { guidesFolder } from "./paths.ts";
 
 // What a site's `src/content.config.ts` gives its `guides` collection:
@@ -36,6 +40,21 @@ export const guideSchema = z
 /** The front matter of a Guide, once parsed. */
 export type GuideData = z.output<typeof guideSchema>;
 
-/** The loader of the `guides` collection: every `src/content/guides/<locale>/<slug>.md`. */
-export const guidesLoader = (): ReturnType<typeof glob> =>
-  glob({ pattern: "*/*.md", base: `./${guidesFolder}` });
+/**
+ * The loader of the `guides` collection: every `src/content/guides/<locale>/<slug>.md`. A build or a
+ * sync of a site with no Guide loads nothing, so Astro's glob loader does not warn about a folder
+ * that is missing or empty. The dev server always loads, so a first Guide added while it runs shows.
+ */
+export const guidesLoader = (): Loader => {
+  const loader = glob({ pattern: "*/*.md", base: `./${guidesFolder}` });
+  return {
+    ...loader,
+    load: async (context) => {
+      const dir = fileURLToPath(new URL(`${guidesFolder}/`, context.config.root));
+      if (context.watcher === undefined && listGuideIds(dir).length === 0) {
+        return;
+      }
+      await loader.load(context);
+    },
+  };
+};
