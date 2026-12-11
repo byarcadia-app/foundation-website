@@ -88,8 +88,8 @@ commits, and runs the site's own `pnpm check`. CI's Scaffold job runs it on ever
 
 ## Release
 
-Merging the version pull request publishes the Package once `NPM_TOKEN` is set; [the first publish](../../.changeset/README.md#the-first-publish)
-needs the developer. It releases in a fixed group with `@byarcadia-app/website` (`.changeset/config.json`): a release of the website writes the template's pin, so the Scaffold releases with it and a new site installs that version.
+Merging the version pull request publishes the Package through npm trusted publishing, and
+[the first publish](../../.changeset/README.md#the-first-publish) of a new Package needs the developer. It releases in a fixed group with `@byarcadia-app/website` (`.changeset/config.json`): a release of the website writes the template's pin, so the Scaffold releases with it and a new site installs that version.
 
 ## License
 
