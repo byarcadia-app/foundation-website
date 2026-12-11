@@ -8,6 +8,7 @@ import { indexNowBodyOfBuild, indexNowKeyFile } from "../ai-seo/indexnow.ts";
 import { notFoundTwinFile } from "../ai-seo/integration.ts";
 import { llmsCampaign } from "../ai-seo/llms.ts";
 import { onRequest } from "../ai-seo/middleware.ts";
+import { isNoindexPage, noindexListPath, pageUrlPath } from "../ai-seo/noindex.ts";
 import { appStoreUrl, withCampaign } from "../campaigns.ts";
 import { aboutPath } from "../legal.ts";
 import { defaultLocale, localeUrl, splitPathname } from "../locales.ts";
@@ -156,7 +157,7 @@ export const registerAiSeoTests = ({
       }
       return html(notFoundFile(splitPathname(pathname, locales).locale), 404);
     };
-    const request = (pathname: string, accept: string) =>
+    const request = (pathname: string, accept: string, next?: () => Promise<Response>) =>
       onRequest({
         request: new Request(absolute(pathname), { headers: { Accept: accept } }),
         env: {
@@ -167,7 +168,7 @@ export const registerAiSeoTests = ({
                 : new Response(null, { status: 404 }),
           },
         },
-        next: async () => serve(pathname),
+        next: next ?? (async () => serve(pathname)),
       });
 
     it.each(locales)("answers text/markdown with the twin of the Landing in %s", async (locale) => {
@@ -182,6 +183,36 @@ export const registerAiSeoTests = ({
       expect(await response.text()).toBe(read("index.html"));
       expect(response.headers.get("Vary")).toBe("Accept");
       expect(response.headers.get("Link")).toContain('</index.md>; rel="alternate"');
+    });
+
+    it("lists every noindex page of the build, and no indexable one", () => {
+      const pages = files().filter((file) => /(^|\/)(index|404)\.html$/.test(file));
+      const noindex = pages.filter((file) => isNoindexPage(read(file)));
+      expect(noindex.length).toBeGreaterThan(0);
+      const listed: unknown = JSON.parse(read(noindexListPath.slice(1)));
+      expect(listed).toEqual(noindex.map(pageUrlPath).toSorted());
+      for (const { pathname } of indexedPages()) {
+        expect(listed, pathname).not.toContain(pathname);
+      }
+    });
+
+    it("leaves the twin link off a noindex page", async () => {
+      const listed = z.array(z.string()).parse(JSON.parse(read(noindexListPath.slice(1))));
+      expect(listed).toContain(pageUrlPath(notFoundFile(defaultLocale)));
+      for (const path of listed) {
+        // Whatever the page's file, the Function sees an HTML page that answers 200.
+        const response = await request(path, browserAccept, async () => html("index.html"));
+        expect(response.headers.get("Link") ?? "", path).not.toContain('rel="alternate"');
+      }
+    });
+
+    it("keeps the twin link on every indexable page", async () => {
+      for (const { pathname } of indexedPages()) {
+        const response = await request(pathname, browserAccept);
+        expect(response.headers.get("Link") ?? "", pathname).toContain(
+          `<${pathname}index.md>; rel="alternate"; type="text/markdown"`,
+        );
+      }
     });
 
     it.each(locales)(

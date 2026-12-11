@@ -2,7 +2,10 @@
 // prefers text/markdown gets the page's Markdown twin, or the Markdown 404 for a page that does not
 // exist; everyone else gets the HTML page. Both carry `Vary: Accept`, since one URL answers with two
 // bodies. It reads nothing but the request and the build output, so the Function bundles no Site
-// config, and it types the Pages context itself, so the site needs no Workers types.
+// config, and it types the Pages context itself, so the site needs no Workers types. The pages that
+// carry `noindex` come from a list the build writes, never from the HTML.
+
+import { noindexListPath, parseNoindexList } from "./noindex.ts";
 
 export type PagesContext = {
   request: Request;
@@ -93,6 +96,12 @@ const notFoundTwin = async (url: URL, assets: PagesContext["env"]["ASSETS"]): Pr
   return assets.fetch(new URL("/404.md", url));
 };
 
+/** Whether the build listed the path of `url` as a noindex page; a missing list names none. */
+const isNoindex = async (url: URL, assets: PagesContext["env"]["ASSETS"]): Promise<boolean> => {
+  const list = await assets.fetch(new URL(noindexListPath, url));
+  return list.ok && parseNoindexList(await list.text()).includes(url.pathname);
+};
+
 export const onRequest = async ({ request, env, next }: PagesContext): Promise<Response> => {
   const url = new URL(request.url);
   if (request.method !== "GET" && request.method !== "HEAD") {
@@ -152,10 +161,13 @@ export const onRequest = async ({ request, env, next }: PagesContext): Promise<R
     url.pathname.endsWith("/") &&
     page.headers.get("Content-Type")?.startsWith("text/html")
   ) {
-    response.headers.append(
-      "Link",
-      `<${url.pathname}index.md>; rel="alternate"; type="text/markdown"`,
-    );
+    // A noindex page has no twin worth pointing at: the head leaves its twin link off too.
+    if (!(await isNoindex(url, env.ASSETS))) {
+      response.headers.append(
+        "Link",
+        `<${url.pathname}index.md>; rel="alternate"; type="text/markdown"`,
+      );
+    }
     response.headers.append("Link", '</llms.txt>; rel="describedby"; type="text/plain"');
     response.headers.append("Link", '</.well-known/ard.json>; rel="ard"; type="application/json"');
   }
