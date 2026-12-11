@@ -42,5 +42,6 @@ through the trusted publisher would fail a site's install, so a release never fa
 
 npm sets a trusted publisher only on a package it already has
 ([`npm trust`](https://docs.npmjs.com/cli/v11/commands/npm-trust/)). A new Package that is not
-`private` therefore needs the developer: they publish its first version from their own npm account,
-then add its trusted publisher as above. From then on, the workflow releases it.
+`private` therefore needs the developer before a version pull request that releases it merges: they
+publish its first version from their own npm account, then add its trusted publisher as above. Until
+then the release cannot publish it; from then on, the workflow releases it.

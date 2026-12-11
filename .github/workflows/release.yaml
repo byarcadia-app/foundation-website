@@ -167,8 +167,10 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           package-manager-cache: false
 
+      # The pack job built the tarballs, so this install only brings the Changesets CLI. Every step
+      # here can request the OIDC token, so no dependency's install script runs in this job.
       - name: 🧰 Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --ignore-scripts
 
       # Publishes the tarballs the pack job built; access comes from `.changeset/config.json`, and
       # a private Package is never in the plan. `changeset publish` runs `pnpm publish` on each
