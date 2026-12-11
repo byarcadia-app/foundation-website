@@ -1,5 +1,12 @@
 # @byarcadia-app/create-website
 
+## 0.3.1
+
+### Patch Changes
+
+- e5acbe4: The Scaffold is published to npm, so `pnpm create @byarcadia-app/website` fetches it. Its template pins
+  `@byarcadia-app/website` to the version it is released with.
+
 ## 0.3.0
 
 ### Patch Changes
