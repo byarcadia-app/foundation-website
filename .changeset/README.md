@@ -23,8 +23,8 @@ publishing.
 
 ## The first publish
 
-`@byarcadia-app/website` is not `private`. A push to `main` with pending changesets only opens or
-updates the version pull request, and merging that pull request publishes the `0.x` version. The first
+`@byarcadia-app/website` and `@byarcadia-app/create-website` are not `private`. A push to `main` with pending changesets only opens or
+updates the version pull request, and merging that pull request publishes the `0.x` version of both, which release in a fixed group. The first
 publish needs the developer:
 
 1. On npmjs.com, create a granular access token with read and write on the `@byarcadia-app` scope and
