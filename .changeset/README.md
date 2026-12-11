@@ -15,29 +15,33 @@ paragraph. The conventions come from Foundation's
    versions and writes the changelogs, then `oxfmt` formats them. GitHub does not run the Gate on it,
    because `GITHUB_TOKEN` opened it.
 2. Merging it leaves a version that npm does not have yet. The workflow runs `pnpm check`, packs
-   every Package that is not private and publishes it with public access, then creates a git tag and a
-   GitHub release for each. A private Package is versioned and never packed.
+   every Package that is not private and publishes it with public access through
+   [trusted publishing](#trusted-publishing), then creates a git tag and a GitHub release for each. A
+   private Package is versioned and never packed.
 
+`@byarcadia-app/website` and `@byarcadia-app/create-website` release in a fixed group.
+`workflow_dispatch` starts the same run without a push, such as again after a publish that failed.
 `pnpm changeset publish-plan` after `pnpm build` shows what the next release publishes, without
-publishing.
+publishing. A Package ships what its `files` entry lists; `pnpm pack --dry-run` in the Package shows
+it.
+
+## Trusted publishing
+
+The release holds no npm token. Each Package has a trusted publisher in its settings on npmjs.com:
+GitHub Actions, organization `byarcadia-app`, repository `foundation-website`, workflow
+`release.yaml`, allowed to run `npm publish` and `npm stage publish`. Only the `publish` job has
+`id-token: write`. `changeset publish` runs `pnpm publish` on each tarball, and pnpm exchanges the
+job's OIDC token for a short-lived npm token scoped to that Package. The repository is public, so
+each version carries provenance.
+
+A Consumer Site installs with `trustPolicy: no-downgrade`, which rejects a version whose trust
+evidence is weaker than an earlier version's. A version published with a token after one published
+through the trusted publisher would fail a site's install, so a release never falls back to a token.
 
 ## The first publish
 
-`@byarcadia-app/website` and `@byarcadia-app/create-website` are not `private`. A push to `main` with pending changesets only opens or
-updates the version pull request, and merging that pull request publishes the `0.x` version of both, which release in a fixed group. The first
-publish needs the developer:
-
-1. On npmjs.com, create a granular access token with read and write on the `@byarcadia-app` scope and
-   "Bypass two-factor authentication" checked. Save it with
-   `gh secret set NPM_TOKEN --repo byarcadia-app/foundation-website`. The organization's `NPM_TOKEN`
-   reaches the repository too, and a repository secret of the same name overrides it. Without either,
-   the run ends with a notice and publishes nothing.
-2. Merge the version pull request. The workflow then publishes the version npm does not have.
-   `workflow_dispatch` starts the same run without a push. A Package ships what its `files` entry lists;
-   `pnpm pack --dry-run` in the Package shows it.
-3. Switch to trusted publishing once the Package exists on npm: add a trusted publisher in its npm
-   settings (GitHub Actions, organization `byarcadia-app`, repository `foundation-website`, workflow
-   `release.yaml`), add `id-token: write` to the `publish` job, remove `NODE_AUTH_TOKEN`, `registry-url`
-   and the token check from the workflow, release once, then delete the secret and revoke the token.
-
-An npm write token lives at most 90 days: rotate it before it expires until step 3 is done.
+npm sets a trusted publisher only on a package it already has
+([`npm trust`](https://docs.npmjs.com/cli/v11/commands/npm-trust/)). A new Package that is not
+`private` therefore needs the developer before a version pull request that releases it merges: they
+publish its first version from their own npm account, then add its trusted publisher as above. Until
+then the release cannot publish it; from then on, the workflow releases it.

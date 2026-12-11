@@ -5,11 +5,11 @@ on. `CLAUDE.md` is a symlink to this file. Every term in **bold** below is defin
 
 ## What lives here
 
-| unit                            | what it gives a **Consumer Site**                                                                                 |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `@byarcadia-app/website`        | the Astro integration that reads the **Site config** and owns i18n, the head and SEO, AI-SEO, Guides, Legal pages |
-| `@byarcadia-app/create-website` | the **Scaffold**: `pnpm create @byarcadia-app/website` copies it once                                             |
-| `byarcadia-app-website-*`       | the **Package skills**, shipped in the `website` tarball, that carry a site from its brief to its Guides          |
+| unit                            | what it gives a **Consumer Site**                                                                                          |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `@byarcadia-app/website`        | the Astro integration that reads the **Site config** and owns i18n, the head and SEO, AI-SEO, Guides, Legal pages          |
+| `@byarcadia-app/create-website` | the **Scaffold**: `pnpm --config.minimumReleaseAgeExclude='@byarcadia-app/*' create @byarcadia-app/website` copies it once |
+| `byarcadia-app-website-*`       | the **Package skills**, shipped in the `website` tarball, that carry a site from its brief to its Guides                   |
 
 Every Package is extracted from the **Source Site**. An extraction is a release here plus a pull
 request in the Source Site that installs it and deletes its copy ([ADR 0001](docs/adr/0001-a-repository-of-its-own-not-foundation.md)).
@@ -69,8 +69,9 @@ judge the tree: `agents-map`, `markdown-refs`, `markdown-budget`, `pinned-action
 
 - Dependencies are pinned exactly and must be at least 7 days old, `@byarcadia-app/*` and `dw-sdlc`
   aside (`pnpm-workspace.yaml`). Never lower the gate or add an exclusion without asking.
-- The release: a changeset on a Package opens the version pull request, and merging it publishes. A
-  Package publishes only once `NPM_TOKEN` is set, and the first publish needs the developer ([`.changeset/README.md`](.changeset/README.md#the-first-publish)).
+- The release: a changeset on a Package opens the version pull request, and merging it publishes
+  through npm trusted publishing, with no npm token ([`.changeset/README.md`](.changeset/README.md#trusted-publishing)).
+  A new Package's first publish needs the developer ([the first publish](.changeset/README.md#the-first-publish)).
 - The fixture Consumer Site in `fixtures/consumer-site/` is the seam every later ticket tests through
   ([`fixtures/consumer-site/README.md`](fixtures/consumer-site/README.md)).
 - The Scaffold is proven outside the Gate: CI's Scaffold job runs `pnpm scaffold:check` on every pull
