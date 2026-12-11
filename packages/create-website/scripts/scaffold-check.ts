@@ -54,7 +54,10 @@ const guideWarnings = [
 /** Runs a command in `cwd`, prints what it wrote to stdout and stderr, and returns both together. */
 const capture = (command: string, args: readonly string[], cwd: string): string => {
   console.log(`\n$ ${command} ${args.join(" ")}`);
-  const result = spawnSync(command, args, { cwd, encoding: "utf8" });
+  const result = spawnSync(command, args, { cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  if (result.error !== undefined) {
+    throw result.error;
+  }
   const output = `${result.stdout}${result.stderr}`;
   process.stdout.write(output);
   if (result.status !== 0) {

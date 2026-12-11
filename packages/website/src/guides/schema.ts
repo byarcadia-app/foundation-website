@@ -52,6 +52,8 @@ export const guidesLoader = (): Loader => {
     load: async (context) => {
       const dir = fileURLToPath(new URL(`${guidesFolder}/`, context.config.root));
       if (context.watcher === undefined && listGuideIds(dir).length === 0) {
+        // The glob loader would drop the entries of deleted files; with no loader run, the store drops them here.
+        context.store.clear();
         return;
       }
       await loader.load(context);
