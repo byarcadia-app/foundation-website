@@ -1,6 +1,6 @@
 {
   "name": "@byarcadia-app/create-website",
-  "version": "0.3.3",
+  "version": "0.4.0",
   "description": "The Scaffold of a byArcadia Consumer Site: pnpm create @byarcadia-app/website.",
   "keywords": [
     "astro",
