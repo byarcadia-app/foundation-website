@@ -20,7 +20,7 @@ export type FaqItem = { question: string; answer: string };
 /** The facts every graph reads from the Site config. */
 export type GraphConfig = Pick<
   SiteConfig,
-  "appName" | "url" | "appStoreId" | "applicationCategory" | "maker"
+  "appName" | "url" | "appStoreId" | "applicationCategory" | "appSameAs" | "maker"
 >;
 
 export type GraphOptions = {
@@ -54,6 +54,8 @@ const appNode = (ids: Ids, { config, description }: GraphOptions): JsonLdNode =>
   applicationCategory: config.applicationCategory,
   operatingSystem: "iOS",
   installUrl: appStoreUrl(config.appStoreId),
+  // The App Store page is the app's one identity every site has; its own profiles follow.
+  sameAs: [appStoreUrl(config.appStoreId), ...(config.appSameAs ?? [])],
   author: { "@id": ids.author },
   publisher: { "@id": ids.publisher },
 });

@@ -49,7 +49,18 @@ describe("landingGraph", () => {
       applicationCategory: "UtilitiesApplication",
       operatingSystem: "iOS",
       installUrl: "https://apps.apple.com/app/id1234567890",
+      sameAs: ["https://apps.apple.com/app/id1234567890"],
     });
+  });
+
+  it("lists the app's own profiles after its App Store page", () => {
+    const graph = graphOf({
+      config: { ...config, appSameAs: ["https://www.instagram.com/test-app/"] },
+    });
+    expect(nodeOf(graph, "MobileApplication")?.sameAs).toEqual([
+      "https://apps.apple.com/app/id1234567890",
+      "https://www.instagram.com/test-app/",
+    ]);
   });
 
   it("gives the publisher its logo and profiles, and makes the author its founder", () => {

@@ -84,9 +84,11 @@ export const collections = {
 | `contact`                   | the one address the site gives for questions                                   |
 | `themeColors`               | `{ light, dark }`: the browser's `theme-color` per colour scheme, as `#rrggbb` |
 | `searchConsoleVerification` | optional: the content of Google Search Console's HTML tag                      |
+| `bingVerification`          | optional: the content of Bing Webmaster Tools' `msvalidate.01` tag             |
 | `locales`                   | each Locale by its code, `en` among them, in the language switcher's order     |
 | `maker`                     | the author and the publisher the JSON-LD names: see [AI-SEO](#ai-seo)          |
 | `applicationCategory`       | the app's schema.org category, such as `WeatherApplication`                    |
+| `appSameAs`                 | optional: the app's own profiles, such as Instagram, in the app's `sameAs`     |
 | `llms`                      | the copy of `llms.txt`: what the app is, when it fits, when it does not        |
 | `agentSkill`                | the site as one agent skill: its name, description and example queries         |
 | `indexNowKey`               | the IndexNow key, 8 to 128 letters, digits or dashes                           |
@@ -358,7 +360,8 @@ What an assistant, an agent and a search engine read beyond the pages, all from 
   manifest with `agentSkill.queries`.
 - **JSON-LD.** The Landing puts `landing-structured-data.astro` in its layout's head slot:
   `<LandingStructuredData slot="head" faq={faq} />`. Its graph holds the WebSite, the
-  MobileApplication with `applicationCategory` and the App Store page as `installUrl`, the author as
+  MobileApplication with `applicationCategory`, the App Store page as `installUrl` and as the first
+  `sameAs` (then `appSameAs`), the author as
   a Person (pointing at the About page), the publisher as an Organization with its
   logo and `sameAs`, and the FAQPage from the questions the Landing shows. `@id`s are stable, so
   another page's graph points at the same nodes: each Guide's Article, and the About page's
