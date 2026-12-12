@@ -12,6 +12,7 @@ export const siteConfig = defineSiteConfig({
   contact: "hello@fixture.example",
   themeColors: { light: "#f4f4f5", dark: "#1f2a44" },
   searchConsoleVerification: "fixture-search-console-token",
+  bingVerification: "FIXTUREBINGTOKEN",
   locales: {
     en: { name: "English", openGraphLocale: "en_US", dictionary: en },
     de: { name: "Deutsch", openGraphLocale: "de_DE", dictionary: de },
@@ -31,6 +32,7 @@ export const siteConfig = defineSiteConfig({
     },
   },
   applicationCategory: "UtilitiesApplication",
+  appSameAs: ["https://www.instagram.com/fixture-app/"],
   llms: {
     detail:
       "Fixture App is a made-up iPhone app. It exists so the Package's tests have a site to build, and it does nothing else.",

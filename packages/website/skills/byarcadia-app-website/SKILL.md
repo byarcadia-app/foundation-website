@@ -68,9 +68,11 @@ config. What is the site's own is its look, its Landing, its copy and its layout
 | `contact`                   | the one address the site gives                                                              |
 | `themeColors`               | `{ light, dark }` as `#rrggbb`, from the site's palette                                     |
 | `searchConsoleVerification` | optional: Search Console's HTML tag content; leave it out until the developer gives it      |
+| `bingVerification`          | optional: Bing's `msvalidate.01` tag content; leave it out until the developer gives it     |
 | `locales`                   | `{ [code]: { name, openGraphLocale, dictionary } }`, `en` among them                        |
 | `maker`                     | `author` (`name`, `jobTitle`, `sameAs`) and `publisher` (`name`, `url`, `logo`, `sameAs`)   |
 | `applicationCategory`       | the app's schema.org category from its App Store category, such as `WeatherApplication`     |
+| `appSameAs`                 | optional: the app's own https profiles, such as Instagram and TikTok; never the maker's     |
 | `llms`                      | `detail`, `fits`, `doesNotFit` and an optional `about`: the copy of `llms.txt`              |
 | `agentSkill`                | `name` (a slug), `description` (at most 1,024 characters), two to five `queries`            |
 | `indexNowKey`               | the IndexNow key, 8 to 128 letters, digits or dashes; generate one, it is public by design  |

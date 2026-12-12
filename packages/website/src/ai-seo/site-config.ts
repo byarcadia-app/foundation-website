@@ -58,6 +58,11 @@ export const aiSeoConfigSchema = {
   applicationCategory: z
     .string()
     .regex(/^[A-Z][A-Za-z]*Application$/, "Expected a schema.org type such as WeatherApplication"),
+  /**
+   * The app's own profiles, such as its Instagram and TikTok accounts: the MobileApplication's
+   * `sameAs`, after its App Store page.
+   */
+  appSameAs: z.array(httpsUrl).min(1).optional(),
   /** The copy of `llms.txt` beyond what the Locales' dictionaries hold. */
   llms: llmsSchema,
   /** The site as one agent skill, listed by the agent-discovery files. */

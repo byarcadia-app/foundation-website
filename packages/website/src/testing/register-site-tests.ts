@@ -191,6 +191,12 @@ export const registerSiteTests = ({ config: input, siteDir }: SiteTestsOptions):
       }
     });
 
+    it("writes the Bing verification tag only when the Site config has one", () => {
+      for (const page of htmlFiles()) {
+        expect(meta(read(page), "msvalidate.01"), page).toBe(config.bingVerification);
+      }
+    });
+
     it("links the favicon and the touch icon, and both are in the build", () => {
       const html = read("index.html");
       expect(links(html, "icon")).toEqual([{ href: "/favicon.svg" }]);

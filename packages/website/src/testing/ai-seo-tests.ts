@@ -274,6 +274,7 @@ export const registerAiSeoTests = ({
         applicationCategory: config.applicationCategory,
         operatingSystem: "iOS",
         installUrl: appStoreUrl(config.appStoreId),
+        sameAs: [appStoreUrl(config.appStoreId), ...(config.appSameAs ?? [])],
       });
       expect(nodeOf(locale, "Person")).toMatchObject({ name: author.name, sameAs: author.sameAs });
       expect(nodeOf(locale, "Organization")).toMatchObject({

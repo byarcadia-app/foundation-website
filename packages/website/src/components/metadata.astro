@@ -61,4 +61,7 @@ const head = buildHead({
 {head.searchConsoleVerification !== undefined && (
   <meta name="google-site-verification" content={head.searchConsoleVerification} />
 )}
+{head.bingVerification !== undefined && (
+  <meta name="msvalidate.01" content={head.bingVerification} />
+)}
 <meta name="apple-itunes-app" content={head.appleItunesApp} />

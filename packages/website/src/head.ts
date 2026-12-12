@@ -33,6 +33,7 @@ export type Head = {
   /** The Smart App Banner's `content`. */
   appleItunesApp: string;
   searchConsoleVerification: string | undefined;
+  bingVerification: string | undefined;
 };
 
 /** The Open Graph image of `locale`, which every page of the Locale shares: `public/og/<locale>.png`. */
@@ -91,5 +92,6 @@ export const buildHead = ({
     themeColors: config.themeColors,
     appleItunesApp: `app-id=${config.appStoreId}`,
     searchConsoleVerification: config.searchConsoleVerification,
+    bingVerification: config.bingVerification,
   };
 };

@@ -81,17 +81,27 @@ describe("buildHead", () => {
     });
   });
 
-  it("carries the theme colours, the Smart App Banner and no Search Console tag unless set", () => {
+  it("carries the theme colours, the Smart App Banner and no verification tag unless set", () => {
     const head = buildHead({ config, locale: "en", pathname: "/", alternates, page: {} });
     expect(head.themeColors).toEqual({ light: "#ffffff", dark: "#000000" });
     expect(head.appleItunesApp).toBe("app-id=1234567890");
     expect(head.searchConsoleVerification).toBeUndefined();
+    expect(head.bingVerification).toBeUndefined();
 
-    const verified = parseSiteConfig({ ...testConfig, searchConsoleVerification: "abc" });
-    expect(
-      buildHead({ config: verified, locale: "en", pathname: "/", alternates, page: {} })
-        .searchConsoleVerification,
-    ).toBe("abc");
+    const verified = parseSiteConfig({
+      ...testConfig,
+      searchConsoleVerification: "abc",
+      bingVerification: "DEF",
+    });
+    const verifiedHead = buildHead({
+      config: verified,
+      locale: "en",
+      pathname: "/",
+      alternates,
+      page: {},
+    });
+    expect(verifiedHead.searchConsoleVerification).toBe("abc");
+    expect(verifiedHead.bingVerification).toBe("DEF");
   });
 
   it("refuses a Locale the Site config does not have", () => {

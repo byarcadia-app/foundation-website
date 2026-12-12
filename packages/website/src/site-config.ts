@@ -71,6 +71,8 @@ export const siteConfigSchema = z.object({
   themeColors: z.object({ light: hexColor, dark: hexColor }),
   /** The content of Google Search Console's HTML tag. Without it, no tag is written. */
   searchConsoleVerification: text.optional(),
+  /** The content of Bing Webmaster Tools' `msvalidate.01` tag. Without it, no tag is written. */
+  bingVerification: text.optional(),
   /** The site's Locales, the app's own, in the order the language switcher lists them. */
   locales: z
     .record(localeCode, localeSchema)

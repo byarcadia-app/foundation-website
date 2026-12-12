@@ -18,6 +18,8 @@ This file holds the search engines' part.
 | Click **Verify**                                                                                                       | developer |
 | Submit `sitemap-index.xml` under Sitemaps                                                                              | developer |
 | Open Bing Webmaster Tools, **Import from Google Search Console**, pick the site                                        | developer |
+| Or add the site with **HTML Meta Tag** and copy the tag's `content`, when the import is not an option                  | developer |
+| Put that `content` in the Site config's `bingVerification`; open the pull request, deploy, then **Verify**             | skill     |
 | Read the sitemap status in both consoles and report it                                                                 | developer |
 
 A URL prefix property covers one host, which is all a Consumer Site needs. The tag stays on the
