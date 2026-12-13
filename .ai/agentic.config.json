@@ -54,6 +54,7 @@
         ]
       },
       "pinned-actions": true,
+      "named-skills": true,
       "temporal-language": true,
       "decision-records": true
     }
