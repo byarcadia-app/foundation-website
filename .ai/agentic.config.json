@@ -43,7 +43,9 @@
       }
     ],
     "checks": {
-      "agents-map": true,
+      "agents-map": {
+        "workspaceSkills": ["packages/*/skills/*"]
+      },
       "markdown-refs": { "exempt": ["fixtures/*/src/content/guides/**"] },
       "markdown-budget": {
         "budgets": [
