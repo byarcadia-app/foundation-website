@@ -27,6 +27,11 @@ It lists these related Guides: {{related}}. All Guides of the site are in `{{oth
 **Scope:** `{{changed_lines}}`. If this is empty, edit the whole Guide. If it holds lines, edit
 those lines and read the rest only to judge how they fit.
 
+When the scope holds lines, this is a second pass, and a finding is only what hurts the reader: a
+sentence that misleads or can be misread, an overclaim, a gap the reader needs to act, a broken
+limit, a spelling or grammar error. A wording you would phrase another way, and a change of tone,
+order or emphasis, is no finding on a second pass: the writer already chose it.
+
 Read the Guide as the person who typed the question into a search box: in a hurry, on a phone,
 wanting the answer and wanting to trust it. Then read it as a sceptical editor. Work through the
 steps in order.
