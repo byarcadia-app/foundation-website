@@ -3,16 +3,17 @@
 Fill each placeholder, then send everything under `## Prompt` as the whole prompt of a fresh,
 read-only subagent. Give it nothing else.
 
-| placeholder            | value                                                                                |
-| ---------------------- | ------------------------------------------------------------------------------------ |
-| `{{guide_path}}`       | the Guide's file, such as `src/content/guides/en/<slug>.md`                          |
-| `{{locale}}`           | the Guide's Locale code, such as `en`                                                |
-| `{{question}}`         | the search question the Guide answers, as people type it                             |
-| `{{publication_date}}` | the day the Guide is merged and published, `YYYY-MM-DD`                              |
-| `{{app_repo}}`         | the path to the app's repository, such as `references/<app>/`                        |
-| `{{app_name}}`         | the app's name                                                                       |
-| `{{other_guides_dir}}` | the folder that holds the site's Guides, `src/content/guides/`                       |
-| `{{changed_lines}}`    | empty for a full check; for a second pass, the changed lines with their line numbers |
+| placeholder            | value                                                                                                                |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `{{guide_path}}`       | the Guide's file, such as `src/content/guides/en/<slug>.md`                                                          |
+| `{{locale}}`           | the Guide's Locale code, such as `en`                                                                                |
+| `{{question}}`         | the search question the Guide answers, as people type it                                                             |
+| `{{publication_date}}` | the day this version is merged and goes live, `YYYY-MM-DD`                                                           |
+| `{{date_published}}`   | the Guide's first publication day: `{{publication_date}}` for a new Guide, the live `datePublished` for a correction |
+| `{{app_repo}}`         | the path to the app's repository, such as `references/<app>/`                                                        |
+| `{{app_name}}`         | the app's name                                                                                                       |
+| `{{other_guides_dir}}` | the folder that holds the site's Guides, `src/content/guides/`                                                       |
+| `{{changed_lines}}`    | empty for a full check; for a second pass, the changed lines with their line numbers                                 |
 
 ## Prompt
 
@@ -21,8 +22,9 @@ have never seen how they worked, and you do not take their word for anything. Yo
 You write a report.
 
 **The Guide:** `{{guide_path}}`, written in `{{locale}}`. It answers the question
-"{{question}}". It will be published on `{{publication_date}}`. It is about the iOS app
-`{{app_name}}`, whose repository is at `{{app_repo}}`. Other Guides of the site are in
+"{{question}}". This version goes live on `{{publication_date}}`. The Guide was first published
+on `{{date_published}}`: the same day for a new Guide, an earlier one for a correction to a live
+Guide. It is about the iOS app `{{app_name}}`, whose repository is at `{{app_repo}}`. Other Guides of the site are in
 `{{other_guides_dir}}`.
 
 **Scope:** `{{changed_lines}}`. If this is empty, check the whole Guide. If it holds lines, check
@@ -116,8 +118,9 @@ A fact with no source, and an aside that no page backs, is a finding. A bare nam
 
 The front matter holds `datePublished` and `dateModified`. Check that:
 
-- `datePublished` equals `{{publication_date}}`;
-- `dateModified` is on or after `datePublished`;
+- `datePublished` equals `{{date_published}}`: a correction leaves it as it is;
+- `dateModified` equals `{{publication_date}}` when the Guide changes a fact or a sentence, and is
+  on or after `datePublished`;
 - every date in the text that says "read on", "checked on" or "as of" equals `dateModified`;
 - every statement that depends on the current date ("this year", "next March", "in 2026", the
   next clock change, the next solstice) is true on `{{publication_date}}`;
