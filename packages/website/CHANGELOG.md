@@ -1,5 +1,11 @@
 # @byarcadia-app/website
 
+## 0.4.1
+
+### Patch Changes
+
+- 08bc74c: The Guides review prompts fit a correction to a live Guide: the fact check takes the first publication day apart from the merge day, and a second pass of the text edit raises only what hurts the reader, so it ends.
+
 ## 0.4.0
 
 ### Minor Changes
