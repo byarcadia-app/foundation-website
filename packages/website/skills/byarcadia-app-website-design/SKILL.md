@@ -55,7 +55,7 @@ owns the steps in bold. A page is built only once both files stand.
    that differs. A rule the site keeps from the app instead of the baseline is a difference too, with
    its reason. An interactive piece of the site's own (the Source Site's Live Arc) takes its press, drag
    and motion from `apple-design`, within the app's motion rules. Done when every baseline rule has its
-   value or its named exception, and the site's `AGENTS.md` routes design and copy work to both files.
+   value or its named exception, and the site's `AGENTS.md` routes work on the look to both files.
 5. **Critique** each page the site builds with the [critique loop](references/critique-loop.md), until
    its score rises. Done when the loop's gate passes or the developer accepts the score in writing.
 6. **Keep the taste.** When the developer corrected the look in a session, offer them `/learn-taste` (it

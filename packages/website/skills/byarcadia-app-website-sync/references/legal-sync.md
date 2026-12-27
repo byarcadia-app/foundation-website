@@ -35,7 +35,8 @@ A change in one of those is a Legal change, whatever the change's size. When non
    it) or `new` (the app does something the page does not say yet).
 4. **Write the changes in English.** A `changed` or `unbacked` row is edited or removed. A `new`
    row is added where the page groups such things. Never write a claim from the app's issue tracker or
-   from memory. Done when each row is `holds` again.
+   from memory. A statement that is still true of the released
+   version stays, given by version ([what waits](../SKILL.md#what-waits-for-release-day)). Done when each row is `holds` again.
 5. **Write the other Locales natively,** with the binding notice kept, and the same rows and
    numbers as English.
 6. **Set the date.** The `updated` front matter is the day the developer merges, the same in every

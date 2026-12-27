@@ -14,7 +14,7 @@ byarcadia-app/daylight-arc-website` reads it.
 
 Run it before every new version of the app goes to App Review, whatever else has called for it since.
 Nothing starts it by itself: the developer says when. App Review reads the site's Legal pages, so they
-match the new version by then.
+cover the new version by then.
 
 The developer decides four things: the English wording, the Legal text, the price and anything
 only App Store Connect shows. The skill stops at each and goes on only on the developer's word.
@@ -27,7 +27,8 @@ Read, and name in one line each:
   (`references/<app>/`, routed by `references/AGENTS.md`);
 - the site's `AGENTS.md`: its rules win over this skill;
 - the **sync base**: the app commit the site last matched, found in this order: the app commit named
-  in the latest merged sync or Legal pull request body (a line `App at <sha>`, the sha bare), then the app commit at the
+  in the merged sync and Legal pull request bodies, the newest of them (a line `App at <sha>`, the sha
+  bare), then the app commit at the
   date of the site's last change to a claim (`git -C references/<app> log --before=<date> -1`), then
   the commit the developer names. Name the sha, and the sha the Reference is at now.
 
@@ -46,33 +47,55 @@ the app's files, never against memory.
    [`references/places.md`](references/places.md), for each changed fact and for each Locale. Done
    when each place has a verdict: touched with the line it holds, or not touched with the search
    that showed it.
-3. **Write English first.** Correct each touched claim in English. Done when the English text
-   states only what the app does at its current commit. **Stop**: the developer approves the English
-   wording before any other Locale is written.
-4. **Write the other Locales natively.** Take each Locale's wording for the app's own screens and
+3. **Sort each correction** into now or release day, by [what waits](#what-waits-for-release-day).
+   Done when each touched claim has one of the two.
+4. **Write English first.** Correct each touched claim in English. Done when the English text
+   states only what the app does at its current commit, or at the commit of a version it names.
+   **Stop**: the developer approves the English wording before any other Locale is written.
+5. **Write the other Locales natively.** Take each Locale's wording for the app's own screens and
    settings from the app's `translation.json` for that Locale, and write the claim from its
    meaning, never sentence by sentence from English. A Guide's Twin goes through the native review
    of `byarcadia-app-website-guides`. Done when each Locale's claim says what the English one says,
    with the same numbers.
-5. **Sync the Legal pages** with [`references/legal-sync.md`](references/legal-sync.md) whenever a
+6. **Sync the Legal pages** with [`references/legal-sync.md`](references/legal-sync.md) whenever a
    change touches data, a permission, a service or the purchase. **Stop**: the developer reads the
    Legal change before it merges.
-6. **Prove it.** Build the site and search its output for the old wording in every Locale: no match
-   remains. Run `pnpm check`. Open the pull request with the repository's pull request skill. The
-   body lists each changed app fact with the app file behind it, and ends with the line
+7. **Prove it.** The corrections for now and those for release day go in a pull request each. Build
+   each and search its output for the old wording of its corrections in every Locale: no match
+   remains, apart from a Legal line that gives an older version by name. Run `pnpm check` on each.
+   Open them with the repository's pull request skill. Each body
+   lists its changed app facts with the app file behind each, and ends with the line
    `App at <sha>`, the new sync base.
 
 On the day the app goes live on the App Store, run [`references/release-day.md`](references/release-day.md)
 as well.
 
+## What waits for release day
+
+One question sorts each correction: **is it true of the version people have today**, the one the App
+Store gives? **Stop** and ask the developer which version that is when they have not said. Read the
+app at that version's commit: its release tag, else the sha the developer names.
+
+- **True today:** it goes live at once. A privacy policy behind what the released app already does
+  goes first.
+- **True only of the new version:** it waits in an open pull request of its own, one per version of
+  the app, which [release day](references/release-day.md) merges. While it is open, a later sync for
+  the same version corrects it there and takes out what that version no longer does.
+- **A Legal page** never waits, because App Review reads it. Where the released app and the new one
+  differ, it says both, by version, each backed by the app at that version's commit. That is true
+  today, so it goes live at once.
+
+Before the app's first release nobody has a version: every correction goes live at once.
+
 ## Rules that hold in every step
 
-- A claim is true of the app at the sha the pull request names. A claim with no file that backs it
-  is removed or turned into a question for the developer.
+- A claim is true of the app at the sha the pull request names, or at the commit of the version it
+  names. A claim with no file that backs it is removed or turned into a question for the developer.
 - A search for the old wording covers every Locale and every derived file: a Locale's dictionary
   can say the same thing in other words (#78).
 - A number, a date or a name that changes is a changed line in each place that holds it.
 - The site never says more than the app does. A feature the app has not shipped stays out of the
-  site, even when the app's issue tracker lists it.
+  site, even when the app's issue tracker lists it. The one exception is a Legal page that gives it
+  by version.
 - A rule a session learns for this site goes to the site's `AGENTS.md`. A rule that holds for every
   site goes to this skill, by a pull request to `byarcadia-app/foundation-website`.
