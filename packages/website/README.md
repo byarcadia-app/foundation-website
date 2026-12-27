@@ -445,6 +445,7 @@ version installed:
 | `byarcadia-app-website`        | the Site config, where each thing lives, the quality bar, the errors, upgrading  |
 | `byarcadia-app-website-new`    | a new site from its brief to its first Guides, phase by phase                    |
 | `byarcadia-app-website-design` | `PRODUCT.md`, `DESIGN.md`, the Taste baseline and the critique loop              |
+| `byarcadia-app-website-copy`   | the review of the words of the Landing, the About page and the FAQ               |
 | `byarcadia-app-website-guides` | planning, writing, reviewing and publishing Guides                               |
 | `byarcadia-app-website-seo`    | titles and descriptions, Search Console and Bing, the review of what they report |
 | `byarcadia-app-website-sync`   | the claims a site makes about its app, kept true when the app changes            |

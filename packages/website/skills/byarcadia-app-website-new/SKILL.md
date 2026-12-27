@@ -33,11 +33,11 @@ phase names its stops.
 | 3   | Infrastructure and first deploy | this skill, [`references/playbook.md`](references/playbook.md) |
 | 4   | `PRODUCT.md`                    | `byarcadia-app-website-design`, steps 1 and 2                  |
 | 5   | `DESIGN.md`                     | `byarcadia-app-website-design`, steps 3 and 4                  |
-| 6   | Copy grill                      | `grilling`, with `byarcadia-app-website-seo`                   |
+| 6   | Copy grill                      | `grilling`, then `byarcadia-app-website-copy`                  |
 | 7   | Landing                         | `byarcadia-app-website`, `impeccable`                          |
 | 8   | Critique                        | `byarcadia-app-website-design`, step 5                         |
 | 9   | Legal                           | `byarcadia-app-website-sync`, the Legal sync                   |
-| 10  | About                           | `byarcadia-app-website`                                        |
+| 10  | About                           | `byarcadia-app-website`, `byarcadia-app-website-copy`          |
 | 11  | First Guides                    | `byarcadia-app-website-guides`                                 |
 
 A phase is one pull request or more in the site's repository, opened with its pull request skill and
@@ -119,25 +119,28 @@ rule has the site's value or a named exception.
 
 ### 6. Copy grill
 
-Grill the developer with `grilling` on the Landing's copy, with `PRODUCT.md`, `DESIGN.md` and the
-app's listing open. The Source Site's first Landing was the App Store listing word for word and was
-thrown away within twelve hours (#18). The grill settles, in English:
+Grill the developer with `grilling` on the Landing's copy, with `PRODUCT.md`, `DESIGN.md`, the app's
+message (`docs/product/message.md`, where the app has one) and its listing open. The Source Site's
+first Landing was the App Store listing word for word and was thrown away within twelve hours (#18).
+The grill settles, in English:
 
-- the hero: who the app is for and the moment it serves, in one sentence;
+- the hero: what the app is, in words a stranger understands, who it is for and the moment it serves;
+- the first objection: what makes most people hesitate before they buy, and the true answer;
 - each section: the moment it opens with, the app fact under it, and the app file behind the fact;
-- the FAQ's questions and answers;
+- the FAQ's questions and answers, the first objection among them;
 - the closing line that names the maker, in the words the About page will use;
 - the Landing's `site.title.default` and `site.description`, to length with
   `byarcadia-app-website-seo`'s
   [titles and descriptions](../byarcadia-app-website-seo/references/titles-and-descriptions.md);
 - `appStore.purchase`, the line under the badge, true of the app's pricing.
 
-Compare every sentence with the app's `store/listing/`: a listing sentence copied whole goes back to
-the grill. **Stop**: the developer approves the English copy in writing. Then write every other Locale
-natively from its meaning, with the app's own words for its screens from its `translation.json`.
+Hand the English draft to `byarcadia-app-website-copy`, which reviews it as one piece before the page
+is built. **Stop**: the developer decides on its rows and approves the English copy in writing. Then
+write every other Locale natively from its meaning, with the app's own words for its screens from its
+`translation.json`, and have that skill review each.
 
-**Done when** the developer has approved the English, each Locale has the same claims and numbers,
-and each claim names its app file.
+**Done when** the developer has approved the English, every row of the review is answered, each Locale
+has the same claims and numbers, and each claim names its app file.
 
 ### 7. Landing
 
@@ -172,8 +175,9 @@ Write the About page in every Locale with `byarcadia-app-website`: who makes the
 maker; what byArcadia is; where the app's facts come from; how Guides are written; the contact. No
 photo and no story the developer has not given. The Source Site added it only once its Landing
 contradicted its structured data (#54). The Package writes the page's AboutPage graph; a site whose
-`DESIGN.md` sets the page apart renders its article with `website({ aboutPage })`. **Stop**: the
-developer approves the maker line.
+`DESIGN.md` sets the page apart renders its article with `website({ aboutPage })`. The English goes
+through `byarcadia-app-website-copy` before the other Locales are written. **Stop**: the developer
+decides on its rows and approves the maker line.
 
 **Done when** the About page is live in every Locale and names the maker exactly as the Legal pages
 and the Landing's closing line do.

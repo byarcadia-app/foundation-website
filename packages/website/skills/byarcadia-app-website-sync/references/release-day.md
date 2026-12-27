@@ -5,6 +5,9 @@ to the App Store lead to a page that answers 404 until release (#16). Release da
 claim and link true. The Source Site kept it as one ticket (#56) and a second for its comparison
 Guide (#38). Nothing on the list starts earlier: a promoted link would lead to a 404.
 
+What the site says about the app was checked before App Review, by [the sync's steps](../SKILL.md#steps).
+If no sync names the sha of the version that went live, run it first.
+
 The day is the developer's. The skill opens one ticket with this list on the day the developer says
 the app is live, ticks each item with its evidence and stops at the items that need the developer.
 
