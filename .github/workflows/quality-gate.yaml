@@ -67,7 +67,7 @@ jobs:
     uses: byarcadia-app/gh-actions-public/.github/workflows/quality-gate.yaml@01ad4f5793164a45570b3572c297a9ea491b15a3 # v1.3.2
     with:
       # Exact, and a security release: the release-age gate covers npm packages, not the runtime.
-      node-version: "24.22.1"
+      node-version: "24.24.0"
       # The secrets scan reads the commits between the pull request's base and head.
       fetch-depth: 0
       secrets-scan: true
@@ -93,7 +93,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           # Exact, and a security release: the release-age gate covers npm packages, not the runtime.
-          node-version: "24.22.1"
+          node-version: "24.24.0"
 
       # `prepare` builds both Packages.
       - run: pnpm install --frozen-lockfile
