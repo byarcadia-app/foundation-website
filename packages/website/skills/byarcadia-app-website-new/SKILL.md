@@ -26,19 +26,19 @@ phase names its stops.
 
 ## The phases
 
-| #   | phase                           | owner                                                          |
-| --- | ------------------------------- | -------------------------------------------------------------- |
-| 1   | Brief                           | this skill                                                     |
-| 2   | Scaffold                        | `@byarcadia-app/create-website`, then `byarcadia-app-website`  |
-| 3   | Infrastructure and first deploy | this skill, [`references/playbook.md`](references/playbook.md) |
-| 4   | `PRODUCT.md`                    | `byarcadia-app-website-design`, steps 1 and 2                  |
-| 5   | `DESIGN.md`                     | `byarcadia-app-website-design`, steps 3 and 4                  |
-| 6   | Copy grill                      | `grilling`, then `byarcadia-app-website-copy`                  |
-| 7   | Landing                         | `byarcadia-app-website`, `impeccable`                          |
-| 8   | Critique                        | `byarcadia-app-website-design`, step 5                         |
-| 9   | Legal                           | `byarcadia-app-website-sync`, the Legal sync                   |
-| 10  | About                           | `byarcadia-app-website`, `byarcadia-app-website-copy`          |
-| 11  | First Guides                    | `byarcadia-app-website-guides`                                 |
+| #   | phase                           | owner                                                                           |
+| --- | ------------------------------- | ------------------------------------------------------------------------------- |
+| 1   | Brief                           | this skill                                                                      |
+| 2   | Scaffold                        | `@byarcadia-app/create-website`, then `byarcadia-app-website`                   |
+| 3   | Infrastructure and first deploy | this skill, [`references/playbook.md`](references/playbook.md)                  |
+| 4   | `PRODUCT.md`                    | `byarcadia-app-website-design`, steps 1 and 2                                   |
+| 5   | `DESIGN.md`                     | `byarcadia-app-website-design`, steps 3 and 4                                   |
+| 6   | Copy grill                      | `grilling`, with `byarcadia-app-website-seo`, then `byarcadia-app-website-copy` |
+| 7   | Landing                         | `byarcadia-app-website`, `impeccable`                                           |
+| 8   | Critique                        | `byarcadia-app-website-design`, step 5                                          |
+| 9   | Legal                           | `byarcadia-app-website-sync`, the Legal sync                                    |
+| 10  | About                           | `byarcadia-app-website`, `byarcadia-app-website-copy`                           |
+| 11  | First Guides                    | `byarcadia-app-website-guides`                                                  |
 
 A phase is one pull request or more in the site's repository, opened with its pull request skill and
 ticked in the tracking issue with its evidence. [`references/day-one.md`](references/day-one.md) runs
@@ -175,12 +175,12 @@ Write the About page in every Locale with `byarcadia-app-website`: who makes the
 maker; what byArcadia is; where the app's facts come from; how Guides are written; the contact. No
 photo and no story the developer has not given. The Source Site added it only once its Landing
 contradicted its structured data (#54). The Package writes the page's AboutPage graph; a site whose
-`DESIGN.md` sets the page apart renders its article with `website({ aboutPage })`. The English goes
-through `byarcadia-app-website-copy` before the other Locales are written. **Stop**: the developer
-decides on its rows and approves the maker line.
+`DESIGN.md` sets the page apart renders its article with `website({ aboutPage })`. The page goes
+through `byarcadia-app-website-copy`: the English before the other Locales are written, then each of
+them. **Stop**: the developer decides on its rows and approves the maker line.
 
-**Done when** the About page is live in every Locale and names the maker exactly as the Legal pages
-and the Landing's closing line do.
+**Done when** every row of the review is answered, and the About page is live in every Locale and
+names the maker exactly as the Legal pages and the Landing's closing line do.
 
 ### 11. First Guides
 

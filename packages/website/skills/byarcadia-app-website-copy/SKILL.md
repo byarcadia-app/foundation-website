@@ -6,12 +6,11 @@ description: "Review the words of a byArcadia Consumer Site for the visitor who 
 # The words of a site
 
 A visitor decides in seconds, from a search result and one screen, whether the app is for them. This
-review reads the words as that visitor does, as one piece, and ends in one table the developer
-decides on. It ships in the `@byarcadia-app/website` tarball.
+review reads the words as that visitor does, as one piece, and ends in one table the developer decides
+on. It ships in the `@byarcadia-app/website` tarball.
 
-The English comes first, before the page is built or on a finished site. The other Locales follow
-once the English is settled. Until the developer agrees to a row, every file of the site stays as it
-is.
+The English comes first, before the page is built or on a finished site. The other Locales follow once
+the English is settled. Until the developer agrees to a row, every file of the site stays as it is.
 
 ## Before any step
 
@@ -40,9 +39,9 @@ is.
 
    Before the page is built the source is the draft; on a finished site, the dictionary and the page's
    Markdown, in the order of the page's components. Interface labels that make no claim, such as a
-   language switcher's, stay out; a part a script draws or the build fills gets a line that says what it
-   shows. Done when the file holds every other text of both pages, or names the page that does not exist
-   yet.
+   language switcher's, stay out; a part a script draws or the build fills gets a line that says what
+   it shows. Done when the file holds every other text of both pages, or names the page that does not
+   exist yet.
 
 2. **Find the message.** Read `docs/product/message.md` of the app, or where the app's `AGENTS.md`
    routes to. The site keeps no copy of it.
@@ -69,14 +68,16 @@ is.
 
 4. **Have it read by a fresh agent.** Fill [`references/reviewer.md`](references/reviewer.md) and send
    everything under its `## Prompt` as the whole prompt. Where you cannot start an agent, follow the
-   prompt yourself, and say so in the answer.
+   prompt yourself, and say so in the answer. Done when the answer has a verdict on each point of the
+   prompt's "Look for".
 
 5. **Check the rows.** A row is a claim until you check it: the text stands in the page file word for
    word, the proposal would pass step 3 and keeps the site's own rules and tests, and the loss is one
-   a visitor would really have. Mend a row that fails. Drop one the developer would not open a pull
-   request for on its own: a text that already does its job and could do it better is no row. Then add
-   each false claim these pages make as one row. Where it stands in different words, the row holds
-   each text and its proposal, (a), (b); its other places are named beside them. A reviewer's row on the same text joins it.
+   a visitor would really have. Mend a row that fails. Drop one that fails the test at the end of the
+   prompt. Then add each false claim these pages make as one row. Where it stands in different words,
+   the row holds each text and its proposal, (a), (b); its other places are named beside them. A
+   reviewer's row on the same text joins it. Done when every row is kept, mended or dropped, and every
+   false claim of these pages has its row.
 
 6. **Answer** in the developer's language, with the texts themselves in English:
    - the message: approved, or each field with its source, and the open ones as questions;
@@ -93,18 +94,19 @@ is.
    With no row, say so in place of the table: a good page has few or none. **Stop**: the developer
    picks the rows. Called by another skill, return the answer to it instead.
 
-7. **Apply what the developer agreed to**, in every place the row names and nowhere else. A false claim
-   that reaches a Legal page or a Guide is corrected by `byarcadia-app-website-sync`. An answer to an
-   open field belongs in the app's `docs/product/message.md`: say so, since the site does not write
-   there.
+7. **Apply what the developer agreed to**, in every place the row names and nowhere else. A false
+   claim that reaches a Legal page or a Guide is corrected by `byarcadia-app-website-sync`. An answer
+   to an open field belongs in the app's `docs/product/message.md`: say so, since the site does not
+   write there. Done when a search finds the old text of each agreed row nowhere in the English.
 
-8. **Then the other Locales.** Write each changed text natively from the settled English. Start one
-   fresh agent per Locale, each with `$COPY/references/reviewer.md` to read first, and give it the
-   paths of its Locale's texts, of the English ones, of the message and of the app's
-   `translation.json` for that Locale, the claims with their verdicts, and the limits of
-   [titles and descriptions](../byarcadia-app-website-seo/references/titles-and-descriptions.md).
-   Answer with one table per Locale and **stop** for the developer again. Done when every Locale has
-   its table, or the line that it has no defect, and `pnpm check` is green after the agreed rows.
+8. **Then the other Locales.** Write each text the English changed natively, unless the calling skill
+   has written them. Start one fresh agent per Locale, each with `$COPY/references/reviewer.md` to
+   read first, and give it the paths of its Locale's texts with their count, of the English ones, of
+   the message, and of the app's `GLOSSARY.md` and its `translation.json` for that Locale, the claims
+   with their verdicts, and the limits of [titles and
+   descriptions](../byarcadia-app-website-seo/references/titles-and-descriptions.md). Answer with one
+   table per Locale and **stop** for the developer again. Done when every Locale has its table, or the
+   line that it has no defect, and `pnpm check` is green after the agreed rows.
 
 A rule a session learns for this site goes to the site's `AGENTS.md`. A rule about a site's words goes
 to this skill, by a pull request to `byarcadia-app/foundation-website`; one that holds for any text of

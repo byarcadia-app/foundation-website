@@ -14,8 +14,7 @@ byarcadia-app/daylight-arc-website` reads it.
 
 Run it before every new version of the app goes to App Review, whatever else has called for it since.
 Nothing starts it by itself: the developer says when. App Review reads the site's Legal pages, so they
-match the new version by then. Any other claim that only the new version makes true merges on the day
-that version goes live.
+match the new version by then.
 
 The developer decides four things: the English wording, the Legal text, the price and anything
 only App Store Connect shows. The skill stops at each and goes on only on the developer's word.
