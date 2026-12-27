@@ -47,6 +47,11 @@ const options = { indexNowKey: "0123456789abcdef0123456789abcdef", today: "2026-
 describe("a site from the template", () => {
   const { target } = createSite(template, answers("daylight-arc-website"), options);
   const read = (path: string): string => readFileSync(join(target, path), "utf8");
+  const routedTo = (skill: string): string[] =>
+    read("AGENTS.md")
+      .split("\n")
+      .filter((line) => line.startsWith("|") && line.includes(`\`${skill}\``))
+      .map((line) => line.split("|")[1]?.trim() ?? "");
 
   it("restores the dotfiles a tarball cannot carry", () => {
     expect(read(".gitignore")).toContain("node_modules/");
@@ -110,6 +115,15 @@ describe("a site from the template", () => {
       ],
     });
     expect(read("references/AGENTS.md")).toContain(`| \`daylight-arc-app\` | ${REFERENCE_WHEN} |`);
+  });
+
+  it("routes words to the copy skill and the look to the design skill", () => {
+    expect(routedTo("byarcadia-app-website-copy")).toEqual([
+      "words: write or review the texts of the Landing, the About page or the FAQ",
+    ]);
+    expect(routedTo("byarcadia-app-website-design")).toEqual([
+      "the look: a page, a section, colour, type, motion; before the `impeccable` skill",
+    ]);
   });
 
   it("deploys to the Pages project, and its README points at the infrastructure playbook", () => {
