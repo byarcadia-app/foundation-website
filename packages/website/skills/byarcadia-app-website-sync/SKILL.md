@@ -27,7 +27,8 @@ Read, and name in one line each:
   (`references/<app>/`, routed by `references/AGENTS.md`);
 - the site's `AGENTS.md`: its rules win over this skill;
 - the **sync base**: the app commit the site last matched, found in this order: the app commit named
-  in the latest merged sync or Legal pull request body (a line `App at <sha>`, the sha bare), then the app commit at the
+  in the merged sync and Legal pull request bodies, the newest of them (a line `App at <sha>`, the sha
+  bare), then the app commit at the
   date of the site's last change to a claim (`git -C references/<app> log --before=<date> -1`), then
   the commit the developer names. Name the sha, and the sha the Reference is at now.
 
@@ -61,7 +62,8 @@ the app's files, never against memory.
    Legal change before it merges.
 7. **Prove it.** The corrections for now and those for release day go in a pull request each. Build
    each and search its output for the old wording of its corrections in every Locale: no match
-   remains. Run `pnpm check` on each. Open them with the repository's pull request skill. Each body
+   remains, apart from a Legal line that gives an older version by name. Run `pnpm check` on each.
+   Open them with the repository's pull request skill. Each body
    lists its changed app facts with the app file behind each, and ends with the line
    `App at <sha>`, the new sync base.
 
@@ -71,26 +73,29 @@ as well.
 ## What waits for release day
 
 One question sorts each correction: **is it true of the version people have today**, the one the App
-Store gives? Read that version in the app at its commit: its release tag, else the sha the developer
-names.
+Store gives? **Stop** and ask the developer which version that is when they have not said. Read the
+app at that version's commit: its release tag, else the sha the developer names.
 
 - **True today:** it goes live at once. A privacy policy behind what the released app already does
   goes first.
-- **True only of the new version:** it waits in an open pull request of its own, which
-  [release day](references/release-day.md) merges. While that one is open, a later sync adds to it.
-- **A Legal page that has to cover both versions during review** says both, by version, each backed
-  by the app at that version's commit. That is true today, so it goes live at once.
+- **True only of the new version:** it waits in an open pull request of its own, one per version of
+  the app, which [release day](references/release-day.md) merges. While it is open, a later sync for
+  the same version corrects it there and takes out what that version no longer does.
+- **A Legal page** never waits, because App Review reads it. Where the released app and the new one
+  differ, it says both, by version, each backed by the app at that version's commit. That is true
+  today, so it goes live at once.
 
 Before the app's first release nobody has a version: every correction goes live at once.
 
 ## Rules that hold in every step
 
-- A claim is true of the app at the sha the pull request names. A claim with no file that backs it
-  is removed or turned into a question for the developer.
+- A claim is true of the app at the sha the pull request names, or at the commit of the version it
+  names. A claim with no file that backs it is removed or turned into a question for the developer.
 - A search for the old wording covers every Locale and every derived file: a Locale's dictionary
   can say the same thing in other words (#78).
 - A number, a date or a name that changes is a changed line in each place that holds it.
 - The site never says more than the app does. A feature the app has not shipped stays out of the
-  site, even when the app's issue tracker lists it.
+  site, even when the app's issue tracker lists it. The one exception is a Legal page that gives it
+  by version.
 - A rule a session learns for this site goes to the site's `AGENTS.md`. A rule that holds for every
   site goes to this skill, by a pull request to `byarcadia-app/foundation-website`.

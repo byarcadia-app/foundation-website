@@ -10,13 +10,13 @@ If no sync names the sha of the version that went live, run it first.
 
 The day is the developer's. The skill opens one ticket with this list on the day the developer says
 the app is live, ticks each item with its evidence and stops at the items that need the developer.
-After a later version, the list is item 1 and each item its changes touch.
+After a later version, the list is item 1 and each item that version's changes touch.
 
 ## The list
 
 | #   | item                            | who reads or decides               | done when                                                                                                                     |
 | --- | ------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| 1   | **Waiting corrections**         | developer says the version is live | the sync's waiting pull request is merged and the live site shows its text                                                    |
+| 1   | **Waiting corrections**         | developer says the version is live | the live site shows the text of that version's waiting pull request, or none is open                                          |
 | 2   | **Live links**                  | skill checks, developer confirms   | `/get` and every Campaign link open the live App Store page                                                                   |
 | 3   | **Provider token**              | developer reads App Store Connect  | `providerToken` in the Site config equals the one App Analytics shows                                                         |
 | 4   | **Price**                       | developer gives it                 | each Locale's `dictionary.appStore.price` in the Site config is the price as the App Store writes it                          |
@@ -33,10 +33,10 @@ After a later version, the list is item 1 and each item its changes touch.
 
 ### 1. Waiting corrections
 
-The pull request that [waits for release day](../SKILL.md#what-waits-for-release-day): rebase it on
-`main`, set the `updated` and `dateModified` dates of its pages to today, run `pnpm check`, merge it.
-One that changes a Legal page or a Guide is the developer's to read before the merge. With none
-open, write "none open". The items after it check the site with these corrections in.
+Take the pull request that [waits](../SKILL.md#what-waits-for-release-day) for the version that went
+live, and that one alone: rebase it on `main`, set the `dateModified` of each Guide it changes to
+today, run `pnpm check`, merge it. One that changes a Guide is the developer's to read and merge. The
+items after it check the site with these corrections in.
 
 ### 2. Live links
 
