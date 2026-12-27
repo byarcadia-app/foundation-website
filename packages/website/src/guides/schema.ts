@@ -33,7 +33,7 @@ export const guideSchema = z
     related: z.array(z.string().min(1)).default([]),
   })
   .refine(({ datePublished, dateModified }) => dateModified >= datePublished, {
-    message: "dateModified is before datePublished",
+    error: "dateModified is before datePublished",
     path: ["dateModified"],
   });
 

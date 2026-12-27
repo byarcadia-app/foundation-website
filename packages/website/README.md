@@ -243,9 +243,10 @@ Markdown twin is its text.
 ```astro
 ---
 // src/layouts/layout.astro
+
+import LanguageSwitcher from "@byarcadia-app/website/components/language-switcher.astro";
 import type { Props as BaseProps } from "@byarcadia-app/website/components/layout.astro";
 import BaseLayout from "@byarcadia-app/website/components/layout.astro";
-import LanguageSwitcher from "@byarcadia-app/website/components/language-switcher.astro";
 
 export type Props = BaseProps;
 ---

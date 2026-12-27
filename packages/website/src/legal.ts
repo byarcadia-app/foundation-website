@@ -33,7 +33,7 @@ export const legalDictionarySchema = z.object({
   bindingNotice: z
     .object({
       text: text.refine((value) => value.includes(bindingLinkToken), {
-        message: `Expected the notice to place ${bindingLinkToken} where the link to the English version goes`,
+        error: `Expected the notice to place ${bindingLinkToken} where the link to the English version goes`,
       }),
       link: text,
     })
