@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-website-sync
-description: "@byarcadia-app/website app-to-site claims: when the app changes, find every claim on the site it makes untrue and correct each in English first, then natively in every Locale; run the Legal sync with its claims table; carry the App Store release day as a list. Use when the app's References moved, an app change touches a feature, setting, permission, price or screen, Privacy Policy or Terms need to match the app, or the app goes live on the App Store."
+description: "@byarcadia-app/website app-to-site claims: when the app changes, find every claim on the site it makes untrue and correct each in English first, then natively in every Locale; run the Legal sync with its claims table; carry the App Store release day as a list. Use when the developer says a new version of the app is about to go to App Review, the app's References moved, an app change touches a feature, setting, permission, price or screen, Privacy Policy or Terms need to match the app, or the app goes live on the App Store."
 ---
 
 # Sync: from an app change to site claims
@@ -11,6 +11,10 @@ reminder a day while the app had shipped a morning and an evening switch
 finds each such claim before a visitor or App Review does. It ships in the `@byarcadia-app/website`
 tarball. A `#n` is an issue or pull request of the Source Site: `gh issue view <n> -R
 byarcadia-app/daylight-arc-website` reads it.
+
+Run it before every new version of the app goes to App Review, whatever else has called for it since.
+Nothing starts it by itself: the developer says when. App Review reads the site's Legal pages, so they
+match the new version by then.
 
 The developer decides four things: the English wording, the Legal text, the price and anything
 only App Store Connect shows. The skill stops at each and goes on only on the developer's word.
