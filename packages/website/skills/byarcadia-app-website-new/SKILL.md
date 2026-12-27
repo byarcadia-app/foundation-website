@@ -79,7 +79,7 @@ carries the exclusion itself. Then, with `byarcadia-app-website`:
 - Check `src/site.config.ts` against the brief, row by row.
 - Point the site's References at the app's repository and sync them: `references/<app>/` holds the
   app's glossary, tokens, Locales and listing.
-- Link the skills: `pnpm dlx skills@1.10.0 sync -a claude-code -y` links the Package skills; the
+- Link the skills: `pnpm dlx skills@1.11.0 sync -a claude-code -y` links the Package skills; the
   site's `skills-lock.json` pins `impeccable`, `apple-design`, `learn-taste` and the `mattpocock/skills`
   set with `grilling`. A missing one is a **stop**: ask the developer to add it.
 - Keep every shared module the Package's. A piece the site needs and the Package lacks is an issue in

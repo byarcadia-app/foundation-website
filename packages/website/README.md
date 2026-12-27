@@ -454,7 +454,7 @@ version installed:
 Link them into the site's `.agents/skills/` and `.claude/skills/` once:
 
 ```bash
-pnpm dlx skills@1.10.0 sync -a claude-code -y
+pnpm dlx skills@1.11.0 sync -a claude-code -y
 ```
 
 The link points into `node_modules`, so each later install of the Package brings its own skills.
