@@ -20,7 +20,7 @@ const dictionarySchema = z.object({
       // A search result shows about 60 characters of a title and cuts the rest.
       default: text.max(60),
       template: text.refine((value) => value.includes("%s"), {
-        message: "Expected a template with %s where the page's title goes",
+        error: "Expected a template with %s where the page's title goes",
       }),
     }),
     // A search result shows about 155 characters of a description.
@@ -52,7 +52,7 @@ const siteUrl = z
     error: "Expected an https URL such as https://example.byarcadia.app",
   })
   .refine((value) => new URL(value).pathname === "/" && !value.includes("?"), {
-    message: "Expected the site's origin, with no path or query",
+    error: "Expected the site's origin, with no path or query",
   })
   .transform((value) => new URL(value).origin);
 
@@ -77,7 +77,7 @@ export const siteConfigSchema = z.object({
   locales: z
     .record(localeCode, localeSchema)
     .refine((locales) => defaultLocale in locales, {
-      message: `Expected the default Locale, ${defaultLocale}, which lives at the root`,
+      error: `Expected the default Locale, ${defaultLocale}, which lives at the root`,
     })
     .superRefine((locales, context) => {
       // A translation of a Legal page says that the English version is binding.
