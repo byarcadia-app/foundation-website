@@ -15,6 +15,9 @@
   "pr": {
     "merge": "auto"
   },
+  "worktree": {
+    "setup": ["pnpm install"]
+  },
   "gate": {
     "steps": [
       {
