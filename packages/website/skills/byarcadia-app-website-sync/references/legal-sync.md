@@ -10,12 +10,13 @@ and the Terms and Privacy Policy exist in every Locale of the site.
 
 ## When to run it
 
-Run it when a change in the app touches one of:
+Run it when a change touches one of:
 
 - data the app collects, sends or keeps, and the services that receive it (analytics, crash
   reports, any SDK in `package.json`);
 - a permission (`app.config.ts`, `infoPlist`) and how the app asks for it;
 - a setting that turns data on or off;
+- a privacy promise, on the site or in the app's own words;
 - the purchase model, a subscription, an in-app purchase or an ad;
 - the contact address, the maker or the app's name.
 
@@ -34,12 +35,15 @@ A change in one of those is a Legal change, whatever the change's size. When non
    included ([privacy claims](privacy-claims.md#check-it-in-the-code-that-sends)). Done when every
    row names its file.
 3. **Mark each row.** `holds`, `changed` (the app now does otherwise), `unbacked` (no file shows
-   it) or `new` (the app does something the page does not say yet).
+   it), `false` ([nobody can hold it](privacy-claims.md#say-what-the-app-itself-does)) or `new` (the
+   app does something the page does not say yet).
 4. **Write the changes in English,** each privacy claim by [`privacy-claims.md`](privacy-claims.md).
-   A `changed` or `unbacked` row is edited or removed. A `new` row is added where the page groups such things. Never write a claim from the app's issue tracker or
-   from memory. A statement that is still true of the released
-   version stays, given by version ([what waits](../SKILL.md#what-waits-for-release-day)), and so does
-   a privacy exception [while phones run its version](privacy-claims.md#name-the-version). Done when each row is `holds` again.
+   A `changed`, `unbacked` or `false` row is edited or removed. A `new` row is added where the page
+   groups such things. Never write a claim from the app's issue tracker or from memory. A statement
+   that is still true of the released version stays, given by version
+   ([what waits](../SKILL.md#what-waits-for-release-day)), and so does a privacy exception
+   [while phones run its version](privacy-claims.md#name-the-version). Done when each row is `holds`
+   again.
 5. **Write the other Locales natively,** with the binding notice kept, and the same rows and
    numbers as English.
 6. **Set the date.** The `updated` front matter is the day the developer merges, the same in every
