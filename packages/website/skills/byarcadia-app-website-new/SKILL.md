@@ -167,9 +167,9 @@ their claims table before the merge. After the deploy, the developer gives
 `https://<domain>/privacy/` as the Privacy Policy URL in App Store Connect: App Review needs it live.
 A site whose `DESIGN.md` sets the Legal page apart renders its article with `website({ legalPage })`.
 
-**Done when** the Legal sync's own Done holds, the live `https://<domain>/privacy/` shows the merged
-text with its `updated` date in every Locale (the Scaffold's placeholder answers `200` from phase 3,
-so a status proves nothing), and the developer confirms the URL in App Store Connect.
+**Done when** the Legal sync's own Done holds, its read of the served pages included (the Scaffold's
+placeholder answers `200` from phase 3, so a status proves nothing), and the developer confirms the URL in App
+Store Connect.
 
 ### 10. About
 

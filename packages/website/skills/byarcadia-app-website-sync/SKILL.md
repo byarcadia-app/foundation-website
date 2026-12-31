@@ -67,7 +67,8 @@ the app's files, never against memory.
    remains, apart from a Legal line that gives an older version by name. Run `pnpm check` on each.
    Open them with the repository's pull request skill. Each body
    lists its changed app facts with the app file behind each, and ends with the line
-   `App at <sha>`, the new sync base.
+   `App at <sha>`, the new sync base. After a Legal change deploys, the Legal sync's last step reads
+   the served pages.
 
 On the day the app goes live on the App Store, run [`references/release-day.md`](references/release-day.md)
 as well.

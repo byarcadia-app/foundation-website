@@ -57,7 +57,7 @@ For each changed app fact:
 | change in the app                       | start with rows                                 |
 | --------------------------------------- | ----------------------------------------------- |
 | a feature added, changed or removed     | 1, 2, 3, 4, 5, 7, 8, 11, 13, 14, 16             |
-| a setting or a reminder changes         | 1, 2, 3, 7, 9, 14                               |
+| a setting or a reminder changes         | 1, 2, 3, 7, 9, 14, 19                           |
 | a permission, SDK, service or data flow | 9 first, then 1, 2, 3, 4, 7, 10, 11, 16, 18, 19 |
 | the price or the purchase model         | 1, 2, 3, 5, 7, 9, 11, 15, 18                    |
 | a screen's look                         | 8, 14, 16                                       |

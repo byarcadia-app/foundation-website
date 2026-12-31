@@ -31,28 +31,22 @@ Read what sends:
   does.
 
 Done when each thing that leaves has its `file:line`, an SDK's with the package and its version, and
-the claim is true of all of them. What no code shows is left out of the claim.
+the claim is true of all of them. What iOS does by itself is backed by Apple's documentation or by the
+SDK code that reads it. What neither shows is left out of the claim.
 
 ## Name the version
 
 A claim true only from a version on names that version: "From version 1.1, the app adds no titles."
-The exception for the older version stands beside it for as long as phones run that version, past
-release day. It goes only on the developer's word that none do.
+The Privacy Policy keeps the exception for the older version beside it for as long as phones run that
+version, past release day. It goes only on the developer's word that none do.
 
-[What waits](../SKILL.md#what-waits-for-release-day) decides when it goes live: the Privacy Policy
-says both versions at once, and every other page takes the new claim on release day. Until then those
-pages say only what holds for the released version too.
+[What waits](../SKILL.md#what-waits-for-release-day) decides when the claim goes live. On every page
+but the Privacy Policy, a sentence that names no version holds for each version phones run.
 
 ## Change it everywhere
 
-One promise stands in several places, and a change to one is a search through all of them, in every
-Locale:
-
-- on the site, each row of [the places](places.md): the Privacy Policy, the Landing and its FAQ, the
-  page descriptions, `llms.txt`, the Guides and `PRODUCT.md` among them;
-- in the app, its privacy screen and its introduction;
-- in App Store Connect, the description and the App Privacy answers.
-
-The site's pull request corrects the first group. The other two are the developer's: list each text
-that promises too much, with its file and the wording that holds. Done when every place has its
-verdict: it holds, corrected, or listed for the developer.
+One promise stands in several places, and a change to one is a search through every row of
+[the places](places.md), in every Locale. The App Store description, the App Privacy answers (row 18)
+and the app's privacy screen and introduction (row 19) are the developer's: list each text that
+promises too much, with its file and the wording that holds. Done when every row has its verdict: it
+holds, corrected, or listed for the developer.

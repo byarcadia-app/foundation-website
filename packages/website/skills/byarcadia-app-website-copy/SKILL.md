@@ -60,7 +60,7 @@ the English is settled. Until the developer agrees to a row, every file of the s
    its config, its decision records and its prices file are the proof. The listing and the site are
    claims themselves, so they prove nothing. A fact about the maker is the developer's word, in the
    site's `PRODUCT.md`. A sentence on privacy, error reports or what leaves the phone is checked, and
-   its replacement written, by the sync skill's
+   its replacement written, only by the sync skill's
    [privacy claims](../byarcadia-app-website-sync/references/privacy-claims.md). An image of a screen
    the app no longer has is a false claim, and all such images are one. For a false claim, find every other place that makes it, with [the places of the
    sync skill](../byarcadia-app-website-sync/references/places.md): the Legal pages and the other

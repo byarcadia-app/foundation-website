@@ -38,7 +38,8 @@ A change in one of those is a Legal change, whatever the change's size. When non
 4. **Write the changes in English,** each privacy claim by [`privacy-claims.md`](privacy-claims.md).
    A `changed` or `unbacked` row is edited or removed. A `new` row is added where the page groups such things. Never write a claim from the app's issue tracker or
    from memory. A statement that is still true of the released
-   version stays, given by version ([what waits](../SKILL.md#what-waits-for-release-day)). Done when each row is `holds` again.
+   version stays, given by version ([what waits](../SKILL.md#what-waits-for-release-day)), and so does
+   a privacy exception [while phones run its version](privacy-claims.md#name-the-version). Done when each row is `holds` again.
 5. **Write the other Locales natively,** with the binding notice kept, and the same rows and
    numbers as English.
 6. **Set the date.** The `updated` front matter is the day the developer merges, the same in every
@@ -49,9 +50,9 @@ A change in one of those is a Legal change, whatever the change's size. When non
    or crash-report service keeps data (read from its dashboard, #12), the answers in App Store
    Connect's App Privacy section, and any legal advice. The skill asks for each by name and writes
    "not read" into the table until the developer pastes it.
-8. **Read the served pages** after the deploy, `/privacy/` and `/terms/` of every Locale with `curl -s`.
-   Done when each shows the merged text and, as its date, the day it went live. A page that went live
-   on another day gets the right date in every Locale.
+8. **Read the served pages** once the pull request is merged and deployed: each Legal page it changed,
+   in every Locale, with `curl -s`. Done when each shows the merged text and, as its date, the day it
+   went live. A wrong date is corrected in every Locale.
 
 ## The claims table
 
@@ -66,7 +67,7 @@ App at <sha>
 ```
 
 Paths are under `references/<app>/`; an SDK's file is named with its package and version. A claim
-whose file does not show it stays out of the table and out of the page. The Source Site's rule: if the pinned app docs do not show a detail ("one
+whose file does not show it stays out of the table and out of the page. The Source Site's rule: if the pinned files do not show a detail ("one
 opt-out event"), the policy does not say it.
 
 ## What the pages carry
@@ -82,5 +83,5 @@ opt-out event"), the policy does not say it.
 ## Done
 
 Every row `holds` or is waiting on a developer read marked "not read", both pages exist in every
-Locale, the date is the same in each, `pnpm check` is green, the claims table is in the pull
-request, and after the deploy the served pages show the merged text with that day's date.
+Locale, the date is the same in each, `pnpm check` is green, and the claims table is in the pull
+request. After the deploy, step 8 holds.
