@@ -41,12 +41,14 @@ the app's files, never against memory.
    what a user, a store page or a privacy policy can see: the Surface specs
    (`docs/product/spec/`), the Locales' copy (`src/localization/<locale>/translation.json`), the
    permissions and SDKs (`app.config.ts`, `package.json`), the glossary, the store listing
-   (`store/listing/`) and the price (`store/pricing/`). Done when each change is one line in a
-   table: the app fact before, the app fact now, the file that holds it.
+   (`store/listing/`), the App Privacy answers (`store/review/app-privacy.md`) and the price
+   (`store/pricing/`). Done when each change is one line in a table: the app fact before, the app
+   fact now, the file that holds it.
 2. **Find every claim it touches.** Go through every place in
    [`references/places.md`](references/places.md), for each changed fact and for each Locale. Done
    when each place has a verdict: touched with the line it holds, or not touched with the search
-   that showed it. A changed privacy promise is a changed fact, also when only its words changed:
+   that showed it. A privacy promise that is false or changes gets a row of step 1's table, also when
+   the app does what it did:
    [follow it through every place](references/privacy-claims.md#change-it-everywhere).
 3. **Sort each correction** into now or release day, by [what waits](#what-waits-for-release-day).
    Done when each touched claim has one of the two.
