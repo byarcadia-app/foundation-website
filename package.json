@@ -26,8 +26,8 @@
     "@changesets/cli": "3.2.0",
     "@types/node": "24.19.5",
     "dw-sdlc": "0.36.1",
-    "oxfmt": "0.83.0",
-    "oxlint": "1.98.0",
+    "oxfmt": "0.84.0",
+    "oxlint": "1.99.0",
     "oxlint-tsgolint": "7.1.2000",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
