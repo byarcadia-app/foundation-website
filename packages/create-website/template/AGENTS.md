@@ -39,6 +39,7 @@ Match this table before researching or coding: read every row that matches.
 | colour and type tokens, the favicon, touch icon and Open Graph images                    | `src/styles/global.css`, `public/`                                                            |
 | a Landing section, or a string in every Locale                                           | `src/components/landing/`, `src/i18n/`, its shape in `src/i18n/dictionary.ts`                 |
 | the Privacy Policy, the Terms or the About page                                          | `src/legal/`, `src/about/`, the `byarcadia-app-website-sync` skill                            |
+| a sentence on privacy, error reports or what leaves the phone, on any page               | the privacy claims reference of the `byarcadia-app-website-sync` skill                        |
 | a Guide: plan, write, review, publish                                                    | `src/content/guides/<locale>/<slug>.md`, the `byarcadia-app-website-guides` skill             |
 | the look of the Guide page or the Guides index                                           | `website({ guidePage, guidesIndex })` in `astro.config.ts`, the `byarcadia-app-website` skill |
 | the look of a Legal page or the About page                                               | `website({ legalPage, aboutPage })` in `astro.config.ts`, the `byarcadia-app-website` skill   |

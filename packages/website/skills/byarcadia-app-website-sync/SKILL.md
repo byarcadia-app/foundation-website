@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-website-sync
-description: "@byarcadia-app/website app-to-site claims: when the app changes, find every claim on the site it makes untrue and correct each in English first, then natively in every Locale; run the Legal sync with its claims table; carry the App Store release day as a list. Use when the developer says a new version of the app is about to go to App Review, the app's References moved, an app change touches a feature, setting, permission, price or screen, Privacy Policy or Terms need to match the app, or the app goes live on the App Store."
+description: "@byarcadia-app/website app-to-site claims: when the app changes, find every claim on the site it makes untrue and correct each in English first, then natively in every Locale; run the Legal sync with its claims table; hold every sentence on privacy to what the app itself does; carry the App Store release day as a list. Use when the developer says a new version of the app is about to go to App Review, the app's References moved, an app change touches a feature, setting, permission, price or screen, Privacy Policy or Terms need to match the app, any page gets a sentence on privacy, crash or error reports, or what leaves the phone, or the app goes live on the App Store."
 ---
 
 # Sync: from an app change to site claims
@@ -49,7 +49,9 @@ the app's files, never against memory.
    that showed it.
 3. **Sort each correction** into now or release day, by [what waits](#what-waits-for-release-day).
    Done when each touched claim has one of the two.
-4. **Write English first.** Correct each touched claim in English. Done when the English text
+4. **Write English first.** Correct each touched claim in English. A sentence on privacy, error
+   reports or what leaves the phone, on any page, is written by
+   [`references/privacy-claims.md`](references/privacy-claims.md). Done when the English text
    states only what the app does at its current commit, or at the commit of a version it names.
    **Stop**: the developer approves the English wording before any other Locale is written.
 5. **Write the other Locales natively.** Take each Locale's wording for the app's own screens and
@@ -65,7 +67,8 @@ the app's files, never against memory.
    remains, apart from a Legal line that gives an older version by name. Run `pnpm check` on each.
    Open them with the repository's pull request skill. Each body
    lists its changed app facts with the app file behind each, and ends with the line
-   `App at <sha>`, the new sync base.
+   `App at <sha>`, the new sync base. After a Legal change deploys, the Legal sync's last step reads
+   the served pages.
 
 On the day the app goes live on the App Store, run [`references/release-day.md`](references/release-day.md)
 as well.

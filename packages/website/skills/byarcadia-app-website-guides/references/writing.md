@@ -107,6 +107,8 @@ The app's part is one section: what the app shows for this question, in the app'
   its glossary term, its screen or widget code, its dictionary, its store listing.
 - The app's definitions are the Guide's definitions. A band, a range or a term uses the app's number
   and the app's name for it.
+- A sentence on privacy or on what leaves the phone follows the sync skill's
+  [privacy claims](../../byarcadia-app-website-sync/references/privacy-claims.md).
 - Say what the app does not show when a reader would expect it. The Guide is an answer, and the
   app is part of the answer.
 - An app that is not on the App Store yet has no App Store page to cite: its row comes from the

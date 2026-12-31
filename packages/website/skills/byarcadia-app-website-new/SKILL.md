@@ -128,6 +128,8 @@ The grill settles, in English:
 - the first objection: what makes most people hesitate before they buy, and the true answer;
 - each section: the moment it opens with, the app fact under it, and the app file behind the fact;
 - the FAQ's questions and answers, the first objection among them;
+- every line on privacy, by the sync skill's
+  [privacy claims](../byarcadia-app-website-sync/references/privacy-claims.md);
 - the closing line that names the maker, in the words the About page will use;
 - the Landing's `site.title.default` and `site.description`, to length with
   `byarcadia-app-website-seo`'s
@@ -165,9 +167,9 @@ their claims table before the merge. After the deploy, the developer gives
 `https://<domain>/privacy/` as the Privacy Policy URL in App Store Connect: App Review needs it live.
 A site whose `DESIGN.md` sets the Legal page apart renders its article with `website({ legalPage })`.
 
-**Done when** the Legal sync's own Done holds, the live `https://<domain>/privacy/` shows the merged
-text with its `updated` date in every Locale (the Scaffold's placeholder answers `200` from phase 3,
-so a status proves nothing), and the developer confirms the URL in App Store Connect.
+**Done when** the Legal sync's own Done holds, its read of the served pages included (the Scaffold's
+placeholder answers `200` from phase 3, so a status proves nothing), and the developer confirms the URL in App
+Store Connect.
 
 ### 10. About
 
