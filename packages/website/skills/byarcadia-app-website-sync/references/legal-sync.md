@@ -10,12 +10,13 @@ and the Terms and Privacy Policy exist in every Locale of the site.
 
 ## When to run it
 
-Run it when a change in the app touches one of:
+Run it when a change touches one of:
 
 - data the app collects, sends or keeps, and the services that receive it (analytics, crash
   reports, any SDK in `package.json`);
 - a permission (`app.config.ts`, `infoPlist`) and how the app asks for it;
 - a setting that turns data on or off;
+- a privacy promise, on the site or in the app's own words;
 - the purchase model, a subscription, an in-app purchase or an ad;
 - the contact address, the maker or the app's name.
 

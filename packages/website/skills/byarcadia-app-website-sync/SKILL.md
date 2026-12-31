@@ -1,6 +1,6 @@
 ---
 name: byarcadia-app-website-sync
-description: "@byarcadia-app/website app-to-site claims: when the app changes, find every claim on the site it makes untrue and correct each in English first, then natively in every Locale; run the Legal sync with its claims table; hold every sentence on privacy to what the app itself does; carry the App Store release day as a list. Use when the developer says a new version of the app is about to go to App Review, the app's References moved, an app change touches a feature, setting, permission, price or screen, Privacy Policy or Terms need to match the app, any page gets a sentence on privacy, crash or error reports, or what leaves the phone, or the app goes live on the App Store."
+description: "@byarcadia-app/website app-to-site claims: when the app changes, find every claim on the site it makes untrue and correct each in English first, then natively in every Locale; run the Legal sync with its claims table; hold every sentence on privacy to what the app itself does; carry the App Store release day as a list. Use when the developer says a new version of the app is about to go to App Review, the app's References moved, an app change touches a feature, setting, permission, price or screen, Privacy Policy or Terms need to match the app, any page gets a sentence on privacy, crash or error reports, or what leaves the phone, a privacy promise changes, or the app goes live on the App Store."
 ---
 
 # Sync: from an app change to site claims
@@ -46,7 +46,8 @@ the app's files, never against memory.
 2. **Find every claim it touches.** Go through every place in
    [`references/places.md`](references/places.md), for each changed fact and for each Locale. Done
    when each place has a verdict: touched with the line it holds, or not touched with the search
-   that showed it.
+   that showed it. A changed privacy promise is a changed fact, also when only its words changed:
+   [follow it through every place](references/privacy-claims.md#change-it-everywhere).
 3. **Sort each correction** into now or release day, by [what waits](#what-waits-for-release-day).
    Done when each touched claim has one of the two.
 4. **Write English first.** Correct each touched claim in English. A sentence on privacy, error
@@ -60,8 +61,8 @@ the app's files, never against memory.
    of `byarcadia-app-website-guides`. Done when each Locale's claim says what the English one says,
    with the same numbers.
 6. **Sync the Legal pages** with [`references/legal-sync.md`](references/legal-sync.md) whenever a
-   change touches data, a permission, a service or the purchase. **Stop**: the developer reads the
-   Legal change before it merges.
+   change touches data, a permission, a service, the purchase or a privacy promise. **Stop**: the
+   developer reads the Legal change before it merges.
 7. **Prove it.** The corrections for now and those for release day go in a pull request each. Build
    each and search its output for the old wording of its corrections in every Locale: no match
    remains, apart from a Legal line that gives an older version by name. Run `pnpm check` on each.

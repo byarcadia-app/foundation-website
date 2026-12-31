@@ -1,7 +1,7 @@
 # A claim about privacy
 
 A **privacy claim** is any sentence, on any page, about what stays on the phone, what leaves it, or
-what a report or a count holds. "Your notes stay on your iPhone" is one, and so is half a line in a
+what a report or a count holds. "The app sends your notes nowhere" is one, and so is half a line in a
 list. The app decides only what its own code adds. iOS and the SDKs send things of their own, so a
 claim about the whole report promises more than the app can hold.
 
@@ -9,10 +9,15 @@ claim about the whole report promises more than the app can hold.
 
 The app is the subject of the sentence, and the sentence covers what the app adds:
 
-| the app can hold it                           | nobody can hold it                |
-| --------------------------------------------- | --------------------------------- |
-| The app adds no notes to an error report.     | No error report holds your notes. |
-| error reports, to which the app adds no notes | error reports, without your notes |
+| the app can hold it                           | nobody can hold it                 |
+| --------------------------------------------- | ---------------------------------- |
+| The app adds no notes to an error report.     | No error report holds your notes.  |
+| error reports, to which the app adds no notes | error reports, without your notes  |
+| The app sends your notes nowhere.             | Your notes never leave your phone. |
+
+A claim about what a report, the phone or a vendor never holds or does is false, not merely
+unbacked. The app's repository holds its own texts to the same rule, through its
+`byarcadia-app-copy` skill.
 
 iOS writes the message of a crash, and it can quote the name of a file. The Privacy Policy says so
 beside the claim. Where the app or an SDK does put something personal into a report, such as a
@@ -45,8 +50,14 @@ but the Privacy Policy, a sentence that names no version holds for each version 
 
 ## Change it everywhere
 
-One promise stands in several places, and a change to one is a search through every row of
-[the places](places.md), in every Locale. The App Store description, the App Privacy answers (row 18)
-and the app's privacy screen and introduction (row 19) are the developer's: list each text that
-promises too much, with its file and the wording that holds. Done when every row has its verdict: it
-holds, corrected, or listed for the developer.
+One privacy promise stands in several places, the Landing (row 1) and the Privacy Policy (row 9)
+among them. A changed one, on the site or in the app, is a search through every row of
+[the places](places.md), in every Locale.
+
+The App Store description, the App Privacy answers (row 18) and the app's privacy screen and
+introduction (row 19) are the developer's. Read them in the app's Reference: `store/listing/`,
+`store/review/app-privacy.md` and `translation.json`. What App Store Connect publishes, only the
+developer sees. List each text that promises too much or no longer matches, with its file and the
+wording that holds.
+
+Done when every row has its verdict: it holds, corrected, or listed for the developer.
