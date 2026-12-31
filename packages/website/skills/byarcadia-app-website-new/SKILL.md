@@ -128,6 +128,8 @@ The grill settles, in English:
 - the first objection: what makes most people hesitate before they buy, and the true answer;
 - each section: the moment it opens with, the app fact under it, and the app file behind the fact;
 - the FAQ's questions and answers, the first objection among them;
+- every line on privacy, by the sync skill's
+  [privacy claims](../byarcadia-app-website-sync/references/privacy-claims.md);
 - the closing line that names the maker, in the words the About page will use;
 - the Landing's `site.title.default` and `site.description`, to length with
   `byarcadia-app-website-seo`'s

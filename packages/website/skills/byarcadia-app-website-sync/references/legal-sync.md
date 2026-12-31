@@ -30,11 +30,13 @@ A change in one of those is a Legal change, whatever the change's size. When non
    the pull request names, that makes it true: a spec file
    (`docs/product/spec/`), a docs file (`docs/agents/`), the config (`app.config.ts`), the code
    (`src/modules/…`) or the Locale's copy (`translation.json`). Name the section or the line, not
-   only the file. Done when every row names its file.
+   only the file. A row on what leaves the phone is backed only by the code that sends it, the SDK's
+   included ([privacy claims](privacy-claims.md#check-it-in-the-code-that-sends)). Done when every
+   row names its file.
 3. **Mark each row.** `holds`, `changed` (the app now does otherwise), `unbacked` (no file shows
    it) or `new` (the app does something the page does not say yet).
-4. **Write the changes in English.** A `changed` or `unbacked` row is edited or removed. A `new`
-   row is added where the page groups such things. Never write a claim from the app's issue tracker or
+4. **Write the changes in English,** each privacy claim by [`privacy-claims.md`](privacy-claims.md).
+   A `changed` or `unbacked` row is edited or removed. A `new` row is added where the page groups such things. Never write a claim from the app's issue tracker or
    from memory. A statement that is still true of the released
    version stays, given by version ([what waits](../SKILL.md#what-waits-for-release-day)). Done when each row is `holds` again.
 5. **Write the other Locales natively,** with the binding notice kept, and the same rows and
@@ -47,6 +49,9 @@ A change in one of those is a Legal change, whatever the change's size. When non
    or crash-report service keeps data (read from its dashboard, #12), the answers in App Store
    Connect's App Privacy section, and any legal advice. The skill asks for each by name and writes
    "not read" into the table until the developer pastes it.
+8. **Read the served pages** after the deploy, `/privacy/` and `/terms/` of every Locale with `curl -s`.
+   Done when each shows the merged text and, as its date, the day it went live. A page that went live
+   on another day gets the right date in every Locale.
 
 ## The claims table
 
@@ -60,8 +65,8 @@ App at <sha>
 | Usage counts go to PostHog, hosted in the EU | `src/modules/analytics/analytics.ts` (`POSTHOG_EU_HOST`) | en de pl | holds |
 ```
 
-Paths are under `references/<app>/`. A claim whose file does not show it stays out of the table
-and out of the page. The Source Site's rule: if the pinned app docs do not show a detail ("one
+Paths are under `references/<app>/`; an SDK's file is named with its package and version. A claim
+whose file does not show it stays out of the table and out of the page. The Source Site's rule: if the pinned app docs do not show a detail ("one
 opt-out event"), the policy does not say it.
 
 ## What the pages carry
@@ -77,5 +82,5 @@ opt-out event"), the policy does not say it.
 ## Done
 
 Every row `holds` or is waiting on a developer read marked "not read", both pages exist in every
-Locale, the date is the same in each, `pnpm check` is green, and the claims table is in the pull
-request.
+Locale, the date is the same in each, `pnpm check` is green, the claims table is in the pull
+request, and after the deploy the served pages show the merged text with that day's date.

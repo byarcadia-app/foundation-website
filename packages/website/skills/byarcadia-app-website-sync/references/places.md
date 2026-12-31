@@ -28,7 +28,8 @@ the site's own.
 | 15  | Site config                           | `appName`, `url`, `appStoreId`, `providerToken`, `contact`, `themeColors`, `searchConsoleVerification`, `bingVerification`, `appSameAs`, each Locale's `dictionary` | facts every area reads                                                                            |
 | 16  | `PRODUCT.md` and `DESIGN.md`          | the site's root                                                                                                                                                     | the app's capabilities, constraints and evidence on hand; the screens and tokens the site follows |
 | 17  | The site's `AGENTS.md` and the README | the Guides rules, definitions the app owns (golden hour and blue hour in the Source Site), setup steps                                                              | rules that state an app fact                                                                      |
-| 18  | App Store Connect                     | the listing, the marketing URL, the privacy answers, the price                                                                                                      | the developer's, outside the repository: list it for the developer and never edit it              |
+| 18  | App Store Connect                     | the listing with its description, the marketing URL, the App Privacy answers, the price                                                                             | the developer's, outside the repository: list it for the developer and never edit it              |
+| 19  | The app's own words                   | the app's privacy screen, its introduction and its settings, in its `translation.json` per Locale                                                                   | the same promises as the Privacy Policy: the developer's too, list each and never edit it         |
 
 Rows 3 and 12 derive from other rows, and the page lists of row 11 from the pages: a fix to the
 source is not done until the built output shows it. The `llms.txt` copy of row 11 and the agent
@@ -53,14 +54,14 @@ For each changed app fact:
 
 ## What a change usually touches
 
-| change in the app                       | start with rows                      |
-| --------------------------------------- | ------------------------------------ |
-| a feature added, changed or removed     | 1, 2, 3, 4, 5, 7, 8, 11, 13, 14, 16  |
-| a setting or a reminder changes         | 1, 2, 3, 7, 9, 14                    |
-| a permission, SDK, service or data flow | 9 first, then 1, 2, 3, 10            |
-| the price or the purchase model         | 1, 2, 3, 5, 7, 9, 11, 15, 18         |
-| a screen's look                         | 8, 14, 16                            |
-| the app's name, category or platform    | 1, 2, 4, 5, 6, 9, 11, 13, 14, 15, 17 |
-| a definition (a term the app owns)      | 7, 8, 10, 17                         |
+| change in the app                       | start with rows                                 |
+| --------------------------------------- | ----------------------------------------------- |
+| a feature added, changed or removed     | 1, 2, 3, 4, 5, 7, 8, 11, 13, 14, 16             |
+| a setting or a reminder changes         | 1, 2, 3, 7, 9, 14                               |
+| a permission, SDK, service or data flow | 9 first, then 1, 2, 3, 4, 7, 10, 11, 16, 18, 19 |
+| the price or the purchase model         | 1, 2, 3, 5, 7, 9, 11, 15, 18                    |
+| a screen's look                         | 8, 14, 16                                       |
+| the app's name, category or platform    | 1, 2, 4, 5, 6, 9, 11, 13, 14, 15, 17            |
+| a definition (a term the app owns)      | 7, 8, 10, 17                                    |
 
 The table is a start: the search above decides.

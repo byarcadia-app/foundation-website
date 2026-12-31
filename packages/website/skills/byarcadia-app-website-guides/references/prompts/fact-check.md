@@ -86,6 +86,10 @@ and the line next to the row. A claim you cannot back with a file is a finding, 
 plausible. Check the details, not the gist: which widget, which wording, which unit, which default,
 whether the thing is live or planned, and whether the app shows it or only computes it.
 
+A row on privacy or on what leaves the phone is backed only by the code that sends it, the SDK's at
+its pinned version included. The app answers for what it adds itself: a sentence that promises what a
+whole report holds is an `overclaim`, since iOS and the SDKs write into it too.
+
 ### Check claims about other products
 
 For every row of class O, open the product's own page (its App Store page, its website, its
