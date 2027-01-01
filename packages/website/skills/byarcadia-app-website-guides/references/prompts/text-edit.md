@@ -118,8 +118,8 @@ The Guide ends its answer with what `{{app_name}}` shows for this question. Chec
 
 ### Report
 
-Return exactly this, in this order. On a second pass, leave out the limits step: the site's build
-holds the limits of the title and the description.
+Return exactly this, in this order. On a second pass, the first screen applies only when the
+changed lines touch the title, the description or the first sentences.
 
 1. **Findings**: a table with one row per finding: the line, the exact words, the step that found it,
    what is wrong in one sentence, and the rewrite you propose. Order them by how much the reader

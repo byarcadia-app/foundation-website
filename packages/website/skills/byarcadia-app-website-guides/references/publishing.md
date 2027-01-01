@@ -31,14 +31,16 @@ The merge day is the publication day: `datePublished` equals the day of the merg
 date does not hold a Guide back.
 
 While the Guide waits, a read date ("read on", "checked on", "as of", the Sources line) is the day
-the sources were read. On the day of the merge, before the developer merges:
+the sources were read. On the day the developer names for the merge, before they merge, take each
+Locale's file of the Guide being published or corrected. An older Guide edited only for `related`
+keeps its dates.
 
-1. Open every source of every file in the pull request again. Correct what has changed, and check
-   each correction against its source, or with a script when it is a number.
-2. Move every read date to today.
-3. Read `datePublished` and `dateModified` of every file. They equal today: on another day than the
-   pull request names, change them. A statement that depends on the date ("next Monday",
-   "this week") is a changed line: check it against today.
+1. Open every source again. Correct what has changed, and check each correction against its source,
+   or with a script when it is a number.
+2. Move every read date to that day.
+3. Set `dateModified`, and a new Guide's `datePublished`, to that day. A correction keeps its
+   `datePublished`. A statement that depends on the date ("next Monday", "this week") is a changed
+   line: check it against that day.
 4. Commit with the subject `chore(guides): date <slug> to its publication`, run `pnpm check`,
    rewrite the body and tell the developer the pull request is ready.
 

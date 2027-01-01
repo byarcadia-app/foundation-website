@@ -20,6 +20,7 @@ read, so the developer reads a Guide that has already lost its errors.
    new error, as a corrected number brings a new neighbour, and a second pass is how it is found
    (`daylight-arc-website#75`, `#76`, `#77`: corrections had no second review). It reports only what
    is false, what misleads and what is a language error on the changed lines, never a preference.
+   With no changed line there is no second pass: an empty `{{changed_lines}}` reads the whole file.
 4. **Run the fact check and the native review for each Twin,** together, after the English facts are
    settled.
 5. **Apply, then the second pass of both** as in steps 2 and 3, since a Twin's fix can move a number.
@@ -34,13 +35,14 @@ Each reviewer reads a Guide at most twice: the text edit the primary Locale's fi
 each Locale's file, the native review each Twin. The first pass reads the whole file, the second the
 changed lines. There is no third pass. The writer settles what the second pass leaves open:
 
-| point left                            | what happens to it                                                                                                                           |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| false, misleading or a language error | the writer corrects it and checks the correction against its source, or with a script when it is a number                                    |
-| style                                 | it is dropped                                                                                                                                |
-| one the writer disputes               | it goes on a short list in the pull request body: the line, what the reviewer says, what the writer says. The developer decides it on a read |
+| point left                            | what happens to it                                                                                                                                         |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| false, misleading or a language error | the writer corrects it and checks the correction against its source, or with a script when it is a number                                                  |
+| style                                 | it is dropped                                                                                                                                              |
+| one the writer disputes, of any kind  | it goes on a short list in the pull request body: the line, what the reviewer says, what the writer says. The developer decides it while reading the Guide |
 
-The review ends when every point is settled and `pnpm check` is green.
+A point marked for the fact check is the writer's to check against its source. The review ends when
+every point is settled and `pnpm check` is green.
 
 A change the developer asks for later gets one pass of the reviewers it concerns, on the changed
 lines, under the second pass's rule. Every other line that changes after its reviewer's second pass

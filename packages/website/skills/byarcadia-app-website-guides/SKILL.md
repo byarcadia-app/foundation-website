@@ -38,8 +38,8 @@ checked against it, never against memory.
    `pnpm check` is green.
 3. **Review it.** Follow [`references/review.md`](references/review.md): fact check and text edit,
    corrections, a second pass, then fact check and native review per Twin, corrections, a second
-   pass. Each reviewer reads a Guide at most twice. Done when what the second passes left is
-   settled as [the end of the review](references/review.md#the-end-of-the-review) says and
+   pass. Each reviewer reads a Guide at most twice. Done when every point the second passes left
+   is settled, as [the end of the review](references/review.md#the-end-of-the-review) says, and
    `pnpm check` is green again.
 4. **Hand it to the developer.** Open the pull request with the repository's pull request skill.
    The body says `Merge on <date>`, lists each review and what it corrected, names the app file
@@ -62,7 +62,7 @@ checked against it, never against memory.
   reasoning, no earlier report and no opinion of yours. The prompts are in
   [`references/prompts/`](references/prompts/).
 - A number, a date or a claim that changes after a review is a changed line. It gets its reviewer's
-  second pass; once that pass has run, the writer checks it against its source, or with a script,
-  and only a change the developer asks for goes to a reviewer again.
+  second pass; once that pass has run,
+  [the end of the review](references/review.md#the-end-of-the-review) says who checks it.
 - A rule a session learns for this site goes to the site's `## Guides` section. A rule that holds
   for every site goes to this skill, by a pull request to `byarcadia-app/foundation-website`.

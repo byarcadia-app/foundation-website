@@ -33,7 +33,7 @@ The app's own words in {{language}} are in `{{dictionary_path}}`. The site's for
 those lines and read the sentences around them to judge how they fit.
 
 When the scope holds lines, this is a second pass, and a finding is only what is false, what
-misleads and what is a language error. A sentence that says something else than the English or can
+misleads and what is a language error in those lines. A sentence that says something else than the English or can
 be misread, and a wrong word for a thing of the app, mislead. A wording you would phrase another
 way, and a change of tone, order or emphasis, is no finding: the writer already chose it. Rows
 marked `suggestion` belong to the first pass.

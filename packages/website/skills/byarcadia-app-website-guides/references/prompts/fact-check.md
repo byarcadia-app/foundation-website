@@ -131,8 +131,8 @@ The front matter holds `datePublished` and `dateModified`. Check that:
   on or after `datePublished`;
 - a "read on", "checked on" or "as of" date, the Sources line `All pages read on <date>` included,
   is the day the sources were read, so one earlier than `dateModified` and `{{publication_date}}`
-  is right. It is a finding when it is later than today, or when the dates of one reading disagree
-  within the file;
+  is right. It is a finding when it is later than today, or when the file gives one reading two
+  different dates;
 - every statement that depends on the current date ("this year", "next March", "in 2026", the
   next clock change, the next solstice) is true on `{{publication_date}}`;
 - weekdays match their dates;
