@@ -8,3 +8,5 @@ Fixture App is made up. It stands in for a byArcadia app, so the Package's tests
 ## Contact
 
 Write to [hello@fixture.example](mailto:hello@fixture.example).
+
+The maker: Fixture Maker, ul. Przykładowa 1, 00-001 Przykładowo, Poland. Tax number (NIP): 1234567890.

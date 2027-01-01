@@ -20,20 +20,25 @@ site's brief.
 Each one is a flag too. In a terminal the CLI asks for every answer no flag gives; elsewhere a
 missing answer takes its default, or the run fails and names the flags it needs.
 
-| flag               | answer                                                      | default                   |
-| ------------------ | ----------------------------------------------------------- | ------------------------- |
-| `--app-name`       | the app's name as the App Store shows it, at most 30        | none                      |
-| `--directory`      | the folder to write the site to, or the first argument      | `<app>-website`           |
-| `--domain`         | the site's host, such as `daylight.byarcadia.app`           | `<app>.byarcadia.app`     |
-| `--app-store-id`   | the digits of the app's App Store URL                       | none                      |
-| `--provider-token` | the App Analytics provider token of this app                | none                      |
-| `--locales`        | the app's Locales, comma-separated, `en` among them         | `en`                      |
-| `--contact`        | the one contact address the site gives                      | `contact@byarcadia.app`   |
-| `--maker`          | the name the App Store sells the app under, at most 40      | none                      |
-| `--maker-url`      | an https profile page of the maker                          | none                      |
-| `--app-repository` | the app's GitHub repository, `owner/name`, for References   | `byarcadia-app/<app>-app` |
-| `--project`        | the Cloudflare Pages project the deploy uploads to          | the folder's name         |
-| `--category`       | the app's schema.org category, such as `WeatherApplication` | `UtilitiesApplication`    |
+| flag               | answer                                                         | default                   |
+| ------------------ | -------------------------------------------------------------- | ------------------------- |
+| `--app-name`       | the app's name as the App Store shows it, at most 30           | none                      |
+| `--directory`      | the folder to write the site to, or the first argument         | `<app>-website`           |
+| `--domain`         | the site's host, such as `daylight.byarcadia.app`              | `<app>.byarcadia.app`     |
+| `--app-store-id`   | the digits of the app's App Store URL                          | none                      |
+| `--provider-token` | the App Analytics provider token of this app                   | none                      |
+| `--locales`        | the app's Locales, comma-separated, `en` among them            | `en`                      |
+| `--contact`        | the one contact address the site gives                         | `contact@byarcadia.app`   |
+| `--street`         | the street or village and number of the maker's postal address | none                      |
+| `--locality`       | the postal code and town of that address                       | none                      |
+| `--maker`          | the name the App Store sells the app under, at most 40         | none                      |
+| `--maker-url`      | an https profile page of the maker                             | none                      |
+| `--app-repository` | the app's GitHub repository, `owner/name`, for References      | `byarcadia-app/<app>-app` |
+| `--project`        | the Cloudflare Pages project the deploy uploads to             | the folder's name         |
+| `--category`       | the app's schema.org category, such as `WeatherApplication`    | `UtilitiesApplication`    |
+
+The postal address has no default: the site shows it on its About page, because the law asks the
+provider of a site for it ([the About page](../website/README.md#the-providers-details)).
 
 Each Locale takes its name in its own language and its Open Graph form from the runtime's locale
 data. The App Store badges of `en`, `de` and `pl` ship with the website Package; for any other

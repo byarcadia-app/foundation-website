@@ -44,6 +44,20 @@ describe("parseSiteConfig", () => {
     expect(message).toContain("→ at themeColors.light");
   });
 
+  it("needs a postal address with both its parts", () => {
+    const { postalAddress: _postalAddress, ...withoutAddress } = testConfig;
+    expect(errorOf(withoutAddress)).toContain("→ at postalAddress");
+    const message = errorOf({ ...testConfig, postalAddress: { street: " ", locality: "" } });
+    expect(message).toContain("→ at postalAddress.street");
+    expect(message).toContain("→ at postalAddress.locality");
+  });
+
+  it("takes a tax number of 10 digits, or none", () => {
+    expect(parseSiteConfig(testConfig).taxId).toBeUndefined();
+    expect(parseSiteConfig({ ...testConfig, taxId: "1234567890" }).taxId).toBe("1234567890");
+    expect(errorOf({ ...testConfig, taxId: "123-456-78-90" })).toContain("→ at taxId");
+  });
+
   it("refuses a URL that is not an https origin", () => {
     expect(errorOf({ ...testConfig, url: "http://test.example" })).toContain("→ at url");
     expect(errorOf({ ...testConfig, url: "https://test.example/site/" })).toContain("→ at url");

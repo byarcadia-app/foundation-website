@@ -16,6 +16,8 @@ export type Answers = {
   providerToken: string;
   locales: string[];
   contact: string;
+  street: string;
+  locality: string;
   maker: string;
   makerUrl: string;
   appRepository: string;
@@ -69,6 +71,9 @@ const fromSlug =
 
 // The address rule of the Site config's schema, zod's `email`, so the first build accepts it.
 const email = /^(?:[\w'+-]+\.)*[\w'+-]*[\w+-]@(?:[A-Za-z0-9][A-Za-z0-9-]*\.)+[A-Za-z]{2,}$/;
+
+// Markdown and TypeScript both hold an address part as written, so it carries no sign of either.
+const addressPart = /^[\p{L}\p{N}][\p{L}\p{N} .,/'’-]*$/u;
 
 const parseDomain = (input: string): Parsed<string> => {
   const value = input
@@ -172,6 +177,18 @@ export const questions: { [K in keyof Answers]: Question<K> }[keyof Answers][] =
     prompt: "The one contact address the site gives",
     fallback: () => "contact@byarcadia.app",
     parse: matching(email, "Expected an email address such as contact@byarcadia.app", 80),
+  },
+  {
+    key: "street",
+    flag: "street",
+    prompt: "The street or village and number of the maker's postal address, which the site shows",
+    parse: matching(addressPart, "Expected at most 60 letters, digits, spaces or . , / ' ’ -", 60),
+  },
+  {
+    key: "locality",
+    flag: "locality",
+    prompt: "The postal code and town of that address",
+    parse: matching(addressPart, "Expected at most 60 letters, digits, spaces or . , / ' ’ -", 60),
   },
   {
     key: "maker",

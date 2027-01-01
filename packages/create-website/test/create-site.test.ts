@@ -34,6 +34,8 @@ const answers = (directory: string, overrides: Partial<Answers> = {}): Answers =
   providerToken: "118342",
   locales: ["en", "de", "pl"],
   contact: "contact@byarcadia.app",
+  street: "ul. Przykładowa 1",
+  locality: "00-001 Przykładowo",
   maker: "Dominik Woźniak",
   makerUrl: "https://github.com/dominikwozniak",
   appRepository: "byarcadia-app/daylight-arc-app",
@@ -88,6 +90,14 @@ describe("a site from the template", () => {
         '    pl: { name: "Polski", openGraphLocale: "pl_PL", dictionary: pl },',
       ].join("\n"),
     );
+  });
+
+  it("writes the postal address into the Site config and every About page", () => {
+    expect(read("src/site.config.ts")).toContain('street: "ul. Przykładowa 1",');
+    expect(read("src/site.config.ts")).toContain('locality: "00-001 Przykładowo",');
+    for (const code of ["en", "de", "pl"]) {
+      expect(read(`src/about/${code}.md`)).toContain("ul. Przykładowa 1, 00-001 Przykładowo");
+    }
   });
 
   it("gives every Locale its dictionary, Landing, Legal and About Markdown and Open Graph image", () => {
@@ -176,6 +186,8 @@ describe("the format of a created site", () => {
       formatted("short", {
         appName: "A",
         maker: "Bo",
+        street: "A 1",
+        locality: "B",
         domain: "a.io",
         appRepository: "o/a",
         locales: ["en"],
@@ -188,6 +200,8 @@ describe("the format of a created site", () => {
       formatted("long", {
         appName: "W".repeat(30),
         maker: "M".repeat(40),
+        street: "S".repeat(60),
+        locality: "L".repeat(60),
         makerUrl: `https://example.com/${"p".repeat(60)}`,
         contact: `${"c".repeat(60)}@byarcadia.app`,
         domain: `${"d".repeat(48)}.byarcadia.app`,

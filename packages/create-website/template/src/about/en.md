@@ -8,3 +8,5 @@ description: "Who makes %%APP_NAME%%, an iPhone app by %%MAKER_NAME%%, published
 ## Contact
 
 Write to [%%CONTACT%%](mailto:%%CONTACT%%).
+
+%%MAKER_NAME%%, %%STREET%%, %%LOCALITY%%. This line is a placeholder too: it still needs the country, and the tax number of a registered business.

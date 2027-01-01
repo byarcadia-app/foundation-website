@@ -69,6 +69,8 @@ export const placeholdersOf = (
     APP_STORE_ID: answers.appStoreId,
     PROVIDER_TOKEN: answers.providerToken,
     CONTACT: answers.contact,
+    STREET: answers.street,
+    LOCALITY: answers.locality,
     MAKER_NAME: answers.maker,
     MAKER_URL: answers.makerUrl,
     CATEGORY: answers.category,
