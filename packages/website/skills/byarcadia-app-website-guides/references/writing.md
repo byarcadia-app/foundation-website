@@ -94,7 +94,8 @@ aggregator is a pointer to a primary source: follow it and cite what it cites.
 - **A computed number says how it was computed** and links a tool that lets the reader check a row.
   Where the source and the computation differ by a few minutes, round and write "about".
 - **The last line of Sources** reads `All pages read on <date>.` The date is the day the pages were
-  read, and a text that names a check date uses `dateModified`.
+  read, and a check date the text names is the same day.
+  [The merge day](publishing.md#the-merge-day) reads them again and moves it.
 - **A quote** is in quotation marks and comes with its link.
 - **An aside with no source is cut.** A city fact, a rule of thumb or a "usually" that no page backs
   goes (`daylight-arc-website#36`).
@@ -121,7 +122,7 @@ The app's part is one section: what the app shows for this question, in the app'
 A Guide that compares apps follows three more rules (`daylight-arc-website#34`):
 
 - Every fact about another app comes from that app's own page, read on the check date. The Guide
-  names the date, and every check date in the text equals `dateModified`.
+  names the date, and on the publication day every check date equals `dateModified`.
 - A field the page leaves out reads "The page does not say". Nothing is guessed.
 - The Guide says where another app is stronger, and claims for the app only what the app has alone.
   A feature every app in the table shares, such as StandBy showing any small widget, is no

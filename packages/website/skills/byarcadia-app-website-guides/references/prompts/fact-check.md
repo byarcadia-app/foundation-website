@@ -31,6 +31,10 @@ Guide. It is about the iOS app `{{app_name}}`, whose repository is at `{{app_rep
 those lines and every sentence, table cell or number that depends on them, and say so in your
 coverage statement.
 
+When the scope holds lines, this is a second pass, and a finding is only what is false, what
+misleads and what is a language error. A claim you cannot verify and a source that fails a source
+step mislead. A preference in wording, tone, order or emphasis is no finding.
+
 Paths are relative to the repository root, your working directory. Today's date is the output of
 `date +%F`. Work through the steps in order. Use your own tools: read files, open web pages, run
 scripts. Run a script for every computation. You may write scripts in a temporary folder outside
@@ -125,12 +129,13 @@ The front matter holds `datePublished` and `dateModified`. Check that:
 - `datePublished` equals `{{date_published}}`: a correction leaves it as it is;
 - `dateModified` equals `{{publication_date}}` when the Guide changes a fact or a sentence, and is
   on or after `datePublished`;
-- every date in the text that says "read on", "checked on" or "as of" equals `dateModified`;
+- a "read on", "checked on" or "as of" date, the Sources line `All pages read on <date>` included,
+  is the day the sources were read, so one earlier than `dateModified` and `{{publication_date}}`
+  is right. It is a finding when it is later than today, or when the dates of one reading disagree
+  within the file;
 - every statement that depends on the current date ("this year", "next March", "in 2026", the
   next clock change, the next solstice) is true on `{{publication_date}}`;
 - weekdays match their dates;
-- the Sources line `All pages read on <date>` is a check date too: it equals `dateModified` and is
-  not later than `{{publication_date}}`;
 - the front matter holds both dates; a missing field is a finding.
 
 ### Check the rest
