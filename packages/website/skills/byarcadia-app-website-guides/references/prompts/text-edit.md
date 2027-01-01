@@ -27,10 +27,10 @@ It lists these related Guides: {{related}}. All Guides of the site are in `{{oth
 **Scope:** `{{changed_lines}}`. If this is empty, edit the whole Guide. If it holds lines, edit
 those lines and read the rest only to judge how they fit.
 
-When the scope holds lines, this is a second pass, and a finding is only what hurts the reader: a
-sentence that misleads or can be misread, an overclaim, a gap the reader needs to act, a broken
-limit, a spelling or grammar error. A wording you would phrase another way, and a change of tone,
-order or emphasis, is no finding on a second pass: the writer already chose it.
+When the scope holds lines, this is a second pass, and a finding is only what is false, what
+misleads and what is a language error. A sentence that can be misread, an overclaim and a gap that
+leads the reader to act wrong mislead. A wording you would phrase another way, and a change of
+tone, order or emphasis, is no finding: the writer already chose it.
 
 Read the Guide as the person who typed the question into a search box: in a hurry, on a phone,
 wanting the answer and wanting to trust it. Then read it as a sceptical editor. Work through the
@@ -118,8 +118,8 @@ The Guide ends its answer with what `{{app_name}}` shows for this question. Chec
 
 ### Report
 
-Return exactly this, in this order. On a second pass, the limits step and the first screen apply
-only when the changed lines touch the title, the description or the first sentences.
+Return exactly this, in this order. On a second pass, the first screen applies only when the
+changed lines touch the title, the description or the first sentences.
 
 1. **Findings**: a table with one row per finding: the line, the exact words, the step that found it,
    what is wrong in one sentence, and the rewrite you propose. Order them by how much the reader

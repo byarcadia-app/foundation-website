@@ -37,13 +37,16 @@ checked against it, never against memory.
    about the app has a file in the app's repository that backs it, `related` is set both ways, and
    `pnpm check` is green.
 3. **Review it.** Follow [`references/review.md`](references/review.md): fact check and text edit,
-   corrections, a second pass over every changed line, native review per Locale, corrections, a
-   second pass. Done when every reviewer's last report says `OPEN: 0` and `pnpm check` is green again.
+   corrections, a second pass, then fact check and native review per Twin, corrections, a second
+   pass. Each reviewer reads a Guide at most twice. Done when every point the second passes left
+   is settled, as [the end of the review](references/review.md#the-end-of-the-review) says, and
+   `pnpm check` is green again.
 4. **Hand it to the developer.** Open the pull request with the repository's pull request skill.
-   The body says `Merge on <date>`, lists each review and what it corrected, and names the app file
-   behind each app claim. **Stop**: the developer reads the Guide. Park the pull request as ready for
-   that read, whatever the repository's merge setting says. A correction from the read goes through
-   step 3's second pass before the developer merges.
+   The body says `Merge on <date>`, lists each review and what it corrected, names the app file
+   behind each app claim, and lists the points the writer disputes or says that nothing is open.
+   **Stop**: the developer reads the Guide. Park the pull request as ready for that read, whatever
+   the repository's merge setting says. A change from the read gets one pass of the reviewers it
+   concerns before the developer merges.
 5. **Publish.** Follow [`references/publishing.md`](references/publishing.md). The developer merges
    on the publication date. Done when the live page, the deploy's IndexNow step and the feed show the
    Guide, and the developer has been asked to inspect the URL in Search Console.
@@ -58,7 +61,8 @@ checked against it, never against memory.
 - A subagent runs each review with the prompt file alone: a fresh agent, read-only, given no draft
   reasoning, no earlier report and no opinion of yours. The prompts are in
   [`references/prompts/`](references/prompts/).
-- A number, a date or a claim that changes after a review is a changed line, and a changed line gets
-  the second pass.
+- A number, a date or a claim that changes after a review is a changed line. It gets its reviewer's
+  second pass; once that pass has run,
+  [the end of the review](references/review.md#the-end-of-the-review) says who checks it.
 - A rule a session learns for this site goes to the site's `## Guides` section. A rule that holds
   for every site goes to this skill, by a pull request to `byarcadia-app/foundation-website`.
