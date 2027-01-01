@@ -26,7 +26,8 @@ const graphSchema = z.object({
   "@graph": z.array(z.record(z.string(), z.unknown())),
 });
 
-const jsonLdPattern = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
+/** Each JSON-LD script of a page, its JSON as the first group. */
+export const jsonLdPattern = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
 
 /** Every JSON-LD graph of `html`, parsed. */
 export const jsonLd = (html: string): Array<z.infer<typeof graphSchema>> =>

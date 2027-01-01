@@ -180,10 +180,15 @@ alone. A page that is no search result passes `noindex`.
   Article JSON-LD by the maker; a `lastmod` that differs from its modified day or sits on any other
   page; hreflang to anything but its real Twins, a switcher link that misses its Twin, or a link to a
   Guide that does not exist;
-- the index of a Locale with no Guide that is indexable, in the sitemap or linked from its pages.
+- the index of a Locale with no Guide that is indexable, in the sitemap or linked from its pages;
+- a sentence that promises what the phone, a report or a vendor does with a person's data, in the text,
+  headings, metadata or JSON-LD of any page, in `llms.txt` or in the agent skill. It knows wordings in
+  English, German and Polish; any other Locale shows as skipped and needs a person.
 
 A failure names the file and the value. Fix the page, the dictionary or the Site config; never loosen
-the suite. A check a site needs beyond it goes in the site's own test file, with the readers the
+the suite. A privacy promise is corrected by
+[privacy claims](../byarcadia-app-website-sync/references/privacy-claims.md#what-the-suite-checks), which
+also says when a true sentence takes an exception. A check a site needs beyond it goes in the site's own test file, with the readers the
 `testing` entry exports (`builtSite`, `meta`, `links`, `sitemapUrls`, `sitemapAlternates`, `jsonLd`).
 
 ## Errors
