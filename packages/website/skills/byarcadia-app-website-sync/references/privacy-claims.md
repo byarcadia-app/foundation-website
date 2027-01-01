@@ -22,6 +22,18 @@ iOS writes the message of a crash, and it can quote the name of a file. The Priv
 beside the claim. Where the app or an SDK does put something personal into a report, such as a
 screen's title that holds a name, the claim names it instead of denying it.
 
+## What the suite checks
+
+`registerSiteTests` fails on the known wordings of a claim nobody can hold, in English, German and
+Polish. It names the page, the sentence and a wording that holds. Write that wording for the app's own
+data, and only when [the code that sends](#check-it-in-the-code-that-sends) bears it out. A green suite
+proves no claim: a wording it does not know passes.
+
+A true sentence can read like such a claim: it names what the maker gets, or quotes what another app
+says of itself. Only that sentence gets an exception in `tests/site.test.ts`, as the failure quotes it:
+`privacyExceptions: [{ sentence: "…", reason: "…" }]`. The reason says why the sentence is true. A
+claim about what the site's own app, its reports or the phone do is never excused: rewrite it.
+
 ## Check it in the code that sends
 
 A spec, a decision record or a comment says what the app means to send, and backs no privacy claim.

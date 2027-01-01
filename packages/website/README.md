@@ -433,8 +433,49 @@ Landing's JSON-LD graph, and the IndexNow key file and request. For every Guide 
 asserts its place on its index and in its feed, each feed well-formed RSS 2.0, its article head and
 Article JSON-LD by the maker, its `lastmod`, hreflang to its real Twins only, its switcher links,
 links to Guides that exist, its CTA, its entry in `llms.txt` and its Markdown twin, and the empty
-Locale's index kept out of search and navigation. The entry also exports the readers it uses
+Locale's index kept out of search and navigation. And it asserts that no text makes a
+[privacy promise](#privacy-claims). The entry also exports the readers it uses
 (`builtSite`, `meta`, `links`, `sitemapUrls`, `jsonLd` and the rest) for a site's own tests.
+
+### Privacy claims
+
+The app decides only what its own code sends, so "your notes never leave your phone" promises more
+than it can hold, and "the app sends your notes nowhere" does not. The suite fails on the known
+wordings of the first kind, in English, German and Polish: those
+[`@byarcadia-app/scripts`](https://github.com/byarcadia-app/foundation/tree/main/tools/scripts#bascripts-privacy-promises)
+holds an app's own texts to. It reads every page of the build, the 404s included: its title and
+description, its text and headings, the names of its images and controls, and its JSON-LD. It also
+reads `llms.txt` and the agent skill. A Locale in any other language shows as a skipped test, and a
+person reviews its claims.
+
+```text
+/privacy/
+  says: Your notes never leave your phone.
+  holds: The app sends your notes nowhere.
+  rule: node_modules/@byarcadia-app/website/skills/byarcadia-app-website-sync/references/privacy-claims.md
+```
+
+The wording after `holds` is an example: say it of the app's own data. Correct the sentence by the rule the failure names. A true sentence can read like a promise, such as
+one that quotes another app. It gets an exception with its reason, in `tests/site.test.ts`:
+
+```ts
+registerSiteTests({
+  config: siteConfig,
+  siteDir: () => inject("siteDir"),
+  privacyExceptions: [
+    {
+      sentence: "Sample Notes says that your notes never leave your phone.",
+      reason: "quotes another app's own claim and names that app",
+    },
+  ],
+});
+```
+
+Copy the `sentence` from the failure: it is the whole sentence, with straight apostrophes. It is excused
+on every page that holds it. The suite fails on an exception without a reason, and on one that covers
+nothing, so a sentence that changes is read again.
+
+The check finds known wordings, not every false promise: a reader holds the rest to the rule.
 
 ## Agent skill
 

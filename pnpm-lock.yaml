@@ -248,6 +248,9 @@ importers:
       '@astrojs/sitemap':
         specifier: 3.7.8
         version: 3.7.8
+      '@byarcadia-app/scripts':
+        specifier: 0.13.0
+        version: 0.13.0
       turndown:
         specifier: 7.2.5
         version: 7.2.5
@@ -488,6 +491,10 @@ packages:
     peerDependenciesMeta:
       oxlint:
         optional: true
+
+  '@byarcadia-app/scripts@0.13.0':
+    resolution: {integrity: sha512-WXyi3/EPPASIYrtPW4zny2LcE0m2ZKfE1wEzkWpWZZxm9RdfoLLcuMBImCQ8s0yGYgj+CwKzXFi8StuxvYOzrw==}
+    hasBin: true
 
   '@capsizecss/unpack@4.0.1':
     resolution: {integrity: sha512-CuNiSqg7+e1cO/GjffyMOm5Tt2jUF9CWHHnvQ/UkqvtkGfHdgwEC0wpmq7fkN3gxwpRnrAN0WzO3vREKmNolMQ==}
@@ -2883,6 +2890,10 @@ snapshots:
       zod: 4.6.7
     optionalDependencies:
       oxlint: 1.98.0(oxlint-tsgolint@7.1.2000)
+
+  '@byarcadia-app/scripts@0.13.0':
+    dependencies:
+      zod: 4.6.7
 
   '@capsizecss/unpack@4.0.1':
     dependencies:

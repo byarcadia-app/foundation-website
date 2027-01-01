@@ -12,4 +12,6 @@ up for the tests.
 
 [First light][first] comes late on a short day.
 
+Sample Notes is another made-up app. Sample Notes says that your notes never leave your phone.
+
 [first]: /guides/first-light/

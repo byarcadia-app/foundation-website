@@ -26,6 +26,8 @@ import {
 } from "./built-site.ts";
 import { registerGuidesTests } from "./guides-tests.ts";
 import { registerLegalTests } from "./legal-tests.ts";
+import { registerPrivacyTests } from "./privacy-tests.ts";
+import type { PrivacyException } from "./privacy-tests.ts";
 
 /** What `registerSiteTests` checks a site against. */
 export type SiteTestsOptions = {
@@ -36,6 +38,8 @@ export type SiteTestsOptions = {
    * `() => inject("siteDir")` when a global setup provides it.
    */
   siteDir: () => string;
+  /** The true sentences that only read like a privacy promise, each with its reason. */
+  privacyExceptions?: readonly PrivacyException[];
 };
 
 const routesSchema = z.object({
@@ -69,7 +73,11 @@ const notFoundFile = (locale: Locale): string =>
  * Registers the built-site suite: what a visitor, a search engine and a crawler see of a site's
  * output, judged against its Site config. Call it once in a test file; the build must have run.
  */
-export const registerSiteTests = ({ config: input, siteDir }: SiteTestsOptions): void => {
+export const registerSiteTests = ({
+  config: input,
+  siteDir,
+  privacyExceptions = [],
+}: SiteTestsOptions): void => {
   const config = parseSiteConfig(input);
   const built = builtSite(siteDir);
   const { exists, read, files, pngSize } = built;
@@ -339,4 +347,5 @@ export const registerSiteTests = ({ config: input, siteDir }: SiteTestsOptions):
   registerLegalTests({ config, site: built });
   registerAppStoreTests({ config, site: built });
   registerAiSeoTests({ config, site: built, siteDir });
+  registerPrivacyTests({ config, site: built, exceptions: privacyExceptions });
 };

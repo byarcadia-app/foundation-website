@@ -76,7 +76,7 @@ opt-out event"), the policy does not say it.
 
 ## What the pages carry
 
-- The Privacy Policy: what stays on the phone, each permission and how the app asks, what leaves
+- The Privacy Policy: what the app stores and where, each permission and how the app asks, what leaves
   the phone and to which service, what the app does not do, third-party services with their
   policies, the person's questions, changes to the policy. The Source Site added the GDPR Art. 13
   items (controller, legal basis, retention, rights, supervisory authority) in its #12.

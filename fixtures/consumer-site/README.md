@@ -35,7 +35,8 @@ from anywhere.
   the indexes, the Legal pages and the About page. No suite builds
   again and none touches `dist/`.
 - `tests/site.test.ts` registers the Package's built-site suite, `registerSiteTests`, against each
-  build and the Site config.
+  build and the Site config, with an exception for the sentence of an English Guide that quotes another
+  app's privacy promise.
 - `tests/built-site.test.ts` holds the checks of the fixture's own: `tests/site.ts` reads the output
   with `exists(path)` and `read(path)`, and the second build with `readPackageComponents(path)`.
 - A test asserts what the build wrote, never how a page is made.
