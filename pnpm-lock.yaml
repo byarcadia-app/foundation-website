@@ -249,8 +249,8 @@ importers:
         specifier: 3.7.8
         version: 3.7.8
       '@byarcadia-app/scripts':
-        specifier: 0.13.0
-        version: 0.13.0
+        specifier: 0.13.1
+        version: 0.13.1
       turndown:
         specifier: 7.2.5
         version: 7.2.5
@@ -492,8 +492,8 @@ packages:
       oxlint:
         optional: true
 
-  '@byarcadia-app/scripts@0.13.0':
-    resolution: {integrity: sha512-WXyi3/EPPASIYrtPW4zny2LcE0m2ZKfE1wEzkWpWZZxm9RdfoLLcuMBImCQ8s0yGYgj+CwKzXFi8StuxvYOzrw==}
+  '@byarcadia-app/scripts@0.13.1':
+    resolution: {integrity: sha512-tRMspdocDOcn/bbbmAjwzXjX1DSPKLDFxN/zFH+4bv8P+10raat9gb7e362eOKee+2JiKfefEu9YjwmBcmLgkA==}
     hasBin: true
 
   '@capsizecss/unpack@4.0.1':
@@ -2891,7 +2891,7 @@ snapshots:
     optionalDependencies:
       oxlint: 1.98.0(oxlint-tsgolint@7.1.2000)
 
-  '@byarcadia-app/scripts@0.13.0':
+  '@byarcadia-app/scripts@0.13.1':
     dependencies:
       zod: 4.6.7
 

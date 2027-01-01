@@ -59,6 +59,26 @@ describe("the privacy check of a page", () => {
     ).toEqual([]);
   });
 
+  it.each([
+    ["en", "We do not receive your payment details."],
+    ["de", "Wir erhalten deine Zahlungsdaten nicht."],
+    ["pl", "Nie dostajemy Twoich danych płatniczych."],
+  ])("lets a %s page say that the maker gets no payment details", (locale, sentence) => {
+    expect(
+      privacyProblems([{ path: "/", locale, text: pageTexts(`<p>${sentence}</p>`) }], []),
+    ).toEqual([]);
+  });
+
+  it.each([
+    ["en", "We do not receive your payment details or your notes."],
+    ["de", "Wir erhalten nie deine Zahlungsdaten oder Notizen."],
+    ["pl", "Nie dostajemy danych płatniczych ani notatek."],
+  ])("fails a %s page that promises it of notes beside payment details", (locale, sentence) => {
+    expect(
+      privacyProblems([{ path: "/", locale, text: pageTexts(`<p>${sentence}</p>`) }], []),
+    ).toEqual([expect.stringContaining(`says: ${sentence}`)]);
+  });
+
   it("reads two blocks as two sentences", () => {
     expect(problemsOf(`<ul><li>Your notes never</li><li>leave your phone</li></ul>`)).toEqual([]);
   });
