@@ -1,5 +1,11 @@
 # @byarcadia-app/website
 
+## 0.7.2
+
+### Patch Changes
+
+- 517599e: The release-day steps of `byarcadia-app-website-sync` tell the session to compare a Guide's check dates with its `dateModified` itself, since no test does. A Guide changed on release day follows the merge day of `byarcadia-app-website-guides`: its sources are read again and its check dates move to that day. Nothing breaks.
+
 ## 0.7.1
 
 ### Patch Changes
