@@ -5,9 +5,11 @@ import { aboutPath, legalKinds } from "../legal.ts";
 import type { LegalKind } from "../legal.ts";
 import { defaultLocale, localeUrl } from "../locales.ts";
 import type { Locale } from "../locales.ts";
+import type { SiteConfig } from "../site-config.ts";
 import { jsonLd } from "./ai-seo-tests.ts";
 import { decodeHtml, links, sitemapUrls } from "./built-site.ts";
 import type { SuiteContext } from "./context.ts";
+import { pageTexts } from "./page-texts.ts";
 
 // The built-site checks of the Legal pages, the About page and the contact address.
 
@@ -31,6 +33,27 @@ const sorted = (values: readonly string[]): string[] =>
   values.toSorted((a, b) => a.localeCompare(b));
 
 const stdEula = "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/";
+
+/** The article of a page: what its `<main>` holds, without the layout's header and footer. */
+const mainOf = (html: string): string => /<main\b[^>]*>([\s\S]*)<\/main>/.exec(html)?.[1] ?? "";
+
+const spaced = (value: string): string => value.replaceAll(/\s+/g, " ").trim();
+
+/** What the provider's details lack in an About page's own text: one line per missing value. */
+export const providerProblems = (
+  html: string,
+  { postalAddress, taxId }: Pick<SiteConfig, "postalAddress" | "taxId">,
+): string[] => {
+  const text = spaced(pageTexts(mainOf(html)));
+  const shown = {
+    "postalAddress.street": postalAddress.street,
+    "postalAddress.locality": postalAddress.locality,
+    ...(taxId !== undefined && { taxId }),
+  };
+  return Object.entries(shown)
+    .filter(([, value]) => !text.includes(spaced(value)))
+    .map(([field, value]) => `the About page does not show ${field}: ${value}`);
+};
 
 export const registerLegalTests = ({ config, site }: SuiteContext): void => {
   const { read, files } = site;
@@ -141,8 +164,7 @@ export const registerLegalTests = ({ config, site }: SuiteContext): void => {
         const ids = graphIds(config.url, locale);
         const nodes = jsonLd(html).flatMap((graph) => graph["@graph"]);
         // The page's own heading, in `<main>`: the layout's header may hold an `<h1>` of its own.
-        const main = /<main\b[^>]*>([\s\S]*)<\/main>/.exec(html)?.[1] ?? "";
-        const heading = /<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(main)?.[1] ?? "";
+        const heading = /<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(mainOf(html))?.[1] ?? "";
         const title = decodeHtml(heading.replaceAll(/<[^>]*>/g, ""))
           .replaceAll(/\s+/g, " ")
           .trim();
@@ -161,6 +183,13 @@ export const registerLegalTests = ({ config, site }: SuiteContext): void => {
         expect(nodes.map((node) => node["@id"])).toEqual(
           expect.arrayContaining([ids.app, ids.author, ids.publisher]),
         );
+      },
+    );
+
+    it.each(locales)(
+      "shows the maker's postal address, and the tax number if any, in %s",
+      (locale) => {
+        expect(providerProblems(read(pageFile(locale, aboutPath)), config)).toEqual([]);
       },
     );
   });

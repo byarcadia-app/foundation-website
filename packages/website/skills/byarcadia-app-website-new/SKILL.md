@@ -59,6 +59,8 @@ the developer's word.
 | the Locales                           | `locales`                              | the app's Locales (`src/localization/<locale>/`), never invented                                         |
 | the contact address                   | `contact`                              | the developer; the address the app's settings give                                                       |
 | the maker                             | none: the About and Legal pages        | the developer: the name the App Store sells the app under                                                |
+| the postal address                    | `postalAddress`                        | the developer; the address of the maker's business, as its public register and the App Store show it     |
+| the tax number                        | `taxId`                                | the developer: the NIP of a registered business, or none                                                 |
 | the price                             | `dictionary.appStore.price` per Locale | the developer, or "undecided" ([day one](references/day-one.md#the-price))                               |
 | the repository and Pages project name | none: the playbook                     | the developer, such as `<app>-website`                                                                   |
 
@@ -174,7 +176,8 @@ Store Connect.
 ### 10. About
 
 Write the About page in every Locale with `byarcadia-app-website`: who makes the app, by the brief's
-maker; what byArcadia is; where the app's facts come from; how Guides are written; the contact. No
+maker; what byArcadia is; where the app's facts come from; how Guides are written; the contact,
+with the maker's name, `postalAddress`, the country in the Locale's language, and `taxId` if any. No
 photo and no story the developer has not given. The Source Site added it only once its Landing
 contradicted its structured data (#54). The Package writes the page's AboutPage graph; a site whose
 `DESIGN.md` sets the page apart renders its article with `website({ aboutPage })`. The page goes

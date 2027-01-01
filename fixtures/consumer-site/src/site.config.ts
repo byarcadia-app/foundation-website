@@ -10,6 +10,8 @@ export const siteConfig = defineSiteConfig({
   appStoreId: "1000000000",
   providerToken: "100000",
   contact: "hello@fixture.example",
+  postalAddress: { street: "ul. Przykładowa 1", locality: "00-001 Przykładowo" },
+  taxId: "1234567890",
   themeColors: { light: "#f4f4f5", dark: "#1f2a44" },
   searchConsoleVerification: "fixture-search-console-token",
   bingVerification: "FIXTUREBINGTOKEN",

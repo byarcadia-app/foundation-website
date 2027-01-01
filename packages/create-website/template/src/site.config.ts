@@ -11,6 +11,11 @@ export const siteConfig = defineSiteConfig({
   appStoreId: "%%APP_STORE_ID%%",
   providerToken: "%%PROVIDER_TOKEN%%",
   contact: "%%CONTACT%%",
+  // The About page shows it in every Locale. A registered business adds its NIP as `taxId`.
+  postalAddress: {
+    street: "%%STREET%%",
+    locality: "%%LOCALITY%%",
+  },
   // The background of each theme in `src/styles/global.css`.
   themeColors: { light: "#f4f4f5", dark: "#18181b" },
   locales: {

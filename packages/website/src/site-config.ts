@@ -67,6 +67,21 @@ export const siteConfigSchema = z.object({
   providerToken: digits,
   /** The one address the site gives for questions. */
   contact: z.email(),
+  /**
+   * Where the maker is established, which the About page shows in every Locale: the law asks the
+   * provider of a site for it. The country is not a field, as each Locale writes it in its language.
+   */
+  postalAddress: z.object({
+    /** The street, or the village without one, and the number. */
+    street: text,
+    /** The postal code and the town. */
+    locality: text,
+  }),
+  /** The tax number (NIP) of a registered business, which the About page shows too. */
+  taxId: z
+    .string()
+    .regex(/^\d{10}$/, "Expected the 10 digits of the NIP")
+    .optional(),
   /** The browser's `theme-color` in each colour scheme. */
   themeColors: z.object({ light: hexColor, dark: hexColor }),
   /** The content of Google Search Console's HTML tag. Without it, no tag is written. */

@@ -59,23 +59,25 @@ config. What is the site's own is its look, its Landing, its copy and its layout
 
 ## The Site config
 
-| field                       | what it holds                                                                               |
-| --------------------------- | ------------------------------------------------------------------------------------------- |
-| `appName`                   | the app's name                                                                              |
-| `url`                       | the site's https origin, no path                                                            |
-| `appStoreId`                | the digits of the App Store URL                                                             |
-| `providerToken`             | the App Analytics provider token; confirm it in App Store Connect, never copy another app's |
-| `contact`                   | the one address the site gives                                                              |
-| `themeColors`               | `{ light, dark }` as `#rrggbb`, from the site's palette                                     |
-| `searchConsoleVerification` | optional: Search Console's HTML tag content; leave it out until the developer gives it      |
-| `bingVerification`          | optional: Bing's `msvalidate.01` tag content; leave it out until the developer gives it     |
-| `locales`                   | `{ [code]: { name, openGraphLocale, dictionary } }`, `en` among them                        |
-| `maker`                     | `author` (`name`, `jobTitle`, `sameAs`) and `publisher` (`name`, `url`, `logo`, `sameAs`)   |
-| `applicationCategory`       | the app's schema.org category from its App Store category, such as `WeatherApplication`     |
-| `appSameAs`                 | optional: the app's own https profiles, such as Instagram and TikTok; never the maker's     |
-| `llms`                      | `detail`, `fits`, `doesNotFit` and an optional `about`: the copy of `llms.txt`              |
-| `agentSkill`                | `name` (a slug), `description` (at most 1,024 characters), two to five `queries`            |
-| `indexNowKey`               | the IndexNow key, 8 to 128 letters, digits or dashes; generate one, it is public by design  |
+| field                       | what it holds                                                                                                                                                 |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `appName`                   | the app's name                                                                                                                                                |
+| `url`                       | the site's https origin, no path                                                                                                                              |
+| `appStoreId`                | the digits of the App Store URL                                                                                                                               |
+| `providerToken`             | the App Analytics provider token; confirm it in App Store Connect, never copy another app's                                                                   |
+| `contact`                   | the one address the site gives                                                                                                                                |
+| `postalAddress`             | `{ street, locality }` of the maker, from the developer; the About page shows both in every Locale, since the law asks the provider of a site for its address |
+| `taxId`                     | optional: the 10 digits of a registered business's NIP; the About page shows it too                                                                           |
+| `themeColors`               | `{ light, dark }` as `#rrggbb`, from the site's palette                                                                                                       |
+| `searchConsoleVerification` | optional: Search Console's HTML tag content; leave it out until the developer gives it                                                                        |
+| `bingVerification`          | optional: Bing's `msvalidate.01` tag content; leave it out until the developer gives it                                                                       |
+| `locales`                   | `{ [code]: { name, openGraphLocale, dictionary } }`, `en` among them                                                                                          |
+| `maker`                     | `author` (`name`, `jobTitle`, `sameAs`) and `publisher` (`name`, `url`, `logo`, `sameAs`)                                                                     |
+| `applicationCategory`       | the app's schema.org category from its App Store category, such as `WeatherApplication`                                                                       |
+| `appSameAs`                 | optional: the app's own https profiles, such as Instagram and TikTok; never the maker's                                                                       |
+| `llms`                      | `detail`, `fits`, `doesNotFit` and an optional `about`: the copy of `llms.txt`                                                                                |
+| `agentSkill`                | `name` (a slug), `description` (at most 1,024 characters), two to five `queries`                                                                              |
+| `indexNowKey`               | the IndexNow key, 8 to 128 letters, digits or dashes; generate one, it is public by design                                                                    |
 
 A Locale's `name` is the language in itself (`Deutsch`), `openGraphLocale` its `language_TERRITORY`
 form (`de_DE`). The site's Locales are its app's Locales: read them from the app, never invent one.
@@ -161,7 +163,8 @@ alone. A page that is no search result passes `noindex`.
 - a Legal page or the About page missing, unindexed or without its Twins in a Locale; a Legal page
   with a date that differs across Locales, a translation without the binding notice, Terms without
   the EULA link, a footer without the About, Legal and contact links; an About page without its
-  AboutPage graph, or one whose `name` is not its `<h1>`;
+  AboutPage graph, one whose `name` is not its `<h1>`, or one that lacks the `postalAddress` or the
+  `taxId` of the Site config in a Locale;
 - an App Store link that is no Campaign link of its page type, placement and Locale, a Landing
   without the badge CTA in its hero and close, or an address other than the Site config's;
 - a 404 out of place, indexable, or without the link back to its Landing;

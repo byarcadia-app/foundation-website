@@ -82,6 +82,8 @@ const complete = (answers: Partial<Answers>): Answers => {
     providerToken,
     locales,
     contact,
+    street,
+    locality,
     maker,
     makerUrl,
     appRepository,
@@ -96,6 +98,8 @@ const complete = (answers: Partial<Answers>): Answers => {
     providerToken === undefined ||
     locales === undefined ||
     contact === undefined ||
+    street === undefined ||
+    locality === undefined ||
     maker === undefined ||
     makerUrl === undefined ||
     appRepository === undefined ||
@@ -112,6 +116,8 @@ const complete = (answers: Partial<Answers>): Answers => {
     providerToken,
     locales,
     contact,
+    street,
+    locality,
     maker,
     makerUrl,
     appRepository,

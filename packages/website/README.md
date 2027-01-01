@@ -75,23 +75,25 @@ export const collections = {
 
 `defineSiteConfig` types it; the integration parses it with zod when `astro.config.ts` loads.
 
-| field                       | what it holds                                                                  |
-| --------------------------- | ------------------------------------------------------------------------------ |
-| `appName`                   | the app's name, in one place                                                   |
-| `url`                       | the site's https origin, such as `https://example.byarcadia.app`               |
-| `appStoreId`                | the digits of the app's App Store URL                                          |
-| `providerToken`             | the App Analytics provider token every Campaign link carries                   |
-| `contact`                   | the one address the site gives for questions                                   |
-| `themeColors`               | `{ light, dark }`: the browser's `theme-color` per colour scheme, as `#rrggbb` |
-| `searchConsoleVerification` | optional: the content of Google Search Console's HTML tag                      |
-| `bingVerification`          | optional: the content of Bing Webmaster Tools' `msvalidate.01` tag             |
-| `locales`                   | each Locale by its code, `en` among them, in the language switcher's order     |
-| `maker`                     | the author and the publisher the JSON-LD names: see [AI-SEO](#ai-seo)          |
-| `applicationCategory`       | the app's schema.org category, such as `WeatherApplication`                    |
-| `appSameAs`                 | optional: the app's own profiles, such as Instagram, in the app's `sameAs`     |
-| `llms`                      | the copy of `llms.txt`: what the app is, when it fits, when it does not        |
-| `agentSkill`                | the site as one agent skill: its name, description and example queries         |
-| `indexNowKey`               | the IndexNow key, 8 to 128 letters, digits or dashes                           |
+| field                       | what it holds                                                                   |
+| --------------------------- | ------------------------------------------------------------------------------- |
+| `appName`                   | the app's name, in one place                                                    |
+| `url`                       | the site's https origin, such as `https://example.byarcadia.app`                |
+| `appStoreId`                | the digits of the app's App Store URL                                           |
+| `providerToken`             | the App Analytics provider token every Campaign link carries                    |
+| `contact`                   | the one address the site gives for questions                                    |
+| `postalAddress`             | `{ street, locality }`: where the maker is established, shown on the About page |
+| `taxId`                     | optional: the 10 digits of a registered business's NIP, shown there too         |
+| `themeColors`               | `{ light, dark }`: the browser's `theme-color` per colour scheme, as `#rrggbb`  |
+| `searchConsoleVerification` | optional: the content of Google Search Console's HTML tag                       |
+| `bingVerification`          | optional: the content of Bing Webmaster Tools' `msvalidate.01` tag              |
+| `locales`                   | each Locale by its code, `en` among them, in the language switcher's order      |
+| `maker`                     | the author and the publisher the JSON-LD names: see [AI-SEO](#ai-seo)           |
+| `applicationCategory`       | the app's schema.org category, such as `WeatherApplication`                     |
+| `appSameAs`                 | optional: the app's own profiles, such as Instagram, in the app's `sameAs`      |
+| `llms`                      | the copy of `llms.txt`: what the app is, when it fits, when it does not         |
+| `agentSkill`                | the site as one agent skill: its name, description and example queries          |
+| `indexNowKey`               | the IndexNow key, 8 to 128 letters, digits or dashes                            |
 
 Each Locale holds its own `name` (`Deutsch`), its `openGraphLocale` (`de_DE`) and its `dictionary`:
 the strings the Package shows. A site's own dictionary carries them beside its own keys, typed as
@@ -292,6 +294,16 @@ The Terms link Apple's standard
 in their own text, and every page gives the contact address of the Site config once, inside
 `email_off`: write it as a `mailto:` link in the Markdown.
 
+### The provider's details
+
+The About page shows the maker's name, postal address and country in every Locale, beside the contact
+address, and the tax number when the Site config holds one. The law asks for them: the Polish
+[act on services by electronic means](https://api.sejm.gov.pl/eli/acts/DU/2002/1204/text/U/D20021204Lj.pdf),
+art. 5(2), wants the provider's name and address and not an email address alone, and a site that
+leads to its maker's own app is read as such a service though it sells nothing itself. Write
+`postalAddress` and `taxId` in the Markdown as the Site config holds them, and the country in the
+Locale's language. `registerSiteTests` fails on a Locale whose About page lacks one of the values.
+
 ### A site's own Legal page and About page
 
 A site with its own look renders the article of both pages with its own components. The Package keeps
@@ -422,7 +434,7 @@ at most 60 characters and descriptions of at most 160, canonical, hreflang again
 Graph and its 1200 × 630 images, the theme colours, the Smart App Banner, the Search Console tag, the
 icons, the contact address inside `email_off`, the language switcher, the 404s, the sitemap,
 `robots.txt` and the Cloudflare Pages files; the Legal pages and the About page in every Locale with
-their dates, the binding notice, the EULA link, the footer links and the About page's AboutPage graph; the App Store badge and every
+their dates, the binding notice, the EULA link, the footer links, and the About page's AboutPage graph and provider's details; the App Store badge and every
 Campaign link, the App Store link with `ct`, as the app's own store URL with the right `pt` and `mt`
 and a `ct` named by its page, once per page (an App Store link without `ct` is a citation, of the app
 or of another app, and the check leaves it alone); and the one contact address. For AI-SEO it asserts the sections and

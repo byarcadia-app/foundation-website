@@ -8,14 +8,15 @@ when the Landing contradicted the structured data (#54).
 Each item names the phase that settles it. Tick it in the tracking issue with its check's output when
 that phase ends; the site leaves `byarcadia-app-website-new` only with every item ticked.
 
-| item                    | phase       | who                               | check                                                                              |
-| ----------------------- | ----------- | --------------------------------- | ---------------------------------------------------------------------------------- |
-| the contact address     | 1, 3        | developer gives, agent checks     | one address in `contact`; the app's settings give the same; the playbook routes it |
-| the provider token      | 1           | developer reads, agent writes     | `providerToken` equals the token App Store Connect shows for this app              |
-| the price               | 1, 4, 6     | developer                         | `dictionary.appStore.price` is the App Store's price, or absent and "undecided"    |
-| no Launch state         | 6, 7        | agent                             | no pre-release words in any Locale of `src/` or `dist/`                            |
-| titles and descriptions | 6, 7, 9, 10 | agent, developer approves English | every page in the built sitemap fits 60 and 160                                    |
-| the About page          | 10          | agent, developer approves maker   | live in every Locale, naming the maker as the Legal pages do                       |
+| item                    | phase       | who                               | check                                                                                  |
+| ----------------------- | ----------- | --------------------------------- | -------------------------------------------------------------------------------------- |
+| the contact address     | 1, 3        | developer gives, agent checks     | one address in `contact`; the app's settings give the same; the playbook routes it     |
+| the postal address      | 1, 10       | developer gives, agent writes     | `postalAddress` and the About page in every Locale show the address the developer gave |
+| the provider token      | 1           | developer reads, agent writes     | `providerToken` equals the token App Store Connect shows for this app                  |
+| the price               | 1, 4, 6     | developer                         | `dictionary.appStore.price` is the App Store's price, or absent and "undecided"        |
+| no Launch state         | 6, 7        | agent                             | no pre-release words in any Locale of `src/` or `dist/`                                |
+| titles and descriptions | 6, 7, 9, 10 | agent, developer approves English | every page in the built sitemap fits 60 and 160                                        |
+| the About page          | 10          | agent, developer approves maker   | live in every Locale, naming the maker as the Legal pages do                           |
 
 ## The contact address
 

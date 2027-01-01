@@ -57,6 +57,7 @@ export const testConfig = {
   appStoreId: "1234567890",
   providerToken: "000000",
   contact: "hello@test.example",
+  postalAddress: { street: "1 Test Street", locality: "00-001 Testville" },
   themeColors: { light: "#ffffff", dark: "#000000" },
   locales: {
     en: { name: "English", openGraphLocale: "en_US", dictionary: dictionary("en") },

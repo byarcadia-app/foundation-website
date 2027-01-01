@@ -18,6 +18,8 @@ const required = {
   "app-name": "Daylight Arc",
   "app-store-id": "6740000000",
   "provider-token": "118342",
+  street: "ul. Przykładowa 1",
+  locality: "00-001 Przykładowo",
   maker: "Dominik Woźniak",
   "maker-url": "https://github.com/dominikwozniak",
 };
@@ -37,6 +39,15 @@ describe("the answers", () => {
     expect(parse("contact", "hello+site@daylight.app")).toMatchObject({ ok: true });
     for (const address of ["a.@x.com", ".a@x.com", "a..b@x.com", "a@-x.com", "a@x"]) {
       expect(parse("contact", address)).toMatchObject({ ok: false });
+    }
+  });
+
+  it("takes an address part as people write it, without quotes or Markdown signs", () => {
+    for (const part of ["ul. Przykładowa 12/3", "Przykładowo 485", "00-001 Saint-Jean-d'Arc"]) {
+      expect(parse("street", part)).toEqual({ ok: true, value: part });
+    }
+    for (const part of ["", 'the "Mill"', "*1* Street", "1 [Street]", "x".repeat(61)]) {
+      expect(parse("locality", part)).toMatchObject({ ok: false });
     }
   });
 
@@ -111,6 +122,8 @@ describe("collecting the answers", () => {
       providerToken: "118342",
       locales: ["en"],
       contact: "contact@byarcadia.app",
+      street: "ul. Przykładowa 1",
+      locality: "00-001 Przykładowo",
       maker: "Dominik Woźniak",
       makerUrl: "https://github.com/dominikwozniak",
       appRepository: "byarcadia-app/daylight-arc-app",
@@ -121,7 +134,7 @@ describe("collecting the answers", () => {
 
   it("names every flag it lacks when no one can be asked", async () => {
     await expect(collectAnswers({ "app-name": "Daylight Arc" }, undefined)).rejects.toThrow(
-      "Missing answers, with no terminal to ask: --app-store-id, --provider-token, --maker, --maker-url",
+      "Missing answers, with no terminal to ask: --app-store-id, --provider-token, --street, --locality, --maker, --maker-url",
     );
   });
 
