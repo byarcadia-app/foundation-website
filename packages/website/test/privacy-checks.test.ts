@@ -16,8 +16,8 @@ import {
 import { testConfig } from "./config.ts";
 
 const promise = "Your notes never leave your phone.";
-const problemsOf = (html: string): string[] =>
-  privacyProblems([{ path: "/", locale: "en", text: pageTexts(html) }], []);
+const problemsOf = (html: string, locale = "en"): string[] =>
+  privacyProblems([{ path: "/", locale, text: pageTexts(html) }], []);
 
 describe("the privacy check of a page", () => {
   it.each([
@@ -57,6 +57,24 @@ describe("the privacy check of a page", () => {
         `<!-- Your notes never leave your phone. <script type="application/ld+json">{"a":"Your notes never leave your phone."}</script> --><script>"Your notes never leave your phone."</script><p>The app sends your notes nowhere.</p>`,
       ),
     ).toEqual([]);
+  });
+
+  it.each([
+    ["en", "We do not receive your payment details."],
+    ["de", "Wir erhalten deine Zahlungsdaten nicht."],
+    ["pl", "Nie dostajemy Twoich danych płatniczych."],
+  ])("lets a %s page say that the maker gets no payment details", (locale, sentence) => {
+    expect(problemsOf(`<p>${sentence}</p>`, locale)).toEqual([]);
+  });
+
+  it.each([
+    ["en", "We do not receive your payment details or your notes."],
+    ["de", "Wir erhalten nie deine Zahlungsdaten oder Notizen."],
+    ["pl", "Nie dostajemy danych płatniczych ani notatek."],
+  ])("fails a %s page that promises it of notes beside payment details", (locale, sentence) => {
+    expect(problemsOf(`<p>${sentence}</p>`, locale)).toEqual([
+      expect.stringContaining(`says: ${sentence}`),
+    ]);
   });
 
   it("reads two blocks as two sentences", () => {

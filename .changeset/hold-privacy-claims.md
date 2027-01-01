@@ -7,7 +7,7 @@
 - **What it reads.** Every page of the build, with its headings, title, description, image names and JSON-LD, then `llms.txt` and the agent skill. It knows wordings in English, German and Polish, the ones `@byarcadia-app/scripts` holds an app's texts to. A Locale in any other language shows as a skipped test, and a person reviews it.
 - **A new site** has the check from its first day.
 - **A site that already runs** installs this version and runs `pnpm test`. Each failure names the page, the sentence and an example of a wording that holds. Correct the sentence by `references/privacy-claims.md` of `byarcadia-app-website-sync`, in every Locale.
-- **A true sentence that only reads like a promise** gets an exception with its reason in `tests/site.test.ts`. Expect one per Locale where the Privacy Policy says that the maker never receives payment details. An exception looks like this:
+- **A true sentence that only reads like a promise** gets an exception with its reason in `tests/site.test.ts`. A sentence that says only that the maker does not receive, see or store payment details, such as "we do not receive your payment details", passes and needs none. An exception looks like this:
 
   ```ts
   registerSiteTests({
