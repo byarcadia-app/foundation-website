@@ -34,9 +34,11 @@ After a later version, the list is item 1 and each item that version's changes t
 ### 1. Waiting corrections
 
 Take the pull request that [waits](../SKILL.md#what-waits-for-release-day) for the version that went
-live, and that one alone: rebase it on `main`, set the `dateModified` of each Guide it changes to
-today, run `pnpm check`, merge it. One that changes a Guide is the developer's to read and merge. The
-items after it check the site with these corrections in.
+live, and that one alone: rebase it on `main`, run `pnpm check`, merge it. One that changes a Guide
+is the developer's to read and merge, and goes through
+[the merge day](../../byarcadia-app-website-guides/references/publishing.md#the-merge-day) first: its sources are read again, and its
+read dates and `dateModified` move to that day. The items after it check the site with these
+corrections in.
 
 ### 2. Live links
 
@@ -80,11 +82,15 @@ A Guide that compares apps states each fact from the app's live listing, and its
 - The app's row cites its live App Store page and its price.
 - Each competitor's page is read again on that same day: its price, its offers
   and every other fact the Guide states.
-- Every check date in the Guide and its `dateModified` equal that day.
+- A check date is the day the sources were read. On the day the change is merged,
+  [the merge day](../../byarcadia-app-website-guides/references/publishing.md#the-merge-day) reads them again and moves every check date and
+  `dateModified` to that day.
+- Compare every check date in the Guide with its `dateModified` yourself, in each Locale, before the
+  developer merges: they are the same day. No test compares them.
 - The Guide goes through the fact check of `byarcadia-app-website-guides` on the changed lines.
 
 The developer reads it and merges it; the Guides skill's rule holds: the skill never merges a
-Guide. The site's built-site suite holds the check dates and `dateModified` together.
+Guide.
 
 ### 10. No pre-release words
 
