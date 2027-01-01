@@ -16,8 +16,8 @@ import {
 import { testConfig } from "./config.ts";
 
 const promise = "Your notes never leave your phone.";
-const problemsOf = (html: string): string[] =>
-  privacyProblems([{ path: "/", locale: "en", text: pageTexts(html) }], []);
+const problemsOf = (html: string, locale = "en"): string[] =>
+  privacyProblems([{ path: "/", locale, text: pageTexts(html) }], []);
 
 describe("the privacy check of a page", () => {
   it.each([
@@ -64,9 +64,7 @@ describe("the privacy check of a page", () => {
     ["de", "Wir erhalten deine Zahlungsdaten nicht."],
     ["pl", "Nie dostajemy Twoich danych płatniczych."],
   ])("lets a %s page say that the maker gets no payment details", (locale, sentence) => {
-    expect(
-      privacyProblems([{ path: "/", locale, text: pageTexts(`<p>${sentence}</p>`) }], []),
-    ).toEqual([]);
+    expect(problemsOf(`<p>${sentence}</p>`, locale)).toEqual([]);
   });
 
   it.each([
@@ -74,9 +72,9 @@ describe("the privacy check of a page", () => {
     ["de", "Wir erhalten nie deine Zahlungsdaten oder Notizen."],
     ["pl", "Nie dostajemy danych płatniczych ani notatek."],
   ])("fails a %s page that promises it of notes beside payment details", (locale, sentence) => {
-    expect(
-      privacyProblems([{ path: "/", locale, text: pageTexts(`<p>${sentence}</p>`) }], []),
-    ).toEqual([expect.stringContaining(`says: ${sentence}`)]);
+    expect(problemsOf(`<p>${sentence}</p>`, locale)).toEqual([
+      expect.stringContaining(`says: ${sentence}`),
+    ]);
   });
 
   it("reads two blocks as two sentences", () => {
