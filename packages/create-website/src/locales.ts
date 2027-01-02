@@ -29,4 +29,7 @@ export const localeOf = (code: string): Locale | undefined => {
 };
 
 /** The Locales whose App Store badges ship with `@byarcadia-app/website`. */
-export const badgeLocales: readonly string[] = ["en", "de", "pl"];
+export const badgeLocales: readonly string[] = ["en", "de", "es", "fr", "nl", "pl"];
+
+/** The Locales whose privacy claims the suite of `@byarcadia-app/website` checks. */
+export const privacyLocales: readonly string[] = ["en", "de", "pl"];

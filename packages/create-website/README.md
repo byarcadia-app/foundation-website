@@ -41,8 +41,12 @@ The postal address has no default: the site shows it on its About page, because 
 provider of a site for it ([the About page](../website/README.md#the-providers-details)).
 
 Each Locale takes its name in its own language and its Open Graph form from the runtime's locale
-data. The App Store badges of `en`, `de` and `pl` ship with the website Package; for any other
-Locale the CLI names the badge files the site adds before its first build.
+data. The App Store badges of `en`, `de`, `es`, `fr`, `nl` and `pl` ship with the website Package;
+for any other Locale the CLI names the badge files the site adds before its first build.
+
+The site's privacy check has phrases for `en`, `de` and `pl`. Its Gate fails on any other Locale as
+unchecked until a person has read that Locale's claims and `tests/site.test.ts` names it
+([privacy claims](../website/README.md#privacy-claims)).
 
 ## The site it writes
 
@@ -87,8 +91,10 @@ it would change.
 
 `pnpm scaffold:check` packs both Packages, creates a site with the bin of the packed
 `create-website`, so the template comes from the tarball, installs it against the packed website
-Package, checks that every Package skill and pinned third-party skill is linked after the install,
-commits, and runs the site's own `pnpm check`. CI's Scaffold job runs it on every pull request.
+Package, and checks that every Package skill and pinned third-party skill is linked after the install.
+The site has every Locale with a badge: its tests must fail on those without privacy phrases, and the
+check then names them under `privacyUnchecked`, commits, and runs the site's own `pnpm check`. CI's
+Scaffold job runs it on every pull request.
 `--keep` keeps the site and prints its folder.
 
 ## Release

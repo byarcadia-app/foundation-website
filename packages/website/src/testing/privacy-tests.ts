@@ -86,6 +86,35 @@ export const exceptionProblems = (
 };
 
 /**
+ * What fails the suite for a Locale nothing checks: a site names it in `privacyUnchecked` once a
+ * person holds its claims to the rule. `undefined` for a checked Locale and a named one.
+ */
+export const uncheckedProblem = (
+  locale: Locale,
+  unchecked: readonly Locale[],
+): string | undefined =>
+  phrasesOf(locale) !== undefined || unchecked.includes(locale)
+    ? undefined
+    : [
+        `The privacy claims in ${locale} are UNCHECKED: the suite has no phrases for ${locale}, so a false promise passes.`,
+        `  Have a person read every sentence in ${locale} by the rule, then name the Locale:`,
+        `  registerSiteTests({ …, privacyUnchecked: ["${locale}"] })`,
+        `  rule: ${claimsFile}`,
+      ].join("\n");
+
+/** One problem per Locale of `unchecked` that the site lacks, or that the suite does check. */
+export const staleUncheckedProblems = (
+  locales: readonly Locale[],
+  unchecked: readonly Locale[],
+): string[] =>
+  unchecked.flatMap((locale) => {
+    if (!locales.includes(locale)) {
+      return [`is no Locale of the site, remove it: ${locale}`];
+    }
+    return phrasesOf(locale) === undefined ? [] : [`is checked by the suite, remove it: ${locale}`];
+  });
+
+/**
  * Every page, then what an agent reads beside them: `llms.txt`, and the description and queries of the
  * agent skill, whose instructions are `llms.txt`. A page's twin says what the page says.
  */
@@ -118,19 +147,33 @@ export const registerPrivacyTests = ({
   config,
   site,
   exceptions,
-}: SuiteContext & { exceptions: readonly PrivacyException[] }): void => {
+  unchecked,
+}: SuiteContext & {
+  exceptions: readonly PrivacyException[];
+  unchecked: readonly Locale[];
+}): void => {
   describe("privacy claims", () => {
-    for (const locale of Object.keys(config.locales)) {
-      // A Locale without phrases shows as skipped: a person holds its claims to the rule.
-      it.skipIf(phrasesOf(locale) === undefined)(
-        `promises in ${locale} only what the app itself does`,
-        () => {
+    const locales = Object.keys(config.locales);
+    for (const locale of locales) {
+      const problem = uncheckedProblem(locale, unchecked);
+      if (phrasesOf(locale) !== undefined) {
+        it(`promises in ${locale} only what the app itself does`, () => {
           const own = builtTexts({ config, site }).filter((text) => text.locale === locale);
           expect(own).not.toEqual([]);
           expect(privacyProblems(own, exceptions).join("\n\n")).toBe("");
-        },
-      );
+        });
+      } else if (problem === undefined) {
+        it.skip(`UNCHECKED: no phrases for ${locale}, a person holds its privacy claims`);
+      } else {
+        it(`UNCHECKED: no phrases for ${locale}`, () => {
+          expect.fail(problem);
+        });
+      }
     }
+
+    it("names as unchecked only Locales of the site that the suite has no phrases for", () => {
+      expect(staleUncheckedProblems(locales, unchecked).join("\n")).toBe("");
+    });
 
     it("gives every exception a reason and a sentence it covers", () => {
       expect(exceptionProblems(builtTexts({ config, site }), exceptions).join("\n")).toBe("");

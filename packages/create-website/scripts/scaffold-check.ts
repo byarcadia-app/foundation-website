@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { badgeLocales, privacyLocales } from "../src/locales.ts";
 import lock from "../template/skills-lock.json" with { type: "json" };
 
 // `pnpm --filter @byarcadia-app/create-website scaffold:check [--keep]`: proves the Scaffold as a
@@ -26,6 +27,9 @@ const keep = process.argv.includes("--keep");
 const work = mkdtempSync(join(tmpdir(), "scaffold-check-"));
 const packs = join(work, "packs");
 const site = join(work, "sample-website");
+
+// The site has every Locale the website Package ships a badge of.
+const unchecked = badgeLocales.filter((code) => !privacyLocales.includes(code));
 
 const run = (command: string, args: readonly string[], options: ExecFileSyncOptions = {}): void => {
   console.log(`\n$ ${command} ${args.join(" ")}`);
@@ -92,7 +96,7 @@ try {
       "--provider-token",
       "100001",
       "--locales",
-      "en,de,pl",
+      badgeLocales.join(","),
       "--contact",
       "contact@byarcadia.app",
       "--street",
@@ -137,6 +141,32 @@ try {
     throw new Error(`After pnpm install, .claude/skills lacks ${unlinked.join(", ")}`);
   }
   console.log(`\nLinked after install: ${expected.toSorted().join(", ")}`);
+
+  // A Locale the suite has no phrases for fails the site's tests until the site names it.
+  const untold = spawnSync("pnpm", ["test"], { cwd: site, encoding: "utf8" });
+  const report = `${untold.stdout}${untold.stderr}`;
+  const silent = unchecked.filter((code) => !report.includes(`UNCHECKED: no phrases for ${code}`));
+  if (untold.status === 0 || silent.length > 0) {
+    process.stdout.write(report);
+    throw new Error(
+      `The site's tests do not fail on the unchecked Locales ${unchecked.join(", ")}`,
+    );
+  }
+  console.log(`\nThe site's tests fail on ${unchecked.join(", ")} as unchecked.`);
+  const suitePath = join(site, "tests/site.test.ts");
+  const suite = readFileSync(suitePath, "utf8");
+  const named = unchecked.map((code) => `"${code}"`).join(", ");
+  const siteDirLine = 'siteDir: () => inject("siteDir") });';
+  if (!suite.includes(siteDirLine)) {
+    throw new Error(`${suitePath} does not call registerSiteTests as this check expects`);
+  }
+  writeFileSync(
+    suitePath,
+    suite.replace(
+      `{ config: siteConfig, ${siteDirLine}`,
+      `{\n  config: siteConfig,\n  siteDir: () => inject("siteDir"),\n  privacyUnchecked: [${named}],\n});`,
+    ),
+  );
 
   run("git", ["add", "--all"], inSite);
   run(

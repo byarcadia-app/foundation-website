@@ -338,9 +338,29 @@ notice's words with its link. Without either option the page renders the Package
 `app-store-cta.astro` and `get-app-link.astro` give every link to the App Store the Campaign
 `site-<page type>-<placement>-<locale>`, with the `pt` provider token of the Site config. The page
 type is `landing`, `guides`, `about`, `legal` or `other`; the placement is `header`, `hero` or `close`.
-`/get` redirects to the App Store as the Campaign `site-get`. The badges of `en`, `de` and `pl` ship
-with the Package; a site adds a Locale's pair as `src/assets/badges/<locale>-black.svg` and
-`<locale>-white.svg`, taken from Apple's marketing tools, and its own file wins.
+`/get` redirects to the App Store as the Campaign `site-get`.
+
+The Package ships the badges of these Locales, black and white. Each file is Apple's own, unchanged,
+as its marketing tools serve it at
+`https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/<black|white>/<code>`.
+`appStore.action`, the badge's alt text, carries the badge's words:
+
+| Locale | Apple's code | the words on the badge       |
+| ------ | ------------ | ---------------------------- |
+| `en`   | `en-us`      | Download on the App Store    |
+| `de`   | `de-de`      | Laden im App Store           |
+| `es`   | `es-mx`      | Descárgalo en el App Store   |
+| `fr`   | `fr-fr`      | Télécharger dans l’App Store |
+| `nl`   | `nl-nl`      | Download in de App Store     |
+| `pl`   | `pl-pl`      | Pobierz w App Store          |
+
+Apple draws two Spanish badges: `es-es`, "Consíguelo en el App Store", for Spain, and `es-mx`, its
+Latin American one. A site has one neutral Spanish, `es`, and gets `es-mx`: it says "download", as the
+English badge does, with the verb every Spanish speaker uses. A site written for Spain saves the
+`es-es` pair as its own.
+
+For any other Locale, a site adds the pair as `src/assets/badges/<locale>-black.svg` and
+`<locale>-white.svg`, taken from Apple's marketing tools. A site's own file wins over the Package's.
 
 ## AI-SEO
 
@@ -457,8 +477,7 @@ wordings of the first kind, in English, German and Polish: those
 [`@byarcadia-app/scripts`](https://github.com/byarcadia-app/foundation/tree/main/tools/scripts#bascripts-privacy-promises)
 holds an app's own texts to. It reads every page of the build, the 404s included: its title and
 description, its text and headings, the names of its images and controls, and its JSON-LD. It also
-reads `llms.txt` and the agent skill. A Locale in any other language shows as a skipped test, and a
-person reviews its claims.
+reads `llms.txt` and the agent skill.
 
 ```text
 /privacy/
@@ -486,6 +505,21 @@ registerSiteTests({
 Copy the `sentence` from the failure: it is the whole sentence, with straight apostrophes. It is excused
 on every page that holds it. The suite fails on an exception without a reason, and on one that covers
 nothing, so a sentence that changes is read again.
+
+A Locale in any other language, `es`, `fr` and `nl` among them, is unchecked, and the suite fails on it
+with `UNCHECKED` in the test's name. A person reads every sentence of that Locale by the rule, and then
+the suite names it; its test shows as skipped:
+
+```ts
+registerSiteTests({
+  config: siteConfig,
+  siteDir: () => inject("siteDir"),
+  privacyUnchecked: ["es", "fr", "nl"],
+});
+```
+
+The suite also fails on a Locale under `privacyUnchecked` that the site lacks or that it does check, so
+a Package that learns a language asks for its Locale to leave the list.
 
 The check finds known wordings, not every false promise: a reader holds the rest to the rule.
 

@@ -10,7 +10,7 @@ import { parseArgs, type ParseArgsConfig } from "node:util";
 import { questions } from "./answers.ts";
 import { collectAnswers, type Ask } from "./collect.ts";
 import { createSite } from "./create-site.ts";
-import { badgeLocales } from "./locales.ts";
+import { badgeLocales, privacyLocales } from "./locales.ts";
 
 const usage = `Usage: pnpm --config.minimumReleaseAgeExclude='@byarcadia-app/*' create @byarcadia-app/website [directory] [options]
 
@@ -68,6 +68,12 @@ Then the byarcadia-app-website-new skill: its infrastructure playbook comes befo
       const codes = unbadged.map(({ code }) => code).join(", ");
       console.log(`\nThe build needs Apple's App Store badges for ${codes}: save each as
 src/assets/badges/<locale>-black.svg and <locale>-white.svg, from Apple's marketing tools.`);
+    }
+    const unchecked = locales.filter(({ code }) => !privacyLocales.includes(code));
+    if (unchecked.length > 0) {
+      const codes = unchecked.map(({ code }) => code).join(", ");
+      console.log(`\nThe privacy check has no phrases for ${codes}, so \`pnpm check\` fails on them as UNCHECKED.
+Have a person read their claims, then name them under privacyUnchecked in tests/site.test.ts.`);
     }
   } finally {
     terminal?.close();

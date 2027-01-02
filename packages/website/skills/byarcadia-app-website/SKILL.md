@@ -120,7 +120,7 @@ wish:
 | `robots.txt`       | injected, with content signals and the sitemap line                    | its own `src/pages/robots.txt.ts` wins                              |
 | 404                | injected per Locale, in the site's layout, `noindex`                   | the `notFound` strings                                              |
 | Legal and About    | injected pages: date check, binding notice, About's AboutPage graph    | the Markdown; `website({ legalPage, aboutPage })` renders articles  |
-| App Store          | `app-store-cta.astro`, `get-app-link.astro`, Campaign links            | where each sits; a badge pair for a Locale beyond `en`, `de`, `pl`  |
+| App Store          | `app-store-cta.astro`, `get-app-link.astro`, Campaign links            | where each sits; a badge pair for a Locale the Package has none of  |
 | Guide page         | injected at `/<locale>/guides/<slug>/`: head, JSON-LD, related, CTA    | the Markdown file; `website({ guidePage })` renders the article     |
 | Guides index, feed | injected per Locale; `noindex`, no feed link with no Guide; `rss.xml`  | the `guides` strings; `website({ guidesIndex })` renders the list   |
 | Guides on a page   | `guides-list.astro` (a Landing's short list), `guides-link.astro`      | where each sits, the list's heading, `limit`, `sort` and classes    |
@@ -138,9 +138,12 @@ A Legal page's `updated` is an ISO date, the same in every Locale: a build with 
 App Store link is a Campaign link `site-<page type>-<placement>-<locale>`, with `providerToken`; never
 write an `apps.apple.com` link by hand. The Terms link Apple's standard EULA
 (`https://www.apple.com/legal/internet-services/itunes/dev/stdeula/`) in their text. The contact
-address appears in the Markdown as a `mailto:` link and is the only address the build gives. A badge
-for another Locale is Apple's official one, saved as `src/assets/badges/<locale>-black.svg` and
-`<locale>-white.svg`.
+address appears in the Markdown as a `mailto:` link and is the only address the build gives.
+
+The Package ships Apple's badges of `en`, `de`, `es`, `fr`, `nl` and `pl`; `appStore.action` carries the
+badge's words. `es` is Apple's Latin American badge, "Descárgalo en el App Store"; a site written for
+Spain saves Apple's `es-es` pair as its own. A badge for another Locale is Apple's official one, saved
+as `src/assets/badges/<locale>-black.svg` and `<locale>-white.svg`.
 
 A page gives the head only what is its own: `<Layout title="About" description="…">`. The title goes
 into the template; a Guide passes `article={{ publishedTime, modifiedTime }}` and its title stands
@@ -186,7 +189,8 @@ alone. A page that is no search result passes `noindex`.
 - the index of a Locale with no Guide that is indexable, in the sitemap or linked from its pages;
 - a sentence that promises what the phone, a report or a vendor does with a person's data, in the text,
   headings, metadata or JSON-LD of any page, in `llms.txt` or in the agent skill. It knows wordings in
-  English, German and Polish; any other Locale shows as skipped and needs a person.
+  English, German and Polish. Any other Locale is unchecked and fails until
+  `privacyUnchecked` in `tests/site.test.ts` names it, once a person has read its claims.
 
 A failure names the file and the value. Fix the page, the dictionary or the Site config; never loosen
 the suite. A privacy promise is corrected by
@@ -205,6 +209,9 @@ also says when a true sentence takes an exception. A check a site needs beyond i
   `→ at <field>` is its front matter.
 - `The <kind> page needs one last-updated date in every Locale`: give every Locale the same `updated`.
 - `No <black or white> App Store badge for <locale>`: add the Locale's badge to `src/assets/badges/`.
+- `The privacy claims in <locale> are UNCHECKED`: have a person read every sentence of that Locale by
+  [privacy claims](../byarcadia-app-website-sync/references/privacy-claims.md#what-the-suite-checks),
+  then name the Locale under `privacyUnchecked`. The name says a person read it: never add it unread.
 - `The Guide src/content/guides/<id>.md is not at …`: move the file under a Locale folder of the
   Site config, with a slug of lowercase words joined by hyphens.
 - A content error naming a Guide's field: fix its front matter (`title` ≤ 60, `description` ≤ 160,

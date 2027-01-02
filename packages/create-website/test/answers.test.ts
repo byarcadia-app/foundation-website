@@ -1,10 +1,11 @@
+import { readdirSync } from "node:fs";
 import { basename } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
 import { parseLocales, questions, slugOf, type Answers, type Parsed } from "../src/answers.ts";
 import { collectAnswers, type Ask } from "../src/collect.ts";
-import { localeOf } from "../src/locales.ts";
+import { badgeLocales, localeOf } from "../src/locales.ts";
 
 const parse = (key: keyof Answers, input: string): Parsed<Answers[keyof Answers]> => {
   const question = questions.find((candidate) => candidate.key === key);
@@ -179,5 +180,14 @@ describe("collecting the answers", () => {
     expect(answers.locales).toEqual(["en", "de"]);
     expect(answers.project).toBe("site");
     expect(asked.filter((prompt) => prompt.startsWith("The app's Locales"))).toHaveLength(2);
+  });
+});
+
+describe("the Locales with a badge", () => {
+  it("are those the website Package ships both badges of", () => {
+    const shipped = readdirSync(new URL("../../website/src/assets/badges/", import.meta.url));
+    expect(shipped.toSorted()).toEqual(
+      badgeLocales.flatMap((code) => [`${code}-black.svg`, `${code}-white.svg`]).toSorted(),
+    );
   });
 });

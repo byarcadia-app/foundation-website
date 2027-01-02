@@ -29,6 +29,13 @@ Polish. It names the page, the sentence and a wording that holds. Write that wor
 data, and only when [the code that sends](#check-it-in-the-code-that-sends) bears it out. A green suite
 proves no claim: a wording it does not know passes.
 
+The suite has no wordings for any other language, Spanish, French and Dutch among them, and fails on
+such a Locale as `UNCHECKED`. A person who reads the language holds every sentence of it to this file:
+its pages, their titles and descriptions, the names of images and the JSON-LD. Then
+`tests/site.test.ts` names it, as in `privacyUnchecked: ["fr"]`. The name says the claims were read,
+so a change to that Locale's words is read again, and an agent that has not had them read leaves the
+failure for the developer.
+
 A true sentence can read like such a claim: it names what the maker gets, or quotes what another app
 says of itself. Only that sentence gets an exception in `tests/site.test.ts`, as the failure quotes it:
 `privacyExceptions: [{ sentence: "…", reason: "…" }]`. The reason says why the sentence is true. A

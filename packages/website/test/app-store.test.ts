@@ -1,6 +1,14 @@
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
-import { appStoreLink, campaignName, pageTypeOf, purchaseLine } from "../src/app-store.ts";
+import {
+  appStoreLink,
+  badgeWidth,
+  campaignName,
+  pageTypeOf,
+  purchaseLine,
+} from "../src/app-store.ts";
 import type { Placement } from "../src/app-store.ts";
 import { parseSiteConfig } from "../src/site-config.ts";
 import { testConfig } from "./config.ts";
@@ -85,5 +93,39 @@ describe("purchaseLine", () => {
     expect(purchaseLine({ purchase: "Einmal kaufen" })).toBe("Einmal kaufen");
     expect(purchaseLine({ price: "4,99 €" })).toBe("4,99 €");
     expect(purchaseLine({})).toBe("");
+  });
+});
+
+const badgeOf = (locale: string, variant: "black" | "white"): string =>
+  readFileSync(new URL(`../src/assets/badges/${locale}-${variant}.svg`, import.meta.url), "utf8");
+
+describe("the badges the Package ships", () => {
+  // The names Apple's artwork carries: `es` is its Latin American Spanish, `ESMX`.
+  it.each([
+    ["en", "US-UK"],
+    ["de", "DE"],
+    ["es", "ESMX"],
+    ["fr", "FR"],
+    ["nl", "NL"],
+    ["pl", "PL"],
+  ])("are Apple's artwork in %s, black and white", (locale, apple) => {
+    const name = `<title>Download_on_the_App_Store_Badge_${apple}_RGB_`;
+    expect(badgeOf(locale, "black")).toContain(`${name}blk_`);
+    expect(badgeOf(locale, "white")).toContain(`${name}wht_`);
+  });
+
+  it("are as wide as their artwork at the height of the CTA, so none is stretched", () => {
+    expect(badgeWidth(badgeOf("en", "black"), 40)).toBe(120);
+    expect(badgeWidth(badgeOf("fr", "black"), 40)).toBe(127);
+    expect(badgeWidth(badgeOf("fr", "white"), 48)).toBe(152);
+  });
+
+  it("take the width from any viewBox a site's own file writes", () => {
+    expect(badgeWidth(`<svg viewBox='0,0,240,80'></svg>`, 40)).toBe(120);
+    expect(badgeWidth(`<svg viewBox="-2 -2 126.5 40"></svg>`, 40)).toBe(127);
+  });
+
+  it("get no width from a file without a viewBox", () => {
+    expect(badgeWidth(`<svg width="120" height="40"></svg>`, 40)).toBeUndefined();
   });
 });
