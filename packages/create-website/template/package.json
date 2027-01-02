@@ -21,7 +21,7 @@
     "typecheck": "astro check"
   },
   "dependencies": {
-    "@byarcadia-app/website": "0.7.2",
+    "@byarcadia-app/website": "0.8.0",
     "@tailwindcss/vite": "4.3.5",
     "astro": "7.5.3",
     "tailwindcss": "4.3.5"
