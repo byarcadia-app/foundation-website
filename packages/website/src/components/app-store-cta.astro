@@ -47,12 +47,16 @@ const packageArtwork = import.meta.glob<string>("../assets/badges/*.svg", {
 const badge = (variant: "black" | "white"): { url: string; svg: string } => {
   const file = `${locale}-${variant}.svg`;
   const own = `/src/assets/badges/${file}`;
-  const shipped = `../assets/badges/${file}`;
-  const url = siteBadges[own] ?? packageBadges[shipped];
-  if (url === undefined) {
+  const [urls, artwork, path] =
+    own in siteBadges
+      ? [siteBadges, siteArtwork, own]
+      : [packageBadges, packageArtwork, `../assets/badges/${file}`];
+  const url = urls[path];
+  const svg = artwork[path];
+  if (url === undefined || svg === undefined) {
     throw new Error(`No ${variant} App Store badge for ${locale}: add src/assets/badges/${file}`);
   }
-  return { url, svg: siteArtwork[own] ?? packageArtwork[shipped] ?? "" };
+  return { url, svg };
 };
 const black = badge("black");
 ---

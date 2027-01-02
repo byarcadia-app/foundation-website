@@ -91,8 +91,10 @@ it would change.
 
 `pnpm scaffold:check` packs both Packages, creates a site with the bin of the packed
 `create-website`, so the template comes from the tarball, installs it against the packed website
-Package, checks that every Package skill and pinned third-party skill is linked after the install,
-commits, and runs the site's own `pnpm check`. CI's Scaffold job runs it on every pull request.
+Package, and checks that every Package skill and pinned third-party skill is linked after the install.
+The site has every Locale with a badge: its tests must fail on those without privacy phrases, and the
+check then names them under `privacyUnchecked`, commits, and runs the site's own `pnpm check`. CI's
+Scaffold job runs it on every pull request.
 `--keep` keeps the site and prints its folder.
 
 ## Release

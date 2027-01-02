@@ -68,12 +68,15 @@ export const appStoreLink = ({
     campaignName(pageTypeOf(pathname, locales), placement, locale),
   );
 
+/** An SVG's `viewBox`, in either quotes: its width and height follow its origin. */
+const viewBox = /\sviewBox=["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/;
+
 /**
  * The width of a badge `height` pixels tall, from its SVG's `viewBox`: Apple's artwork differs in
  * width by language, and a badge is never stretched. `undefined` without a `viewBox`.
  */
 export const badgeWidth = (svg: string, height: number): number | undefined => {
-  const [, width, boxHeight] = /\sviewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg) ?? [];
+  const [, width, boxHeight] = viewBox.exec(svg) ?? [];
   return width === undefined ? undefined : Math.round((height * Number(width)) / Number(boxHeight));
 };
 

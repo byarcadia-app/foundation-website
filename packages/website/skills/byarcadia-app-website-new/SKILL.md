@@ -88,6 +88,11 @@ carries the exclusion itself. Then, with `byarcadia-app-website`:
   `byarcadia-app/foundation-website`, never a module copied from another site: the Source Site's
   modules ported by hand from GratefulMe drifted from their origin.
 
+`pnpm check` fails as `UNCHECKED` on a Locale the
+[privacy check](../byarcadia-app-website-sync/references/privacy-claims.md#what-the-suite-checks) has no
+phrases for. **Stop**: the developer has a person who reads that language read its pages, which hold the
+Scaffold's English text, and only then `tests/site.test.ts` names the Locale under `privacyUnchecked`.
+
 Commit on a branch; the first push to `main` waits for phase 3.
 
 **Done when** `pnpm check` and `pnpm build` are green locally, the build has a Landing per Locale of
@@ -205,6 +210,8 @@ change and carries the release day.
 - Every app fact lives in the Site config or in the app's repository; the site states it, never
   invents it. A fact with no source is a question for the developer.
 - English is written first and approved by the developer; every other Locale is written natively.
+- A phase that changes the words of a Locale under `privacyUnchecked` is done only once a person has
+  read them by the privacy claims rule: the suite judges none of them.
 - A phase's evidence is something to read: a `curl` line, a check's output, a pull request, the
   developer's words. A developer's step is ticked on the agent's check, or on the developer's word
   where nothing can be read from outside.

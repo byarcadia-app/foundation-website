@@ -120,6 +120,11 @@ describe("the badges the Package ships", () => {
     expect(badgeWidth(badgeOf("fr", "white"), 48)).toBe(152);
   });
 
+  it("take the width from any viewBox a site's own file writes", () => {
+    expect(badgeWidth(`<svg viewBox='0,0,240,80'></svg>`, 40)).toBe(120);
+    expect(badgeWidth(`<svg viewBox="-2 -2 126.5 40"></svg>`, 40)).toBe(127);
+  });
+
   it("get no width from a file without a viewBox", () => {
     expect(badgeWidth(`<svg width="120" height="40"></svg>`, 40)).toBeUndefined();
   });

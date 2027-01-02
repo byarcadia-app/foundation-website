@@ -155,17 +155,18 @@ export const registerPrivacyTests = ({
   describe("privacy claims", () => {
     const locales = Object.keys(config.locales);
     for (const locale of locales) {
+      const problem = uncheckedProblem(locale, unchecked);
       if (phrasesOf(locale) !== undefined) {
         it(`promises in ${locale} only what the app itself does`, () => {
           const own = builtTexts({ config, site }).filter((text) => text.locale === locale);
           expect(own).not.toEqual([]);
           expect(privacyProblems(own, exceptions).join("\n\n")).toBe("");
         });
-      } else if (unchecked.includes(locale)) {
+      } else if (problem === undefined) {
         it.skip(`UNCHECKED: no phrases for ${locale}, a person holds its privacy claims`);
       } else {
         it(`UNCHECKED: no phrases for ${locale}`, () => {
-          expect.fail(uncheckedProblem(locale, unchecked));
+          expect.fail(problem);
         });
       }
     }

@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { badgeLocales, privacyLocales } from "../src/locales.ts";
 import lock from "../template/skills-lock.json" with { type: "json" };
 
 // `pnpm --filter @byarcadia-app/create-website scaffold:check [--keep]`: proves the Scaffold as a
@@ -27,9 +28,8 @@ const work = mkdtempSync(join(tmpdir(), "scaffold-check-"));
 const packs = join(work, "packs");
 const site = join(work, "sample-website");
 
-// Every Locale the website Package ships a badge of, and those among them without privacy phrases.
-const locales = "en,de,pl,fr,es,nl";
-const unchecked = ["fr", "es", "nl"];
+// The site has every Locale the website Package ships a badge of.
+const unchecked = badgeLocales.filter((code) => !privacyLocales.includes(code));
 
 const run = (command: string, args: readonly string[], options: ExecFileSyncOptions = {}): void => {
   console.log(`\n$ ${command} ${args.join(" ")}`);
@@ -96,7 +96,7 @@ try {
       "--provider-token",
       "100001",
       "--locales",
-      locales,
+      badgeLocales.join(","),
       "--contact",
       "contact@byarcadia.app",
       "--street",
@@ -155,6 +155,7 @@ try {
   console.log(`\nThe site's tests fail on ${unchecked.join(", ")} as unchecked.`);
   const suitePath = join(site, "tests/site.test.ts");
   const suite = readFileSync(suitePath, "utf8");
+  const named = unchecked.map((code) => `"${code}"`).join(", ");
   const siteDirLine = 'siteDir: () => inject("siteDir") });';
   if (!suite.includes(siteDirLine)) {
     throw new Error(`${suitePath} does not call registerSiteTests as this check expects`);
@@ -163,7 +164,7 @@ try {
     suitePath,
     suite.replace(
       `{ config: siteConfig, ${siteDirLine}`,
-      `{\n  config: siteConfig,\n  siteDir: () => inject("siteDir"),\n  privacyUnchecked: ${JSON.stringify(unchecked).replaceAll(",", ", ")},\n});`,
+      `{\n  config: siteConfig,\n  siteDir: () => inject("siteDir"),\n  privacyUnchecked: [${named}],\n});`,
     ),
   );
 
