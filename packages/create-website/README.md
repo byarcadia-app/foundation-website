@@ -41,8 +41,12 @@ The postal address has no default: the site shows it on its About page, because 
 provider of a site for it ([the About page](../website/README.md#the-providers-details)).
 
 Each Locale takes its name in its own language and its Open Graph form from the runtime's locale
-data. The App Store badges of `en`, `de` and `pl` ship with the website Package; for any other
-Locale the CLI names the badge files the site adds before its first build.
+data. The App Store badges of `en`, `de`, `es`, `fr`, `nl` and `pl` ship with the website Package;
+for any other Locale the CLI names the badge files the site adds before its first build.
+
+The site's privacy check has phrases for `en`, `de` and `pl`. Its Gate fails on any other Locale as
+unchecked until a person has read that Locale's claims and `tests/site.test.ts` names it
+([privacy claims](../website/README.md#privacy-claims)).
 
 ## The site it writes
 

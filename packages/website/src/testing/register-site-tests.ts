@@ -40,6 +40,11 @@ export type SiteTestsOptions = {
   siteDir: () => string;
   /** The true sentences that only read like a privacy promise, each with its reason. */
   privacyExceptions?: readonly PrivacyException[];
+  /**
+   * The Locales the suite has no privacy phrases for, whose claims a person reads instead. The suite
+   * fails on such a Locale that is not here, and on one here that it does check.
+   */
+  privacyUnchecked?: readonly Locale[];
 };
 
 const routesSchema = z.object({
@@ -77,6 +82,7 @@ export const registerSiteTests = ({
   config: input,
   siteDir,
   privacyExceptions = [],
+  privacyUnchecked = [],
 }: SiteTestsOptions): void => {
   const config = parseSiteConfig(input);
   const built = builtSite(siteDir);
@@ -347,5 +353,10 @@ export const registerSiteTests = ({
   registerLegalTests({ config, site: built });
   registerAppStoreTests({ config, site: built });
   registerAiSeoTests({ config, site: built, siteDir });
-  registerPrivacyTests({ config, site: built, exceptions: privacyExceptions });
+  registerPrivacyTests({
+    config,
+    site: built,
+    exceptions: privacyExceptions,
+    unchecked: privacyUnchecked,
+  });
 };

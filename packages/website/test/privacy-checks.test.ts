@@ -12,6 +12,8 @@ import {
   exceptionProblems,
   phrasesOf,
   privacyProblems,
+  staleUncheckedProblems,
+  uncheckedProblem,
 } from "../src/testing/privacy-tests.ts";
 import { testConfig } from "./config.ts";
 
@@ -154,5 +156,28 @@ describe("the phrases of a Locale", () => {
   it("come from its language, and a Locale without any has none", () => {
     expect(phrasesOf("de-AT")).toBe("de");
     expect(phrasesOf("fr")).toBeUndefined();
+  });
+});
+
+describe("a Locale without phrases", () => {
+  it.each(["fr", "es", "nl"])("fails the suite in %s until the site names it", (locale) => {
+    expect(uncheckedProblem(locale, [])).toMatch(
+      new RegExp(
+        `^The privacy claims in ${locale} are UNCHECKED: [\\s\\S]*privacyUnchecked: \\["${locale}"\\]`,
+      ),
+    );
+    expect(uncheckedProblem(locale, [locale])).toBeUndefined();
+  });
+
+  it("is not asked of a Locale the suite checks", () => {
+    expect(uncheckedProblem("de-AT", [])).toBeUndefined();
+  });
+
+  it("is named only where the site has it and the suite does not check it", () => {
+    expect(staleUncheckedProblems(["en", "fr"], ["fr"])).toEqual([]);
+    expect(staleUncheckedProblems(["en", "fr"], ["en", "nl"])).toEqual([
+      "is checked by the suite, remove it: en",
+      "is no Locale of the site, remove it: nl",
+    ]);
   });
 });

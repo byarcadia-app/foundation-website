@@ -68,6 +68,15 @@ export const appStoreLink = ({
     campaignName(pageTypeOf(pathname, locales), placement, locale),
   );
 
+/**
+ * The width of a badge `height` pixels tall, from its SVG's `viewBox`: Apple's artwork differs in
+ * width by language, and a badge is never stretched. `undefined` without a `viewBox`.
+ */
+export const badgeWidth = (svg: string, height: number): number | undefined => {
+  const [, width, boxHeight] = /\sviewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg) ?? [];
+  return width === undefined ? undefined : Math.round((height * Number(width)) / Number(boxHeight));
+};
+
 /** The line under the badge: the price, then what the purchase is. Empty when the Locale names neither. */
 export const purchaseLine = ({
   price,

@@ -27,6 +27,10 @@ const work = mkdtempSync(join(tmpdir(), "scaffold-check-"));
 const packs = join(work, "packs");
 const site = join(work, "sample-website");
 
+// Every Locale the website Package ships a badge of, and those among them without privacy phrases.
+const locales = "en,de,pl,fr,es,nl";
+const unchecked = ["fr", "es", "nl"];
+
 const run = (command: string, args: readonly string[], options: ExecFileSyncOptions = {}): void => {
   console.log(`\n$ ${command} ${args.join(" ")}`);
   execFileSync(command, args, { stdio: "inherit", ...options });
@@ -92,7 +96,7 @@ try {
       "--provider-token",
       "100001",
       "--locales",
-      "en,de,pl",
+      locales,
       "--contact",
       "contact@byarcadia.app",
       "--street",
@@ -137,6 +141,31 @@ try {
     throw new Error(`After pnpm install, .claude/skills lacks ${unlinked.join(", ")}`);
   }
   console.log(`\nLinked after install: ${expected.toSorted().join(", ")}`);
+
+  // A Locale the suite has no phrases for fails the site's tests until the site names it.
+  const untold = spawnSync("pnpm", ["test"], { cwd: site, encoding: "utf8" });
+  const report = `${untold.stdout}${untold.stderr}`;
+  const silent = unchecked.filter((code) => !report.includes(`UNCHECKED: no phrases for ${code}`));
+  if (untold.status === 0 || silent.length > 0) {
+    process.stdout.write(report);
+    throw new Error(
+      `The site's tests do not fail on the unchecked Locales ${unchecked.join(", ")}`,
+    );
+  }
+  console.log(`\nThe site's tests fail on ${unchecked.join(", ")} as unchecked.`);
+  const suitePath = join(site, "tests/site.test.ts");
+  const suite = readFileSync(suitePath, "utf8");
+  const siteDirLine = 'siteDir: () => inject("siteDir") });';
+  if (!suite.includes(siteDirLine)) {
+    throw new Error(`${suitePath} does not call registerSiteTests as this check expects`);
+  }
+  writeFileSync(
+    suitePath,
+    suite.replace(
+      `{ config: siteConfig, ${siteDirLine}`,
+      `{\n  config: siteConfig,\n  siteDir: () => inject("siteDir"),\n  privacyUnchecked: ${JSON.stringify(unchecked).replaceAll(",", ", ")},\n});`,
+    ),
+  );
 
   run("git", ["add", "--all"], inSite);
   run(
